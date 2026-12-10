@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Batch Improvement Hub" />
-  <title>Batch Improvement Hub</title>
+  <title>Batch Improvement Hub | Offline-First Academic Workspace</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -55,6 +55,95 @@
       background: linear-gradient(135deg, #2563eb 0%, #0ea5e9 52%, #10b981 100%);
       box-shadow: 0 6px 18px rgba(37, 99, 235, 0.25);
     }
+    /* Apple iOS Tactile Button Spring & Ripple Animations */
+    button {
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  background-color 0.2s ease,
+                  border-color 0.2s ease,
+                  box-shadow 0.22s ease,
+                  opacity 0.2s ease;
+      will-change: transform;
+    }
+    button:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+    button:active:not(:disabled) {
+      transform: scale(0.955) translateY(0);
+      transition-duration: 0.09s;
+    }
+    .ios-ripple {
+      position: absolute;
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.55) 0%, rgba(59, 130, 246, 0.22) 60%, transparent 100%);
+      transform: scale(0);
+      animation: iosRippleAnim 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      pointer-events: none;
+    }
+    @keyframes iosRippleAnim {
+      to {
+        transform: scale(2.8);
+        opacity: 0;
+      }
+    }
+    /* Smooth Panel & Modal Entrance Transitions */
+    .tab-panel:not(.hidden),
+    .vault-panel:not(.hidden) {
+      animation: iosPanelFadeIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @keyframes iosPanelFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.992);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    /* Relaxed Frosted Glass Auth Card & Form Transitions */
+    .ios-auth-card {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.78) 0%, rgba(241, 247, 255, 0.72) 50%, rgba(238, 251, 246, 0.74) 100%);
+      backdrop-filter: blur(26px) saturate(185%);
+      -webkit-backdrop-filter: blur(26px) saturate(185%);
+      border: 1px solid rgba(255, 255, 255, 0.82);
+      box-shadow: 0 18px 48px rgba(15, 23, 42, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+      transition: background 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .ios-auth-card.signup-tint {
+      background: linear-gradient(145deg, rgba(238, 251, 246, 0.78) 0%, rgba(243, 248, 255, 0.72) 50%, rgba(255, 255, 255, 0.78) 100%);
+      border-color: rgba(209, 250, 229, 0.88);
+    }
+    .auth-pill-indicator {
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .auth-form-stage {
+      display: grid;
+      grid-template-areas: "stack";
+      align-items: start;
+    }
+    .auth-form-pane {
+      grid-area: stack;
+      transition: opacity 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.58s cubic-bezier(0.22, 1, 0.36, 1),
+                  visibility 0.52s ease;
+    }
+    .auth-form-pane.is-hidden {
+      opacity: 0;
+      transform: translateY(10px) scale(0.985);
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .auth-form-pane.is-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      visibility: visible;
+      pointer-events: auto;
+    }
     /* Custom subtle scrollbars */
     ::-webkit-scrollbar {
       width: 6px;
@@ -91,52 +180,82 @@
   <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 md:px-0"></div>
 
   <!-- ========================================================= -->
-  <!-- LOGIN GATE MODAL (USER / ADMIN / SUPER ADMIN)             -->
+  <!-- LOGIN & SIGN UP GATE MODAL (USER / ADMIN / SUPER ADMIN)   -->
   <!-- ========================================================= -->
   <div id="login-screen" class="fixed inset-0 z-50 bg-slate-900/35 backdrop-blur-xl flex items-center justify-center p-4 overflow-y-auto">
-    <div class="ios-glass rounded-[28px] max-w-md w-full p-6 sm:p-7 space-y-5 my-auto">
-      <div class="flex items-center gap-3.5">
-        <div class="w-12 h-12 rounded-2xl ios-tricolor-pill flex items-center justify-center font-extrabold text-white text-base shrink-0">
-          BIH
+    <div id="auth-glass-card" class="ios-auth-card rounded-[28px] max-w-md w-full min-h-[450px] p-6 sm:p-7 flex flex-col justify-between my-auto">
+      <div class="space-y-5">
+        <div class="flex items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl ios-tricolor-pill flex items-center justify-center font-extrabold text-white text-base shrink-0">
+            BIH
+          </div>
+          <div>
+            <h1 class="font-extrabold text-lg text-slate-900 leading-tight tracking-tight">Batch Improvement Hub</h1>
+            <p class="text-xs text-slate-600">Sign in or create an account to continue</p>
+          </div>
         </div>
-        <div>
-          <h1 class="font-extrabold text-lg text-slate-900 leading-tight tracking-tight">Batch Improvement Hub</h1>
-          <p class="text-xs text-slate-600">Sign in to access offline & cloud-synced workspace</p>
-        </div>
-      </div>
 
-      <!-- Login Form -->
-      <form id="login-form" class="space-y-3.5">
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Username / ID</label>
-          <input id="login-username" type="text" required autocomplete="username" placeholder="e.g., superadmin, bello36, or scholar37" class="w-full rounded-2xl border border-slate-300/80 px-3.5 py-2.5 text-sm text-slate-900 bg-white/75 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 transition" />
+        <!-- Apple iOS Sliding Pill Switcher: Sign In vs Sign Up -->
+        <div class="relative bg-slate-200/70 p-1 rounded-2xl grid grid-cols-2 gap-1">
+          <div id="auth-pill-bg" class="auth-pill-indicator absolute top-1 bottom-1 left-1 w-[calc(50%-0.25rem)] rounded-xl bg-white/95 shadow-xs pointer-events-none"></div>
+          <button type="button" id="auth-tab-signin" onclick="switchAuthMode('signin')" class="relative z-10 py-2 rounded-xl text-xs font-bold text-slate-900 transition-colors duration-300">
+            Sign In
+          </button>
+          <button type="button" id="auth-tab-signup" onclick="switchAuthMode('signup')" class="relative z-10 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 transition-colors duration-300">
+            Sign Up (New Scholar)
+          </button>
         </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">PIN / Password</label>
-          <input id="login-password" type="password" required autocomplete="current-password" placeholder="Enter PIN or password" class="w-full rounded-2xl border border-slate-300/80 px-3.5 py-2.5 text-sm text-slate-900 bg-white/75 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 transition" />
-        </div>
-        <p id="login-error" class="hidden text-xs font-semibold text-red-600 bg-red-50/90 border border-red-200 rounded-2xl px-3 py-2"></p>
-        <button type="submit" class="w-full py-3 rounded-2xl ios-tricolor-pill hover:opacity-95 text-white text-sm font-bold transition active:scale-[0.99]">
-          Sign In to Workspace
-        </button>
-      </form>
 
-      <!-- Quick Demo / Default Credentials Helper -->
-      <div class="border-t border-slate-200/70 pt-4 space-y-2">
-        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Quick One-Tap Role Demo Accounts</p>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-          <button type="button" onclick="quickFillLogin('superadmin', 'super3637')" class="p-2.5 rounded-2xl border border-slate-300/80 bg-slate-100/80 hover:bg-white text-left transition">
-            <span class="block text-[10px] font-extrabold uppercase text-slate-700">Super Admin</span>
-            <span class="block text-[11px] font-mono text-slate-600 truncate">superadmin</span>
-          </button>
-          <button type="button" onclick="quickFillLogin('bello36', 'admin36')" class="p-2.5 rounded-2xl border border-blue-200/90 bg-blue-50/80 hover:bg-blue-100/80 text-left transition">
-            <span class="block text-[10px] font-extrabold uppercase text-blue-700">Admin (Head)</span>
-            <span class="block text-[11px] font-mono text-slate-700 truncate">bello36</span>
-          </button>
-          <button type="button" onclick="quickFillLogin('scholar37', 'user37')" class="p-2.5 rounded-2xl border border-emerald-200/90 bg-emerald-50/80 hover:bg-emerald-100/80 text-left transition">
-            <span class="block text-[10px] font-extrabold uppercase text-emerald-700">User (Scholar)</span>
-            <span class="block text-[11px] font-mono text-slate-700 truncate">scholar37</span>
-          </button>
+        <!-- Stacked Form Stage for Relaxed Cross-Fade & Glide -->
+        <div class="auth-form-stage">
+          <!-- Login Form -->
+          <form id="login-form" class="auth-form-pane is-visible space-y-3.5">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Username / ID</label>
+              <input id="login-username" type="text" required autocomplete="username" placeholder="Enter your username" class="w-full rounded-2xl border border-slate-300/80 px-3.5 py-2.5 text-sm text-slate-900 bg-white/75 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 transition-all duration-300" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">PIN / Password</label>
+              <input id="login-password" type="password" required autocomplete="current-password" placeholder="Enter PIN or password" class="w-full rounded-2xl border border-slate-300/80 px-3.5 py-2.5 text-sm text-slate-900 bg-white/75 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 transition-all duration-300" />
+            </div>
+            <p id="login-error" class="hidden text-xs font-semibold text-red-600 bg-red-50/90 border border-red-200 rounded-2xl px-3 py-2"></p>
+            <div class="pt-2">
+              <button type="submit" class="w-full py-3 rounded-2xl ios-tricolor-pill hover:opacity-95 text-white text-sm font-bold transition active:scale-[0.99]">
+                Sign In to Workspace
+              </button>
+            </div>
+          </form>
+
+          <!-- Sign Up Form -->
+          <form id="signup-form" class="auth-form-pane is-hidden space-y-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Full Name</label>
+              <input id="signup-fullname" type="text" required placeholder="e.g., Juan Dela Cruz" class="w-full rounded-2xl border border-slate-300/80 px-3.5 py-2 text-sm text-slate-900 bg-white/75 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500 transition-all duration-300" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Choose Username</label>
+                <input id="signup-username" type="text" required autocomplete="username" placeholder="e.g., juan37" class="w-full rounded-2xl border border-slate-300/80 px-3.5 py-2 text-sm font-mono text-slate-900 bg-white/75 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500 transition-all duration-300" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Batch</label>
+                <select id="signup-batch" class="w-full rounded-2xl border border-slate-300/80 px-3.5 py-2 text-sm font-semibold text-slate-900 bg-white/75 focus:bg-white focus:outline-none focus:border-emerald-500 transition-all duration-300">
+                  <option value="Batch 36">Batch 36</option>
+                  <option value="Batch 37">Batch 37</option>
+                  <option value="Batch 38">Batch 38</option>
+                  <option value="Batch 39">Batch 39</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Create PIN / Password</label>
+              <input id="signup-password" type="password" required autocomplete="new-password" placeholder="Create a PIN or password" class="w-full rounded-2xl border border-slate-300/80 px-3.5 py-2 text-sm text-slate-900 bg-white/75 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500 transition-all duration-300" />
+            </div>
+            <p id="signup-error" class="hidden text-xs font-semibold text-red-600 bg-red-50/90 border border-red-200 rounded-2xl px-3 py-2"></p>
+            <button type="submit" id="signup-submit-btn" class="w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-600 to-blue-600 hover:opacity-95 text-white text-sm font-bold shadow-sm transition active:scale-[0.99]">
+              Create Account
+            </button>
+          </form>
         </div>
       </div>
     </div>
@@ -230,37 +349,31 @@
         </div>
         <div>
           <h2 id="page-title" class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight leading-tight">Academics Hub (Topics)</h2>
-          <p class="text-xs text-slate-500 hidden sm:block">Hybrid Offline + Private Blob Sync (<span class="font-mono text-blue-700">batchImprovment_Database</span>)</p>
         </div>
       </div>
 
       <!-- Right Controls: Active Role Pill + Cloud Sync Status + Manual Sync Now + Logout -->
       <div class="flex items-center gap-2 sm:gap-2.5 flex-wrap">
-        <!-- Active User & Role Pill -->
         <div id="header-role-pill" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border bg-white/80 text-slate-800 border-slate-200/90 shadow-2xs">
           <span id="header-user-label">Guest</span>
-          <span id="header-role-badge" class="px-2 py-0.5 rounded-full text-[10px] uppercase bg-slate-700 text-white">User</span>
+          <span id="header-role-badge" class="px-2 py-0.5 rounded-full text-[10px] uppercase bg-slate-700 text-white">Scholar</span>
         </div>
 
-        <!-- Live Cloud Sync Status Badge -->
         <div id="sync-status-badge" class="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all bg-emerald-50/90 text-emerald-700 border-emerald-200/80">
           <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
           <span id="sync-status-label">Local Mode (Deploy /api/sync)</span>
         </div>
 
-        <!-- Manual Sync Now Button -->
         <button id="sync-now-btn" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white transition-all shadow-xs active:scale-95">
           <svg id="sync-now-icon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
           <span>Sync Now</span>
         </button>
 
-        <!-- Sync / Backup JSON Modal Button -->
         <button id="open-sync-btn" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-700/90 text-white hover:bg-slate-800 transition-all shadow-2xs">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
           <span class="hidden sm:inline">Backup JSON</span>
         </button>
 
-        <!-- Mobile / Quick Logout Button -->
         <button onclick="logoutUser()" class="md:hidden px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-200/85 text-slate-800 hover:bg-red-500 hover:text-white transition">
           Logout
         </button>
@@ -270,11 +383,8 @@
     <!-- Main Dynamic Content Container -->
     <main class="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto space-y-6">
 
-      <!-- ========================================================= -->
-      <!-- MODULE 1: ACADEMICS HUB (LARK-STYLE TOPICS)               -->
-      <!-- ========================================================= -->
+      <!-- MODULE 1: ACADEMICS HUB (LARK-STYLE TOPICS) -->
       <section id="tab-topics" class="tab-panel space-y-5">
-        <!-- Pinned Cohort Rules Banner -->
         <div class="ios-glass rounded-3xl p-4 border-l-4 border-l-emerald-500 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="flex items-start gap-3">
             <span class="px-2.5 py-1 rounded-full bg-gradient-to-r from-blue-600 to-emerald-600 text-white text-[11px] font-bold uppercase shrink-0 mt-0.5">Pinned Rule</span>
@@ -284,7 +394,6 @@
           </div>
         </div>
 
-        <!-- Topic Channel Selector Pills (iOS Segmented Style) -->
         <div class="flex items-center gap-2 overflow-x-auto pb-1">
           <button data-channel="all" class="channel-btn px-4 py-2 rounded-full text-xs font-bold bg-blue-600 text-white shadow-xs shrink-0 transition">All Topics</button>
           <button data-channel="#announcements" class="channel-btn px-4 py-2 rounded-full text-xs font-semibold ios-glass-subtle text-slate-700 hover:bg-white shrink-0 transition">#announcements</button>
@@ -293,7 +402,6 @@
           <button data-channel="#sensors-wiring" class="channel-btn px-4 py-2 rounded-full text-xs font-semibold ios-glass-subtle text-slate-700 hover:bg-white shrink-0 transition">#sensors-wiring</button>
         </div>
 
-        <!-- New Post Composer -->
         <div class="ios-glass rounded-3xl p-4 sm:p-5 space-y-3">
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <select id="post-channel" class="rounded-2xl border border-slate-200/90 px-3.5 py-2 text-xs font-semibold text-slate-800 bg-white/80 focus:outline-none focus:border-blue-500">
@@ -318,15 +426,11 @@
           </div>
         </div>
 
-        <!-- Feed List -->
         <div id="topics-feed" class="space-y-3"></div>
       </section>
 
-      <!-- ========================================================= -->
-      <!-- MODULE 2: PIP & PEER TUTORING BASE                        -->
-      <!-- ========================================================= -->
+      <!-- MODULE 2: PIP & PEER TUTORING BASE -->
       <section id="tab-pip" class="tab-panel hidden space-y-5">
-        <!-- Summary Metrics (Tricolor Frosted Cards) -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
           <div class="ios-glass rounded-3xl p-4">
             <p class="text-xs font-semibold text-slate-500">Tracked Scholars</p>
@@ -346,7 +450,6 @@
           </div>
         </div>
 
-        <!-- Toolbar: Filters, View Switcher & Add Record -->
         <div class="ios-glass rounded-3xl p-4 flex flex-wrap items-center justify-between gap-3">
           <div class="flex flex-wrap items-center gap-2">
             <select id="filter-batch" class="rounded-2xl border border-slate-200/90 px-3.5 py-2 text-xs font-semibold text-slate-800 bg-white/80">
@@ -373,7 +476,6 @@
           </div>
         </div>
 
-        <!-- Add / Edit Student Form Card -->
         <div id="pip-form-card" class="hidden ios-glass rounded-3xl p-5 border-blue-300/80 space-y-4">
           <div class="flex items-center justify-between">
             <h3 id="pip-form-title" class="text-sm font-bold text-slate-900">Add Student to PIP & Peer Tutoring Base</h3>
@@ -400,7 +502,6 @@
           </div>
         </div>
 
-        <!-- Table View -->
         <div id="pip-table-container" class="ios-glass rounded-3xl overflow-x-auto">
           <table class="w-full text-left border-collapse">
             <thead>
@@ -418,7 +519,6 @@
           </table>
         </div>
 
-        <!-- Kanban View -->
         <div id="pip-kanban-container" class="hidden grid grid-cols-1 md:grid-cols-3 gap-4">
           <div class="ios-glass rounded-3xl p-4 space-y-3 border-t-4 border-t-slate-400">
             <div class="flex items-center justify-between">
@@ -446,9 +546,7 @@
         </div>
       </section>
 
-      <!-- ========================================================= -->
-      <!-- MODULE 3: REVIEWER, SYMBOLS & MOCK TEST VAULT             -->
-      <!-- ========================================================= -->
+      <!-- MODULE 3: REVIEWER, SYMBOLS & MOCK TEST VAULT -->
       <section id="tab-vault" class="tab-panel hidden space-y-5">
         <div class="ios-glass rounded-3xl p-4 flex flex-wrap items-center justify-between gap-3">
           <div class="flex flex-wrap gap-2">
@@ -461,7 +559,6 @@
           </button>
         </div>
 
-        <!-- Vault Sub-Panel 1: Symbols & Wiring -->
         <div id="vault-panel-symbols" class="vault-panel grid grid-cols-1 md:grid-cols-2 gap-4">
           <div class="ios-glass rounded-3xl p-5 space-y-3">
             <span class="px-3 py-1 rounded-full bg-blue-100/80 text-blue-700 text-xs font-bold">Pneumatics & Hydraulics ISO Ports</span>
@@ -490,7 +587,6 @@
           </div>
         </div>
 
-        <!-- Vault Sub-Panel 2: Industrial Math & Plate Format -->
         <div id="vault-panel-math" class="vault-panel hidden grid grid-cols-1 md:grid-cols-2 gap-4">
           <div class="ios-glass rounded-3xl p-5 space-y-3">
             <span class="px-3 py-1 rounded-full bg-blue-100/80 text-blue-700 text-xs font-bold">Industrial Math Formulas</span>
@@ -515,7 +611,6 @@
           </div>
         </div>
 
-        <!-- Vault Sub-Panel 3: Interactive Thursday Mock Test -->
         <div id="vault-panel-quiz" class="vault-panel hidden ios-glass rounded-3xl p-5 sm:p-6 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/70 pb-3">
             <div>
@@ -536,12 +631,9 @@
         </div>
       </section>
 
-      <!-- ========================================================= -->
-      <!-- MODULE 4: SCHEDULE, HUGAS & STUDY TIMER                   -->
-      <!-- ========================================================= -->
+      <!-- MODULE 4: SCHEDULE, HUGAS & STUDY TIMER -->
       <section id="tab-schedule" class="tab-panel hidden space-y-5">
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-          <!-- Left 2 Cols: Hugas Schedule -->
           <div class="lg:col-span-2 ios-glass rounded-3xl overflow-hidden">
             <div class="p-4 sm:p-5 border-b border-slate-200/70 flex items-center justify-between">
               <div>
@@ -565,7 +657,6 @@
             </div>
           </div>
 
-          <!-- Right Col: Fixed Study Hour Timer (Tricolor Frosted Glass Widget) -->
           <div class="ios-glass rounded-3xl p-5 flex flex-col justify-between space-y-4 bg-gradient-to-br from-slate-100/80 via-blue-50/70 to-emerald-50/80">
             <div>
               <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">Time Management</span>
@@ -591,16 +682,13 @@
           </div>
         </div>
 
-        <!-- Upcoming January Events -->
         <div class="ios-glass rounded-3xl p-5 space-y-3">
           <h3 class="text-sm font-bold text-slate-900">Upcoming Cohort Milestones (January)</h3>
           <div id="events-checklist" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
         </div>
       </section>
 
-      <!-- ========================================================= -->
-      <!-- MODULE 4.5: USER & ROLE MANAGEMENT (ADMIN / SUPER ADMIN)  -->
-      <!-- ========================================================= -->
+      <!-- MODULE 4.5: USER & ROLE MANAGEMENT (ADMIN / SUPER ADMIN) -->
       <section id="tab-users" class="tab-panel hidden space-y-5">
         <div class="ios-glass rounded-3xl p-5 space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200/70 pb-4">
@@ -611,7 +699,6 @@
             </div>
           </div>
 
-          <!-- Create Account Form (Super Admin & Admin) -->
           <div id="create-user-box" class="ios-glass-subtle rounded-2xl p-4 space-y-3">
             <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Create New Account</h4>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
@@ -624,7 +711,7 @@
                 <option value="All Batches">All Batches</option>
               </select>
               <select id="new-user-role" class="rounded-2xl border border-slate-200/90 px-3.5 py-2 text-xs font-semibold bg-white/85">
-                <option value="user">User (Scholar)</option>
+                <option value="user">Scholar</option>
                 <option value="admin">Admin (Acad Head)</option>
                 <option value="superadmin">Super Admin</option>
               </select>
@@ -636,7 +723,6 @@
             </div>
           </div>
 
-          <!-- Accounts Table -->
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
               <thead>
@@ -655,11 +741,23 @@
         </div>
       </section>
 
-      <!-- ========================================================= -->
-      <!-- MODULE 5: VERCEL BLOB & PWA DEPLOYMENT SETUP              -->
-      <!-- ========================================================= -->
+      <!-- MODULE 5: VERCEL BLOB & PWA DEPLOYMENT SETUP -->
       <section id="tab-deploy" class="tab-panel hidden space-y-5">
         <div class="ios-glass rounded-3xl p-5 sm:p-6 space-y-5">
+          <div>
+            <span class="px-3 py-1 rounded-full bg-blue-100/80 text-blue-700 text-xs font-bold">Vercel Hosting & Private Blob Sync</span>
+            <h3 class="text-base font-bold text-slate-900 mt-2">Deployment & Database Files</h3>
+            <p class="text-xs text-slate-600 mt-1">Include these files in your GitHub repository alongside <code>index.html</code> and connect <code>batchImprovment_Database</code> in Vercel Storage.</p>
+          </div>
+
+          <!-- File 1: api/sync.js -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold font-mono text-slate-800">1. api/sync.js (Private Vercel Blob Serverless Endpoint)</span>
+              <button data-copy-target="code-api" class="copy-code-btn px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">Copy api/sync.js</button>
+            </div>
+            <pre id="code-api" class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs overflow-x-auto font-mono leading-relaxed">import { put, list } from '@vercel/blob';
+
 const WORKSPACE_BLOB_PATH = 'gbf-ttc/batch36-37-hub-state.json';
 const USERS_BLOB_PATH = 'gbf-ttc/users.json';
 
@@ -695,7 +793,6 @@ export default async function handler(req, res) {
         return res.status(400).json({ error: 'Invalid payload' });
       }
 
-      // Dedicated User Accounts Blob (gbf-ttc/users.json)
       if (target === USERS_BLOB_PATH) {
         if (!Array.isArray(payload.users)) {
           return res.status(400).json({ error: 'Invalid users list' });
@@ -712,7 +809,6 @@ export default async function handler(req, res) {
         return res.status(200).json({ ok: true, pathname: blob.pathname, updatedAt: userRecord.updatedAt });
       }
 
-      // Workspace Data Blob (gbf-ttc/batch36-37-hub-state.json)
       if (!payload.students || !payload.posts) {
         return res.status(400).json({ error: 'Invalid workspace payload' });
       }
@@ -1165,10 +1261,109 @@ self.addEventListener('fetch', (event) => {
       }
     }
 
-    window.quickFillLogin = function(username, password) {
-      document.getElementById('login-username').value = username;
-      document.getElementById('login-password').value = password;
+    window.switchAuthMode = function(mode) {
+      const signinTab = document.getElementById('auth-tab-signin');
+      const signupTab = document.getElementById('auth-tab-signup');
+      const pillBg = document.getElementById('auth-pill-bg');
+      const glassCard = document.getElementById('auth-glass-card');
+      const loginForm = document.getElementById('login-form');
+      const signupForm = document.getElementById('signup-form');
+      document.getElementById('login-error').classList.add('hidden');
+      document.getElementById('signup-error').classList.add('hidden');
+
+      if (mode === 'signup') {
+        pillBg.style.transform = 'translateX(calc(100% + 0.25rem))';
+        glassCard.classList.add('signup-tint');
+        signupTab.className = 'relative z-10 py-2 rounded-xl text-xs font-bold text-slate-900 transition-colors duration-300';
+        signinTab.className = 'relative z-10 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 transition-colors duration-300';
+        loginForm.classList.remove('is-visible');
+        loginForm.classList.add('is-hidden');
+        signupForm.classList.remove('is-hidden');
+        signupForm.classList.add('is-visible');
+      } else {
+        pillBg.style.transform = 'translateX(0)';
+        glassCard.classList.remove('signup-tint');
+        signinTab.className = 'relative z-10 py-2 rounded-xl text-xs font-bold text-slate-900 transition-colors duration-300';
+        signupTab.className = 'relative z-10 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 transition-colors duration-300';
+        signupForm.classList.remove('is-visible');
+        signupForm.classList.add('is-hidden');
+        loginForm.classList.remove('is-hidden');
+        loginForm.classList.add('is-visible');
+      }
     };
+
+    document.getElementById('signup-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fullName = document.getElementById('signup-fullname').value.trim();
+      const username = document.getElementById('signup-username').value.trim().toLowerCase();
+      const batch = document.getElementById('signup-batch').value;
+      const password = document.getElementById('signup-password').value.trim();
+      const errBox = document.getElementById('signup-error');
+      const submitBtn = document.getElementById('signup-submit-btn');
+
+      if (!fullName || !username || !password) {
+        errBox.textContent = 'Please complete your Full Name, Username, and PIN/Password.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      if (username.length < 3) {
+        errBox.textContent = 'Username must be at least 3 characters.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Saving to Vercel Blob...';
+
+      // Pull latest users from gbf-ttc/users.json first to prevent duplicate usernames across devices
+      if (navigator.onLine) {
+        await pullUsersFromBlob(false);
+      }
+
+      if ((usersState.users || []).some(u => u.username.toLowerCase() === username)) {
+        errBox.textContent = 'That username is already taken. Please choose another username.';
+        errBox.classList.remove('hidden');
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Create Account & Save to Blob';
+        return;
+      }
+
+      errBox.classList.add('hidden');
+      const newAccount = {
+        id: 'u_' + Date.now(),
+        fullName,
+        username,
+        password,
+        batch,
+        role: 'user'
+      };
+
+      usersState.users.push(newAccount);
+      const syncedToBlob = await saveUsersState(false);
+
+      // Automatically sign the newly registered user in
+      currentUser = {
+        id: newAccount.id,
+        fullName: newAccount.fullName,
+        username: newAccount.username,
+        batch: newAccount.batch,
+        role: newAccount.role
+      };
+      localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
+
+      document.getElementById('signup-form').reset();
+      switchAuthMode('signin');
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Create Account & Save to Blob';
+
+      applyAuthUI();
+      if (syncedToBlob) {
+        showToast(`Account created & saved to gbf-ttc/users.json in Vercel Blob!`);
+      } else {
+        showToast(`Account created offline! Will sync to Vercel Blob once online.`);
+      }
+    });
 
     document.getElementById('login-form').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -1213,7 +1408,7 @@ self.addEventListener('fetch', (event) => {
     function formatRoleLabel(role) {
       if (role === 'superadmin') return 'Super Admin';
       if (role === 'admin') return 'Admin';
-      return 'User';
+      return 'Scholar';
     }
 
     function applyAuthUI() {
@@ -1339,10 +1534,10 @@ self.addEventListener('fetch', (event) => {
       if (!navigator.onLine) {
         setSyncBadge('offline');
         if (showSuccessToast) showToast('Saved account offline. Will sync to gbf-ttc/users.json when online.');
-        return;
+        return false;
       }
 
-      await pushUsersToBlob(showSuccessToast);
+      return await pushUsersToBlob(showSuccessToast);
     }
 
     async function pushUsersToBlob(showSuccessToast = false) {
@@ -2298,6 +2493,21 @@ self.addEventListener('fetch', (event) => {
       pullUsersFromBlob(false);
       pullFromCloudBlob(false);
     }
+
+    // Global Tactile Ripple Effect on Every Button Click
+    document.addEventListener('pointerdown', (e) => {
+      const btn = e.target.closest('button');
+      if (!btn || btn.disabled) return;
+      const rect = btn.getBoundingClientRect();
+      const size = Math.max(rect.width, rect.height);
+      const ripple = document.createElement('span');
+      ripple.className = 'ios-ripple';
+      ripple.style.width = ripple.style.height = `${size}px`;
+      ripple.style.left = `${e.clientX - rect.left - size / 2}px`;
+      ripple.style.top = `${e.clientY - rect.top - size / 2}px`;
+      btn.appendChild(ripple);
+      setTimeout(() => ripple.remove(), 560);
+    });
   </script>
 </body>
 </html>
