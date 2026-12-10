@@ -1,0 +1,2303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Batch Improvement Hub" />
+  <title>Batch Improvement Hub | Offline-First Academic Workspace</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif;
+      background:
+        radial-gradient(circle at 12% 14%, rgba(59, 130, 246, 0.16), transparent 42%),
+        radial-gradient(circle at 88% 18%, rgba(16, 185, 129, 0.15), transparent 44%),
+        radial-gradient(circle at 50% 92%, rgba(148, 163, 184, 0.22), transparent 48%),
+        linear-gradient(135deg, #eef2f6 0%, #e4ebf2 50%, #e8f1ee 100%);
+      background-attachment: fixed;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Apple iOS Frosted Glass Utility Classes */
+    .ios-glass {
+      background: rgba(255, 255, 255, 0.68);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      box-shadow: 0 8px 32px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    }
+    .ios-glass-sidebar {
+      background: rgba(241, 245, 249, 0.74);
+      backdrop-filter: blur(26px) saturate(185%);
+      -webkit-backdrop-filter: blur(26px) saturate(185%);
+      border-right: 1px solid rgba(255, 255, 255, 0.75);
+      box-shadow: 4px 0 24px rgba(15, 23, 42, 0.04);
+    }
+    .ios-glass-bar {
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(24px) saturate(190%);
+      -webkit-backdrop-filter: blur(24px) saturate(190%);
+      border-color: rgba(255, 255, 255, 0.75);
+    }
+    .ios-glass-subtle {
+      background: rgba(248, 250, 252, 0.62);
+      backdrop-filter: blur(14px) saturate(160%);
+      -webkit-backdrop-filter: blur(14px) saturate(160%);
+      border: 1px solid rgba(226, 232, 240, 0.8);
+    }
+    .ios-tricolor-pill {
+      background: linear-gradient(135deg, #2563eb 0%, #0ea5e9 52%, #10b981 100%);
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.25);
+    }
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(226, 232, 240, 0.45);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.65);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(100, 116, 139, 0.8);
+    }
+    /* Print-friendly mode for Symbol Sheets & Plate Templates */
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+      }
+      #print-area {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col md:flex-row overflow-x-hidden">
+
+  <!-- Toast Notification Banner (Replaces alert/confirm) -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 md:px-0"></div>
+
+  <!-- ========================================================= -->
+  <!-- LOGIN GATE MODAL (USER / ADMIN / SUPER ADMIN)             -->
+  <!-- ========================================================= -->
+  <div id="login-screen" class="fixed inset-0 z-50 bg-slate-900/35 backdrop-blur-xl flex items-center justify-center p-4 overflow-y-auto">
+    <div class="ios-glass rounded-[28px] max-w-md w-full p-6 sm:p-7 space-y-5 my-auto">
+      <div class="flex items-center gap-3.5">
+        <div class="w-12 h-12 rounded-2xl ios-tricolor-pill flex items-center justify-center font-extrabold text-white text-base shrink-0">
+          BIH
+        </div>
+        <div>
+          <h1 class="font-extrabold text-lg text-slate-900 leading-tight tracking-tight">Batch Improvement Hub</h1>
+          <p class="text-xs text-slate-600">Sign in to access offline & cloud-synced workspace</p>
+        </div>
+      </div>
+
+      <!-- Login Form -->
+      <form id="login-form" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Username / ID</label>
+          <input id="login-username" type="text" required autocomplete="username" placeholder="e.g., superadmin, bello36, or scholar37" class="w-full rounded-2xl border border-slate-300/80 px-3.5 py-2.5 text-sm text-slate-900 bg-white/75 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 transition" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">PIN / Password</label>
+          <input id="login-password" type="password" required autocomplete="current-password" placeholder="Enter PIN or password" class="w-full rounded-2xl border border-slate-300/80 px-3.5 py-2.5 text-sm text-slate-900 bg-white/75 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 transition" />
+        </div>
+        <p id="login-error" class="hidden text-xs font-semibold text-red-600 bg-red-50/90 border border-red-200 rounded-2xl px-3 py-2"></p>
+        <button type="submit" class="w-full py-3 rounded-2xl ios-tricolor-pill hover:opacity-95 text-white text-sm font-bold transition active:scale-[0.99]">
+          Sign In to Workspace
+        </button>
+      </form>
+
+      <!-- Quick Demo / Default Credentials Helper -->
+      <div class="border-t border-slate-200/70 pt-4 space-y-2">
+        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Quick One-Tap Role Demo Accounts</p>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <button type="button" onclick="quickFillLogin('superadmin', 'super3637')" class="p-2.5 rounded-2xl border border-slate-300/80 bg-slate-100/80 hover:bg-white text-left transition">
+            <span class="block text-[10px] font-extrabold uppercase text-slate-700">Super Admin</span>
+            <span class="block text-[11px] font-mono text-slate-600 truncate">superadmin</span>
+          </button>
+          <button type="button" onclick="quickFillLogin('bello36', 'admin36')" class="p-2.5 rounded-2xl border border-blue-200/90 bg-blue-50/80 hover:bg-blue-100/80 text-left transition">
+            <span class="block text-[10px] font-extrabold uppercase text-blue-700">Admin (Head)</span>
+            <span class="block text-[11px] font-mono text-slate-700 truncate">bello36</span>
+          </button>
+          <button type="button" onclick="quickFillLogin('scholar37', 'user37')" class="p-2.5 rounded-2xl border border-emerald-200/90 bg-emerald-50/80 hover:bg-emerald-100/80 text-left transition">
+            <span class="block text-[10px] font-extrabold uppercase text-emerald-700">User (Scholar)</span>
+            <span class="block text-[11px] font-mono text-slate-700 truncate">scholar37</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Desktop Sidebar Navigation (Apple iOS Frosted Grey-Blue-Green Glass) -->
+  <aside class="no-print hidden md:flex md:flex-col md:w-64 lg:w-72 ios-glass-sidebar text-slate-800 shrink-0 min-h-screen justify-between">
+    <div>
+      <!-- Brand Header -->
+      <div class="p-5 border-b border-slate-200/70 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl ios-tricolor-pill flex items-center justify-center font-extrabold text-white text-sm shrink-0">
+          BIH
+        </div>
+        <div>
+          <h1 class="font-extrabold text-sm tracking-tight text-slate-900 leading-tight">Batch Improvement Hub</h1>
+          <p class="text-xs text-slate-500">Academic Workspace</p>
+        </div>
+      </div>
+
+      <!-- Motto Banner -->
+      <div class="mx-4 mt-4 p-3.5 rounded-2xl bg-gradient-to-br from-blue-500/10 via-slate-500/5 to-emerald-500/15 border border-white/80 shadow-xs">
+        <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 mb-0.5">Cohort Goal</p>
+        <p class="text-xs text-slate-700 font-medium leading-relaxed">Walang maiiwan. Tulungan, disiplina, at consistent na review.</p>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="p-3 mt-2 space-y-1.5" id="desktop-nav">
+        <button data-tab="topics" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-semibold transition-all bg-blue-600 text-white shadow-sm">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+          <span>Academics Hub</span>
+        </button>
+
+        <button data-tab="pip" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium transition-all text-slate-700 hover:bg-white/70 hover:text-slate-900">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+          <span>PIP & Peer Tutoring</span>
+        </button>
+
+        <button data-tab="vault" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium transition-all text-slate-700 hover:bg-white/70 hover:text-slate-900">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+          <span>Reviewer & Symbols</span>
+        </button>
+
+        <button data-tab="schedule" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium transition-all text-slate-700 hover:bg-white/70 hover:text-slate-900">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          <span>Schedule & Hugas</span>
+        </button>
+
+        <button id="desktop-users-nav" data-tab="users" class="nav-btn hidden w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium transition-all text-slate-700 hover:bg-white/70 hover:text-slate-900">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          <span>Users & Roles</span>
+        </button>
+
+        <button id="desktop-deploy-nav" data-tab="deploy" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium transition-all text-slate-700 hover:bg-white/70 hover:text-slate-900">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+          <span>Vercel PWA Setup</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Logged-In User Card + Academic Heads Footer -->
+    <div class="p-4 border-t border-slate-200/70 space-y-3 text-xs">
+      <div class="p-3 rounded-2xl bg-white/75 border border-white shadow-xs flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <p id="sidebar-user-name" class="font-bold text-slate-900 truncate">Not Signed In</p>
+          <span id="sidebar-user-role" class="inline-block mt-0.5 px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-slate-200 text-slate-700">Guest</span>
+        </div>
+        <button onclick="logoutUser()" title="Sign Out" class="px-2.5 py-1.5 rounded-xl bg-slate-200/80 hover:bg-red-500 text-slate-700 hover:text-white font-semibold transition shrink-0">
+          Logout
+        </button>
+      </div>
+      <div class="space-y-1 px-1">
+        <div class="flex items-center justify-between text-slate-500">
+          <span>Batch 36 Acad Head</span>
+          <span class="font-semibold text-slate-800">Egelbert Bello</span>
+        </div>
+        <div class="flex items-center justify-between text-slate-500">
+          <span>Batch 37 Acad Head</span>
+          <span class="font-semibold text-slate-800">Marjorie Olayon</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Workspace Area -->
+  <div class="flex-1 flex flex-col min-w-0 pb-24 md:pb-0">
+    <!-- Top Header Bar (iOS Frosted Navigation Bar) -->
+    <header class="no-print sticky top-0 z-30 ios-glass-bar border-b px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="md:hidden w-9 h-9 rounded-xl ios-tricolor-pill flex items-center justify-center font-extrabold text-white text-xs">
+          BIH
+        </div>
+        <div>
+          <h2 id="page-title" class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight leading-tight">Academics Hub (Topics)</h2>
+          <p class="text-xs text-slate-500 hidden sm:block">Hybrid Offline + Private Blob Sync (<span class="font-mono text-blue-700">batchImprovment_Database</span>)</p>
+        </div>
+      </div>
+
+      <!-- Right Controls: Active Role Pill + Cloud Sync Status + Manual Sync Now + Logout -->
+      <div class="flex items-center gap-2 sm:gap-2.5 flex-wrap">
+        <!-- Active User & Role Pill -->
+        <div id="header-role-pill" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border bg-white/80 text-slate-800 border-slate-200/90 shadow-2xs">
+          <span id="header-user-label">Guest</span>
+          <span id="header-role-badge" class="px-2 py-0.5 rounded-full text-[10px] uppercase bg-slate-700 text-white">User</span>
+        </div>
+
+        <!-- Live Cloud Sync Status Badge -->
+        <div id="sync-status-badge" class="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all bg-emerald-50/90 text-emerald-700 border-emerald-200/80">
+          <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span id="sync-status-label">Local Mode (Deploy /api/sync)</span>
+        </div>
+
+        <!-- Manual Sync Now Button -->
+        <button id="sync-now-btn" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white transition-all shadow-xs active:scale-95">
+          <svg id="sync-now-icon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          <span>Sync Now</span>
+        </button>
+
+        <!-- Sync / Backup JSON Modal Button -->
+        <button id="open-sync-btn" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-700/90 text-white hover:bg-slate-800 transition-all shadow-2xs">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+          <span class="hidden sm:inline">Backup JSON</span>
+        </button>
+
+        <!-- Mobile / Quick Logout Button -->
+        <button onclick="logoutUser()" class="md:hidden px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-200/85 text-slate-800 hover:bg-red-500 hover:text-white transition">
+          Logout
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Dynamic Content Container -->
+    <main class="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto space-y-6">
+
+      <!-- ========================================================= -->
+      <!-- MODULE 1: ACADEMICS HUB (LARK-STYLE TOPICS)               -->
+      <!-- ========================================================= -->
+      <section id="tab-topics" class="tab-panel space-y-5">
+        <!-- Pinned Cohort Rules Banner -->
+        <div class="ios-glass rounded-3xl p-4 border-l-4 border-l-emerald-500 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-start gap-3">
+            <span class="px-2.5 py-1 rounded-full bg-gradient-to-r from-blue-600 to-emerald-600 text-white text-[11px] font-bold uppercase shrink-0 mt-0.5">Pinned Rule</span>
+            <p class="text-xs sm:text-sm text-slate-800 font-medium leading-relaxed">
+              <strong>Strict Academics & Duties Only:</strong> Iwas halo sa chismis at Mobile Legends. Magtanong agad sa instructor bago ang practical days at magtulungan ang Batch 36 & 37!
+            </p>
+          </div>
+        </div>
+
+        <!-- Topic Channel Selector Pills (iOS Segmented Style) -->
+        <div class="flex items-center gap-2 overflow-x-auto pb-1">
+          <button data-channel="all" class="channel-btn px-4 py-2 rounded-full text-xs font-bold bg-blue-600 text-white shadow-xs shrink-0 transition">All Topics</button>
+          <button data-channel="#announcements" class="channel-btn px-4 py-2 rounded-full text-xs font-semibold ios-glass-subtle text-slate-700 hover:bg-white shrink-0 transition">#announcements</button>
+          <button data-channel="#industrial-math" class="channel-btn px-4 py-2 rounded-full text-xs font-semibold ios-glass-subtle text-slate-700 hover:bg-white shrink-0 transition">#industrial-math</button>
+          <button data-channel="#pneumatics-hydraulics" class="channel-btn px-4 py-2 rounded-full text-xs font-semibold ios-glass-subtle text-slate-700 hover:bg-white shrink-0 transition">#pneumatics-hydraulics</button>
+          <button data-channel="#sensors-wiring" class="channel-btn px-4 py-2 rounded-full text-xs font-semibold ios-glass-subtle text-slate-700 hover:bg-white shrink-0 transition">#sensors-wiring</button>
+        </div>
+
+        <!-- New Post Composer -->
+        <div class="ios-glass rounded-3xl p-4 sm:p-5 space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <select id="post-channel" class="rounded-2xl border border-slate-200/90 px-3.5 py-2 text-xs font-semibold text-slate-800 bg-white/80 focus:outline-none focus:border-blue-500">
+              <option value="#announcements">#announcements</option>
+              <option value="#industrial-math">#industrial-math</option>
+              <option value="#pneumatics-hydraulics">#pneumatics-hydraulics</option>
+              <option value="#sensors-wiring">#sensors-wiring</option>
+            </select>
+            <input id="post-author" type="text" placeholder="Your Name / Batch (e.g., Juan - B37)" class="rounded-2xl border border-slate-200/90 px-3.5 py-2 text-xs text-slate-900 bg-white/80 focus:bg-white focus:outline-none focus:border-blue-500" />
+            <select id="post-tag" class="rounded-2xl border border-slate-200/90 px-3.5 py-2 text-xs font-semibold text-slate-800 bg-white/80 focus:outline-none focus:border-blue-500">
+              <option value="Reviewer Note">Reviewer Note</option>
+              <option value="Formula / Symbol Tip">Formula / Symbol Tip</option>
+              <option value="Practical Reminder">Practical Reminder</option>
+              <option value="Instructor Clarification">Instructor Clarification</option>
+            </select>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <textarea id="post-content" rows="2" placeholder="Share reviewer notes, formulas, or practical clarifications..." class="flex-1 rounded-2xl border border-slate-200/90 px-3.5 py-2.5 text-xs sm:text-sm text-slate-900 bg-white/80 focus:bg-white focus:outline-none focus:border-blue-500"></textarea>
+            <button id="submit-post-btn" class="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-blue-600 to-emerald-600 hover:opacity-95 text-white text-xs font-bold shadow-sm transition shrink-0">
+              Post Note
+            </button>
+          </div>
+        </div>
+
+        <!-- Feed List -->
+        <div id="topics-feed" class="space-y-3"></div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- MODULE 2: PIP & PEER TUTORING BASE                        -->
+      <!-- ========================================================= -->
+      <section id="tab-pip" class="tab-panel hidden space-y-5">
+        <!-- Summary Metrics (Tricolor Frosted Cards) -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="ios-glass rounded-3xl p-4">
+            <p class="text-xs font-semibold text-slate-500">Tracked Scholars</p>
+            <p id="stat-total" class="text-2xl font-extrabold text-slate-800 mt-1">0</p>
+          </div>
+          <div class="ios-glass rounded-3xl p-4 border-l-4 border-l-slate-400">
+            <p class="text-xs font-semibold text-slate-600">Needs Tutoring</p>
+            <p id="stat-needs" class="text-2xl font-extrabold text-slate-700 mt-1">0</p>
+          </div>
+          <div class="ios-glass rounded-3xl p-4 border-l-4 border-l-blue-500">
+            <p class="text-xs font-semibold text-blue-700">In Progress</p>
+            <p id="stat-progress" class="text-2xl font-extrabold text-blue-600 mt-1">0</p>
+          </div>
+          <div class="ios-glass rounded-3xl p-4 border-l-4 border-l-emerald-500">
+            <p class="text-xs font-semibold text-emerald-700">Cleared / Passed</p>
+            <p id="stat-cleared" class="text-2xl font-extrabold text-emerald-600 mt-1">0</p>
+          </div>
+        </div>
+
+        <!-- Toolbar: Filters, View Switcher & Add Record -->
+        <div class="ios-glass rounded-3xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="filter-batch" class="rounded-2xl border border-slate-200/90 px-3.5 py-2 text-xs font-semibold text-slate-800 bg-white/80">
+              <option value="ALL">All Batches (36 & 37)</option>
+              <option value="Batch 36">Batch 36 (Head: E. Bello)</option>
+              <option value="Batch 37">Batch 37 (Head: M. Olayon)</option>
+            </select>
+            <select id="filter-status" class="rounded-2xl border border-slate-200/90 px-3.5 py-2 text-xs font-semibold text-slate-800 bg-white/80">
+              <option value="ALL">All Statuses</option>
+              <option value="Needs Tutoring">Needs Tutoring</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Cleared">Cleared</option>
+            </select>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <div class="bg-slate-200/70 p-1 rounded-2xl flex items-center">
+              <button id="view-table-btn" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-900 shadow-xs">Table</button>
+              <button id="view-kanban-btn" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900">Kanban</button>
+            </div>
+            <button id="open-add-pip-btn" class="admin-only px-4 py-2 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-xs">
+              + Add Record
+            </button>
+          </div>
+        </div>
+
+        <!-- Add / Edit Student Form Card -->
+        <div id="pip-form-card" class="hidden ios-glass rounded-3xl p-5 border-blue-300/80 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 id="pip-form-title" class="text-sm font-bold text-slate-900">Add Student to PIP & Peer Tutoring Base</h3>
+            <button id="close-pip-form-btn" class="w-7 h-7 rounded-full bg-slate-200/70 text-slate-600 hover:text-slate-900 font-bold">×</button>
+          </div>
+          <input type="hidden" id="pip-edit-id" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <input id="pip-name" type="text" placeholder="Student Name (LAST, FIRST)" class="rounded-2xl border border-slate-200/90 px-3.5 py-2 text-xs font-semibold bg-white/85" />
+            <select id="pip-batch" class="rounded-2xl border border-slate-200/90 px-3.5 py-2 text-xs font-semibold bg-white/85">
+              <option value="Batch 37">Batch 37</option>
+              <option value="Batch 36">Batch 36</option>
+            </select>
+            <input id="pip-subject" type="text" placeholder="Subject(s) (e.g., Pneumatics, Math)" class="rounded-2xl border border-slate-200/90 px-3.5 py-2 text-xs bg-white/85" />
+            <input id="pip-note" type="text" placeholder="Grade / Focus Note" class="rounded-2xl border border-slate-200/90 px-3.5 py-2 text-xs bg-white/85" />
+            <input id="pip-tutor" type="text" placeholder="Assigned Peer Tutor" class="rounded-2xl border border-slate-200/90 px-3.5 py-2 text-xs bg-white/85" />
+            <select id="pip-status" class="rounded-2xl border border-slate-200/90 px-3.5 py-2 text-xs font-semibold bg-white/85">
+              <option value="Needs Tutoring">Needs Tutoring</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Cleared">Cleared</option>
+            </select>
+          </div>
+          <div class="flex justify-end">
+            <button id="save-pip-btn" class="px-5 py-2 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs">Save Record</button>
+          </div>
+        </div>
+
+        <!-- Table View -->
+        <div id="pip-table-container" class="ios-glass rounded-3xl overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200/80 bg-slate-100/60 text-[11px] font-bold uppercase text-slate-600">
+                <th class="py-3.5 px-4">Student Name</th>
+                <th class="py-3.5 px-4">Batch & Head</th>
+                <th class="py-3.5 px-4">Subject(s)</th>
+                <th class="py-3.5 px-4">Grade / Action Note</th>
+                <th class="py-3.5 px-4">Peer Tutor</th>
+                <th class="py-3.5 px-4">Status (Tap to Cycle)</th>
+                <th class="py-3.5 px-4 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="pip-table-body" class="divide-y divide-slate-200/60 text-sm"></tbody>
+          </table>
+        </div>
+
+        <!-- Kanban View -->
+        <div id="pip-kanban-container" class="hidden grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="ios-glass rounded-3xl p-4 space-y-3 border-t-4 border-t-slate-400">
+            <div class="flex items-center justify-between">
+              <h4 class="text-xs font-extrabold uppercase text-slate-700">Needs Tutoring</h4>
+              <span id="kanban-count-needs" class="px-2.5 py-0.5 rounded-full bg-slate-200/90 text-slate-800 text-xs font-bold">0</span>
+            </div>
+            <div id="kanban-col-needs" class="space-y-2.5"></div>
+          </div>
+
+          <div class="ios-glass rounded-3xl p-4 space-y-3 border-t-4 border-t-blue-500">
+            <div class="flex items-center justify-between">
+              <h4 class="text-xs font-extrabold uppercase text-blue-800">In Progress</h4>
+              <span id="kanban-count-progress" class="px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800 text-xs font-bold">0</span>
+            </div>
+            <div id="kanban-col-progress" class="space-y-2.5"></div>
+          </div>
+
+          <div class="ios-glass rounded-3xl p-4 space-y-3 border-t-4 border-t-emerald-500">
+            <div class="flex items-center justify-between">
+              <h4 class="text-xs font-extrabold uppercase text-emerald-800">Cleared / Passed</h4>
+              <span id="kanban-count-cleared" class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">0</span>
+            </div>
+            <div id="kanban-col-cleared" class="space-y-2.5"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- MODULE 3: REVIEWER, SYMBOLS & MOCK TEST VAULT             -->
+      <!-- ========================================================= -->
+      <section id="tab-vault" class="tab-panel hidden space-y-5">
+        <div class="ios-glass rounded-3xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap gap-2">
+            <button data-vault="symbols" class="vault-btn px-4 py-2 rounded-full text-xs font-bold bg-blue-600 text-white shadow-xs">Symbols & Wiring</button>
+            <button data-vault="math" class="vault-btn px-4 py-2 rounded-full text-xs font-semibold bg-white/75 text-slate-700 hover:bg-white">Industrial Math & Plate Format</button>
+            <button data-vault="quiz" class="vault-btn px-4 py-2 rounded-full text-xs font-semibold bg-white/75 text-slate-700 hover:bg-white">Thursday Mock Test</button>
+          </div>
+          <button onclick="window.print()" class="no-print px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold shadow-xs">
+            Print Reviewer Sheet
+          </button>
+        </div>
+
+        <!-- Vault Sub-Panel 1: Symbols & Wiring -->
+        <div id="vault-panel-symbols" class="vault-panel grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="ios-glass rounded-3xl p-5 space-y-3">
+            <span class="px-3 py-1 rounded-full bg-blue-100/80 text-blue-700 text-xs font-bold">Pneumatics & Hydraulics ISO Ports</span>
+            <h3 class="text-base font-bold text-slate-900">Directional Control Valve (DCV) Quick Guide</h3>
+            <ul class="text-xs text-slate-700 space-y-2 leading-relaxed">
+              <li><strong>Port 1 (P):</strong> Compressed Air / Hydraulic Pressure Supply</li>
+              <li><strong>Ports 2 & 4 (A / B):</strong> Working Lines to Cylinder Extend / Retract</li>
+              <li><strong>Ports 3 & 5 (R / S):</strong> Exhaust Ports (Pneumatics) / Tank Return (T)</li>
+              <li><strong>Ports 12 & 14 (Y / Z):</strong> Pilot Control Signals</li>
+              <li><strong>Check Valve:</strong> Allows flow in one direction only; blocks reverse flow.</li>
+              <li><strong>Flow Control Valve:</strong> Throttles exhaust air (meter-out) for smooth cylinder speed.</li>
+            </ul>
+          </div>
+
+          <div class="ios-glass rounded-3xl p-5 space-y-3">
+            <span class="px-3 py-1 rounded-full bg-emerald-100/80 text-emerald-700 text-xs font-bold">Industrial Sensors & 3-Wire Color Code</span>
+            <h3 class="text-base font-bold text-slate-900">PNP vs. NPN & Sensor Identification</h3>
+            <ul class="text-xs text-slate-700 space-y-2 leading-relaxed">
+              <li><strong class="text-amber-800">BROWN Wire:</strong> +24V DC Supply</li>
+              <li><strong class="text-blue-700">BLUE Wire:</strong> 0V / Common Ground</li>
+              <li><strong class="text-slate-900">BLACK Wire:</strong> Switched Signal Output to PLC/Relay</li>
+              <li><strong>PNP (Sourcing):</strong> Outputs <strong>+24V</strong> on Black wire when target is detected.</li>
+              <li><strong>NPN (Sinking):</strong> Switches <strong>0V</strong> on Black wire when target is detected.</li>
+              <li><strong>Inductive vs Capacitive:</strong> Inductive = Metals only; Capacitive = Metals + Non-metals (plastic, liquid).</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Vault Sub-Panel 2: Industrial Math & Plate Format -->
+        <div id="vault-panel-math" class="vault-panel hidden grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="ios-glass rounded-3xl p-5 space-y-3">
+            <span class="px-3 py-1 rounded-full bg-blue-100/80 text-blue-700 text-xs font-bold">Industrial Math Formulas</span>
+            <h3 class="text-base font-bold text-slate-900">Fluid Power & Shop Conversions</h3>
+            <ul class="text-xs text-slate-700 space-y-2 leading-relaxed">
+              <li><strong>Pascal’s Law (Force):</strong> <code>F = P × A</code> (Force = Pressure × Piston Area)</li>
+              <li><strong>Piston Area:</strong> <code>A = (π × d²) / 4</code></li>
+              <li><strong>Pressure Conversion:</strong> <code>1 bar = 100 kPa = 10 N/cm² ≈ 14.5 psi</code></li>
+              <li><strong>Ohm’s Law:</strong> <code>V = I × R</code> (24V DC control circuit troubleshooting)</li>
+            </ul>
+          </div>
+
+          <div class="ios-glass rounded-3xl p-5 space-y-3">
+            <span class="px-3 py-1 rounded-full bg-emerald-100/80 text-emerald-700 text-xs font-bold">Official Plate Template Checklist</span>
+            <h3 class="text-base font-bold text-slate-900">Standard Border & Title Block Format</h3>
+            <ul class="text-xs text-slate-700 space-y-2 leading-relaxed">
+              <li><strong>Margins:</strong> 20mm Left binding margin; 10mm Top, Right, and Bottom borders.</li>
+              <li><strong>Title Block (Bottom Right):</strong> Full Name, Batch (36 or 37), Plate No., Subject, Date, Instructor.</li>
+              <li><strong>Line Hierarchy:</strong> Thick solid lines for borders & main components; dashed lines for pilot lines.</li>
+              <li><strong>Pre-Submission Check:</strong> Verify port numbers (1, 2, 3, 4, 5) and actuator labels (1A1, 1V1) before submitting.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Vault Sub-Panel 3: Interactive Thursday Mock Test -->
+        <div id="vault-panel-quiz" class="vault-panel hidden ios-glass rounded-3xl p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/70 pb-3">
+            <div>
+              <span id="quiz-category" class="px-3 py-0.5 rounded-full bg-blue-100/80 text-blue-700 text-xs font-bold">Sensors</span>
+              <span id="quiz-progress" class="text-xs text-slate-600 ml-2">Question 1 of 6</span>
+            </div>
+            <span id="quiz-score-badge" class="px-3 py-1 rounded-full bg-emerald-100/85 text-emerald-800 text-xs font-extrabold">Score: 0 / 6</span>
+          </div>
+
+          <h3 id="quiz-question" class="text-sm sm:text-base font-bold text-slate-900"></h3>
+          <div id="quiz-options" class="space-y-2"></div>
+          <div id="quiz-feedback" class="hidden"></div>
+
+          <div class="flex items-center justify-between pt-2">
+            <button id="quiz-restart-btn" class="px-4 py-2 rounded-full bg-slate-200/80 hover:bg-slate-300/80 text-slate-800 text-xs font-semibold">Reset Drill</button>
+            <button id="quiz-next-btn" class="px-5 py-2 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-xs">Next Question →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- MODULE 4: SCHEDULE, HUGAS & STUDY TIMER                   -->
+      <!-- ========================================================= -->
+      <section id="tab-schedule" class="tab-panel hidden space-y-5">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <!-- Left 2 Cols: Hugas Schedule -->
+          <div class="lg:col-span-2 ios-glass rounded-3xl overflow-hidden">
+            <div class="p-4 sm:p-5 border-b border-slate-200/70 flex items-center justify-between">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">Weekly Hugas & Thursday Study Duty</h3>
+                <p class="text-xs text-slate-500">Tap names to edit assignments directly (auto-syncs to cloud)</p>
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-slate-200/80 bg-slate-100/60 text-[11px] font-bold uppercase text-slate-600">
+                    <th class="py-3 px-4">Day</th>
+                    <th class="py-3 px-4">Shift / Duty</th>
+                    <th class="py-3 px-4">Batch</th>
+                    <th class="py-3 px-4">Assigned Members</th>
+                    <th class="py-3 px-4 text-right">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="hugas-table-body" class="divide-y divide-slate-200/60 text-sm"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Right Col: Fixed Study Hour Timer (Tricolor Frosted Glass Widget) -->
+          <div class="ios-glass rounded-3xl p-5 flex flex-col justify-between space-y-4 bg-gradient-to-br from-slate-100/80 via-blue-50/70 to-emerald-50/80">
+            <div>
+              <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">Time Management</span>
+              <h3 class="text-base font-extrabold text-slate-900 mt-2">Fixed Study Hour Timer</h3>
+              <p id="timer-status-text" class="text-xs text-slate-600 mt-1">Ready for Thursday / Evening Review</p>
+            </div>
+
+            <div class="text-center py-5 bg-white/75 rounded-3xl border border-white shadow-inner">
+              <p id="timer-display" class="text-4xl sm:text-5xl font-extrabold tracking-wider font-mono text-slate-900">45:00</p>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2">
+              <button data-mins="30" class="preset-timer-btn py-2 rounded-2xl bg-white/80 hover:bg-white border border-slate-200/80 text-slate-800 text-xs font-semibold transition">30m Drill</button>
+              <button data-mins="45" class="preset-timer-btn py-2 rounded-2xl bg-white/80 hover:bg-white border border-slate-200/80 text-slate-800 text-xs font-semibold transition">45m Block</button>
+              <button data-mins="90" class="preset-timer-btn py-2 rounded-2xl bg-white/80 hover:bg-white border border-slate-200/80 text-slate-800 text-xs font-semibold transition">90m Thu</button>
+            </div>
+
+            <div class="flex gap-2">
+              <button id="timer-start-btn" class="flex-1 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs">Start</button>
+              <button id="timer-pause-btn" class="flex-1 py-2.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-xs">Pause</button>
+              <button id="timer-reset-btn" class="flex-1 py-2.5 rounded-2xl bg-slate-600 hover:bg-slate-700 text-white text-xs font-bold shadow-xs">Reset</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Upcoming January Events -->
+        <div class="ios-glass rounded-3xl p-5 space-y-3">
+          <h3 class="text-sm font-bold text-slate-900">Upcoming Cohort Milestones (January)</h3>
+          <div id="events-checklist" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- MODULE 4.5: USER & ROLE MANAGEMENT (ADMIN / SUPER ADMIN)  -->
+      <!-- ========================================================= -->
+      <section id="tab-users" class="tab-panel hidden space-y-5">
+        <div class="ios-glass rounded-3xl p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200/70 pb-4">
+            <div>
+              <span class="px-3 py-1 rounded-full bg-blue-100/80 text-blue-700 border border-blue-200/70 text-xs font-bold">Access Control</span>
+              <h3 class="text-base font-bold text-slate-900 mt-1.5">Account & Role Directory</h3>
+              <p class="text-xs text-slate-600"><strong>User:</strong> View schedules/PIPs, post study notes, take mock drills. <strong>Admin:</strong> Edit PIP records & Hugas duties. <strong>Super Admin:</strong> Full control + create/promote/delete accounts & reset database.</p>
+            </div>
+          </div>
+
+          <!-- Create Account Form (Super Admin & Admin) -->
+          <div id="create-user-box" class="ios-glass-subtle rounded-2xl p-4 space-y-3">
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Create New Account</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+              <input id="new-user-fullname" type="text" placeholder="Full Name (e.g., Juan Dela Cruz)" class="rounded-2xl border border-slate-200/90 px-3.5 py-2 text-xs bg-white/85" />
+              <input id="new-user-username" type="text" placeholder="Username (e.g., juan37)" class="rounded-2xl border border-slate-200/90 px-3.5 py-2 text-xs font-mono bg-white/85" />
+              <input id="new-user-password" type="text" placeholder="PIN / Password" class="rounded-2xl border border-slate-200/90 px-3.5 py-2 text-xs font-mono bg-white/85" />
+              <select id="new-user-batch" class="rounded-2xl border border-slate-200/90 px-3.5 py-2 text-xs font-semibold bg-white/85">
+                <option value="Batch 37">Batch 37</option>
+                <option value="Batch 36">Batch 36</option>
+                <option value="All Batches">All Batches</option>
+              </select>
+              <select id="new-user-role" class="rounded-2xl border border-slate-200/90 px-3.5 py-2 text-xs font-semibold bg-white/85">
+                <option value="user">User (Scholar)</option>
+                <option value="admin">Admin (Acad Head)</option>
+                <option value="superadmin">Super Admin</option>
+              </select>
+            </div>
+            <div class="flex justify-end">
+              <button id="create-user-btn" class="px-4 py-2 rounded-2xl bg-gradient-to-r from-blue-600 to-emerald-600 hover:opacity-95 text-white text-xs font-bold shadow-xs">
+                + Add Account & Sync
+              </button>
+            </div>
+          </div>
+
+          <!-- Accounts Table -->
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200/80 bg-slate-100/60 text-[11px] font-bold uppercase text-slate-600">
+                  <th class="py-3 px-4">Full Name</th>
+                  <th class="py-3 px-4">Username</th>
+                  <th class="py-3 px-4">Batch</th>
+                  <th class="py-3 px-4">Role</th>
+                  <th class="py-3 px-4">PIN / Password</th>
+                  <th class="py-3 px-4 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="users-table-body" class="divide-y divide-slate-200/60 text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- MODULE 5: VERCEL BLOB & PWA DEPLOYMENT SETUP              -->
+      <!-- ========================================================= -->
+      <section id="tab-deploy" class="tab-panel hidden space-y-5">
+        <div class="ios-glass rounded-3xl p-5 sm:p-6 space-y-5">
+const WORKSPACE_BLOB_PATH = 'gbf-ttc/batch36-37-hub-state.json';
+const USERS_BLOB_PATH = 'gbf-ttc/users.json';
+
+async function readPrivateBlob(pathname) {
+  const { blobs } = await list({ prefix: pathname, limit: 1 });
+  if (!blobs || blobs.length === 0) return null;
+
+  const response = await fetch(blobs[0].url, {
+    headers: {
+      Authorization: `Bearer ${process.env.BLOB_READ_WRITE_TOKEN}`,
+    },
+  });
+  if (!response.ok) return null;
+  return await response.json();
+}
+
+export default async function handler(req, res) {
+  res.setHeader('Cache-Control', 'no-store, max-age=0');
+  const target = req.query?.target === 'users' ? USERS_BLOB_PATH : WORKSPACE_BLOB_PATH;
+
+  try {
+    if (req.method === 'GET') {
+      const data = await readPrivateBlob(target);
+      if (!data) {
+        return res.status(200).json({ empty: true, data: null });
+      }
+      return res.status(200).json({ empty: false, data });
+    }
+
+    if (req.method === 'POST') {
+      const payload = typeof req.body === 'string' ? JSON.parse(req.body) : req.body;
+      if (!payload) {
+        return res.status(400).json({ error: 'Invalid payload' });
+      }
+
+      // Dedicated User Accounts Blob (gbf-ttc/users.json)
+      if (target === USERS_BLOB_PATH) {
+        if (!Array.isArray(payload.users)) {
+          return res.status(400).json({ error: 'Invalid users list' });
+        }
+        const userRecord = {
+          users: payload.users,
+          updatedAt: payload.updatedAt || Date.now(),
+        };
+        const blob = await put(USERS_BLOB_PATH, JSON.stringify(userRecord), {
+          access: 'private',
+          addRandomSuffix: false,
+          contentType: 'application/json',
+        });
+        return res.status(200).json({ ok: true, pathname: blob.pathname, updatedAt: userRecord.updatedAt });
+      }
+
+      // Workspace Data Blob (gbf-ttc/batch36-37-hub-state.json)
+      if (!payload.students || !payload.posts) {
+        return res.status(400).json({ error: 'Invalid workspace payload' });
+      }
+
+      const record = {
+        ...payload,
+        updatedAt: payload.updatedAt || Date.now(),
+      };
+
+      const blob = await put(WORKSPACE_BLOB_PATH, JSON.stringify(record), {
+        access: 'private',
+        addRandomSuffix: false,
+        contentType: 'application/json',
+      });
+
+      return res.status(200).json({
+        ok: true,
+        pathname: blob.pathname,
+        updatedAt: record.updatedAt,
+      });
+    }
+
+    return res.status(405).json({ error: 'Method not allowed' });
+  } catch (err) {
+    console.error('Vercel Blob Sync Error:', err);
+    return res.status(500).json({ error: err.message || 'Blob sync failed' });
+  }
+}</pre>
+          </div>
+
+          <!-- File 2: package.json -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold font-mono text-slate-800">2. package.json (Installs @vercel/blob SDK)</span>
+              <button data-copy-target="code-package" class="copy-code-btn px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">Copy package.json</button>
+            </div>
+            <pre id="code-package" class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs overflow-x-auto font-mono leading-relaxed">{
+  "name": "gbfttc-batch36-37-hub",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@vercel/blob": "^0.27.0"
+  }
+}</pre>
+          </div>
+
+          <!-- File 3: manifest.json -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold font-mono text-slate-800">3. manifest.json</span>
+              <button data-copy-target="code-manifest" class="copy-code-btn px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">Copy manifest.json</button>
+            </div>
+            <pre id="code-manifest" class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs overflow-x-auto font-mono leading-relaxed">{
+  "name": "Batch Improvement Hub",
+  "short_name": "Improvement Hub",
+  "description": "Offline-first Lark-style academic workspace synced with batchImprovment_Database.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#2563eb",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "https://placehold.co/192x192/2563eb/ffffff?text=BIH",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "https://placehold.co/512x512/2563eb/ffffff?text=BIH",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}</pre>
+          </div>
+
+          <!-- File 4: sw.js -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold font-mono text-slate-800">4. sw.js (Offline Cache-First Service Worker — Bypasses /api/sync)</span>
+              <button data-copy-target="code-sw" class="copy-code-btn px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">Copy sw.js</button>
+            </div>
+            <pre id="code-sw" class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs overflow-x-auto font-mono leading-relaxed">const CACHE_NAME = 'gbfttc-hub-v2';
+const ASSETS = [
+  '/',
+  '/index.html',
+  '/manifest.json',
+  'https://cdn.tailwindcss.com'
+];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
+  );
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+    )
+  );
+  self.clients.claim();
+});
+
+self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
+  if (event.request.url.includes('/api/sync')) {
+    event.respondWith(fetch(event.request));
+    return;
+  }
+  event.respondWith(
+    caches.match(event.request).then((cached) => {
+      return cached || fetch(event.request).then((response) => {
+        const clone = response.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+        return response;
+      }).catch(() => caches.match('/index.html'));
+    })
+  );
+});</pre>
+          </div>
+
+          <!-- File 5: vercel.json -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold font-mono text-slate-800">5. vercel.json (SPA & Service Worker Headers)</span>
+              <button data-copy-target="code-vercel" class="copy-code-btn px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">Copy vercel.json</button>
+            </div>
+            <pre id="code-vercel" class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs overflow-x-auto font-mono leading-relaxed">{
+  "headers": [
+    {
+      "source": "/sw.js",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
+      ]
+    }
+  ]
+}</pre>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Mobile Bottom Navigation Bar (iOS Frosted Tab Bar) -->
+  <nav class="no-print md:hidden fixed bottom-0 inset-x-0 z-40 ios-glass-bar border-t flex justify-around py-2 px-1">
+    <button data-tab="topics" class="mobile-nav-btn flex flex-col items-center justify-center py-1 px-2 text-[10px] text-blue-600 font-bold">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+      <span>Topics</span>
+    </button>
+    <button data-tab="pip" class="mobile-nav-btn flex flex-col items-center justify-center py-1 px-2 text-[10px] text-slate-600">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+      <span>PIPs</span>
+    </button>
+    <button data-tab="vault" class="mobile-nav-btn flex flex-col items-center justify-center py-1 px-2 text-[10px] text-slate-600">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+      <span>Vault</span>
+    </button>
+    <button data-tab="schedule" class="mobile-nav-btn flex flex-col items-center justify-center py-1 px-2 text-[10px] text-slate-600">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+      <span>Hugas</span>
+    </button>
+    <button id="mobile-users-nav" data-tab="users" class="mobile-nav-btn hidden flex flex-col items-center justify-center py-1 px-2 text-[10px] text-slate-600">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+      <span>Users</span>
+    </button>
+    <button id="mobile-deploy-nav" data-tab="deploy" class="mobile-nav-btn flex flex-col items-center justify-center py-1 px-2 text-[10px] text-slate-600">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+      <span>Vercel</span>
+    </button>
+  </nav>
+
+  <!-- JSON Backup & Sync Modal -->
+  <div id="sync-modal" class="hidden fixed inset-0 z-50 bg-slate-900/35 backdrop-blur-lg flex items-center justify-center p-4">
+    <div class="ios-glass rounded-[28px] max-w-lg w-full p-5 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold text-slate-900">Workspace Backup & Manual JSON Sync</h3>
+        <button id="close-sync-btn" class="w-7 h-7 rounded-full bg-slate-200/70 text-slate-600 hover:text-slate-900 font-bold">×</button>
+      </div>
+      <p class="text-xs text-slate-600">Export or paste workspace JSON to share offline snapshots across devices, or reset back to the default Batch 36 & 37 report data.</p>
+      <textarea id="sync-json-textarea" rows="8" class="w-full rounded-2xl border border-slate-200/90 p-3 font-mono text-xs bg-white/80 focus:outline-none focus:border-blue-500"></textarea>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <button id="reset-default-btn" class="px-3.5 py-2 rounded-full bg-red-50/90 text-red-700 hover:bg-red-100 text-xs font-semibold">Reset Default</button>
+        <div class="flex flex-wrap gap-2">
+          <button id="copy-json-btn" class="px-3.5 py-2 rounded-full bg-slate-200/80 hover:bg-slate-300/80 text-slate-800 text-xs font-semibold">Copy JSON</button>
+          <button id="download-json-btn" class="px-3.5 py-2 rounded-full bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold">Download</button>
+          <button id="import-json-btn" class="px-4 py-2 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">Load JSON</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Application Logic & Hybrid Offline + Vercel Blob Sync -->
+  <script>
+    // Register Service Worker when hosted on HTTPS/Vercel
+    if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {
+          // Silent fallback when running in local sandbox preview
+        });
+      });
+    }
+
+    const STORAGE_KEY = 'gbf_ttc_hub_v2';
+    const USERS_STORAGE_KEY = 'gbf_ttc_users_v2';
+    const PENDING_SYNC_KEY = 'gbf_ttc_pending_sync_v2';
+    const PENDING_USERS_SYNC_KEY = 'gbf_ttc_pending_users_sync_v2';
+    const SESSION_KEY = 'gbf_ttc_session_v2';
+    const SYNC_ENDPOINT = '/api/sync';
+    const USERS_SYNC_ENDPOINT = '/api/sync?target=users';
+
+    // Default Seed Accounts stored in gbf-ttc/users.json on Vercel Blob
+    const DEFAULT_USERS_RECORD = {
+      updatedAt: 1700000000000,
+      users: [
+        { id: 'u_super', fullName: 'Cohort Super Admin', username: 'superadmin', password: 'super3637', batch: 'All Batches', role: 'superadmin' },
+        { id: 'u_admin36', fullName: 'Egelbert Bello', username: 'bello36', password: 'admin36', batch: 'Batch 36', role: 'admin' },
+        { id: 'u_admin37', fullName: 'Marjorie Olayon', username: 'olayon37', password: 'admin37', batch: 'Batch 37', role: 'admin' },
+        { id: 'u_user37', fullName: 'Jenevie Caparida', username: 'scholar37', password: 'user37', batch: 'Batch 37', role: 'user' },
+        { id: 'u_user36', fullName: 'John Michael Rovelo', username: 'scholar36', password: 'user36', batch: 'Batch 36', role: 'user' }
+      ]
+    };
+
+    // Default Seed Data from Academic Performance Report
+    const DEFAULT_STATE = {
+      updatedAt: 1700000000000,
+      posts: [
+        {
+          id: 'p1',
+          channel: '#announcements',
+          author: 'Egelbert Bello (Batch 36 Acad Head)',
+          tag: 'Practical Reminder',
+          content: 'Reminder sa lahat ng Batch 36 & 37: Iwas tawanan sa practical, focus sa tulungan. Magtanong agad sa instructor bago magsimula kung may hindi malinaw sa instructions.',
+          timestamp: 'Pinned • Thursday Prep'
+        },
+        {
+          id: 'p2',
+          channel: '#pneumatics-hydraulics',
+          author: 'Marjorie Olayon (Batch 37 Acad Head)',
+          tag: 'Reviewer Note',
+          content: 'Uploaded Pneumatics & Hydraulics symbol summary sa Reviewer Vault tab. I-review ang 5/2 DCV port numbering (1=Supply, 2/4=Working, 3/5=Exhaust) bago ang Thursday session.',
+          timestamp: 'Updated Today'
+        },
+        {
+          id: 'p3',
+          channel: '#sensors-wiring',
+          author: 'Batch 36 Peer Tutor',
+          tag: 'Formula / Symbol Tip',
+          content: 'Quick tip para hindi malito sa PNP vs NPN: PNP = Positive switching (+24V output sa Black wire). NPN = Negative switching (0V output sa Black wire). Brown is always +24V, Blue is always 0V.',
+          timestamp: 'Updated Today'
+        },
+        {
+          id: 'p4',
+          channel: '#industrial-math',
+          author: 'Batch 37 Study Group',
+          tag: 'Formula / Symbol Tip',
+          content: 'Sa Pascal’s Law problems (F = P × A), siguraduhing naka-convert ang piston diameter sa cm o meters bago kunin ang area para tugma sa bar (10 N/cm²) o Pascal.',
+          timestamp: 'Updated Today'
+        }
+      ],
+      students: [
+        {
+          id: 's1',
+          name: 'CAPARIDA, JENEVIE',
+          batch: 'Batch 37',
+          subject: 'Industrial Math',
+          note: 'PIP - Focus on formula conversion & word problems',
+          tutor: 'Marjorie Olayon',
+          status: 'Needs Tutoring'
+        },
+        {
+          id: 's2',
+          name: 'MENDOZA, LAURENCE LEI',
+          batch: 'Batch 37',
+          subject: 'Pneumatics (70), Industrial Math, PIP - Behavior',
+          note: 'Grade 70 in Pneumatics + Behavior PIP coaching',
+          tutor: 'Marjorie Olayon',
+          status: 'Needs Tutoring'
+        },
+        {
+          id: 's3',
+          name: 'REALIZA, ANGELITO',
+          batch: 'Batch 37',
+          subject: 'Sensor',
+          note: 'Grade 73 - Review PNP/NPN wiring & identification',
+          tutor: 'Batch 37 Peer Lead',
+          status: 'In Progress'
+        },
+        {
+          id: 's4',
+          name: 'ROVELO, JOHN MICHAEL',
+          batch: 'Batch 36',
+          subject: 'Pneumatics',
+          note: 'Grade 74 - Konti lang nakakuha sa practical / misunderstanding sa instructions',
+          tutor: 'Egelbert Bello',
+          status: 'In Progress'
+        },
+        {
+          id: 's5',
+          name: 'SALDUA, PRINCE LAURENCE',
+          batch: 'Batch 36',
+          subject: 'Sensor',
+          note: 'FAIL (73) - Intensive 1-on-1 sensor practical & logic review',
+          tutor: 'Egelbert Bello',
+          status: 'Needs Tutoring'
+        },
+        {
+          id: 's6',
+          name: 'BUITIZON, ELISEO REGAN',
+          batch: 'Batch 36',
+          subject: 'Pneumatics',
+          note: 'Grade 71 - Circuit diagram reading & valve actuation',
+          tutor: 'Batch 36 Peer Lead',
+          status: 'Needs Tutoring'
+        }
+      ],
+      hugas: [
+        { id: 'h1', day: 'Monday', shift: 'Breakfast & Dinner Hugas', batch: 'Batch 36', members: 'Rovelo, Buitizon', done: false },
+        { id: 'h2', day: 'Tuesday', shift: 'Breakfast & Dinner Hugas', batch: 'Batch 37', members: 'Caparida, Realiza', done: false },
+        { id: 'h3', day: 'Wednesday', shift: 'Breakfast & Dinner Hugas', batch: 'Batch 36', members: 'Saldua, Bello', done: false },
+        { id: 'h4', day: 'Thursday', shift: 'Group Study Setup & Cleanup', batch: 'Batch 36 & 37', members: 'All Scholars (7:00 PM)', done: false },
+        { id: 'h5', day: 'Friday', shift: 'Breakfast & Dinner Hugas', batch: 'Batch 37', members: 'Mendoza, Olayon', done: false }
+      ],
+      events: [
+        { id: 'e1', title: 'Welcome Everyone Party', date: 'January 2027 • Week 1', desc: 'Cohort fellowship & batch bonding program', done: false },
+        { id: 'e2', title: 'Sports Fest', date: 'January 2027 • Week 2', desc: 'Team discipline, camaraderie & sportsmanship', done: false },
+        { id: 'e3', title: 'Onboarding Batch 38–39 (Rules)', date: 'January 2027 • Week 3', desc: 'Orientation of house rules, study habits & practical etiquette', done: false },
+        { id: 'e4', title: 'Values Camp', date: 'January 2027 • Week 4', desc: 'Character formation, respect & leadership camp', done: false }
+      ]
+    };
+
+    // Mock Test Questions for Thursday Drill
+    const QUIZ_BANK = [
+      {
+        category: 'Sensors',
+        question: 'In a standard 3-wire industrial sensor, what is the function of the BLACK wire?',
+        options: ['+24V DC Power Supply', '0V Ground Reference', 'Signal Output (Load)', 'Earth Ground Shield'],
+        answer: 2,
+        explanation: 'Brown is +24V DC, Blue is 0V, and Black is the switched Signal Output.'
+      },
+      {
+        category: 'Sensors',
+        question: 'Which sensor type can detect BOTH metallic and non-metallic objects such as plastics and liquids?',
+        options: ['Inductive Proximity Sensor', 'Capacitive Proximity Sensor', 'Magnetic Reed Switch', 'Eddy-Current Sensor'],
+        answer: 1,
+        explanation: 'Capacitive sensors detect changes in dielectric constant, sensing metals, plastics, wood, and liquids.'
+      },
+      {
+        category: 'Pneumatics',
+        question: 'On an ISO 5/2 Directional Control Valve, which port number represents the compressed air pressure supply?',
+        options: ['Port 1', 'Port 2', 'Port 3', 'Port 4'],
+        answer: 0,
+        explanation: 'Port 1 (P) is Pressure Supply, Ports 2 & 4 (A/B) are working lines, and Ports 3 & 5 (R/S) are exhausts.'
+      },
+      {
+        category: 'Industrial Math',
+        question: 'A pneumatic cylinder piston has an area of 10 cm² and operates at 6 bar (60 N/cm²). What is the theoretical output force?',
+        options: ['60 N', '160 N', '600 N', '6,000 N'],
+        answer: 2,
+        explanation: 'Using Pascal’s Law: F = P × A = 60 N/cm² × 10 cm² = 600 N.'
+      },
+      {
+        category: 'Hydraulics',
+        question: 'What is the primary role of a Pressure Relief Valve in a hydraulic power unit?',
+        options: ['Increase pump flow speed', 'Limit maximum system pressure to protect components', 'Cool the hydraulic reservoir', 'Filter oil contaminants'],
+        answer: 1,
+        explanation: 'A Pressure Relief Valve protects the pump and circuit from overpressure by diverting excess oil back to the tank.'
+      },
+      {
+        category: 'Practical Discipline',
+        question: 'What should you do BEFORE starting a Pneumatics/Hydraulics practical if instructions are unclear?',
+        options: ['Guess the tubing connections quickly', 'Clarify directly with the instructor before starting', 'Copy another group without checking ports', 'Skip reading the circuit diagram'],
+        answer: 1,
+        explanation: 'As noted in the Batch 36 & 37 report: Clarify with the instructor immediately before practical days to avoid wiring/tubing errors.'
+      }
+    ];
+
+    // Load or Initialize State & Dedicated Users Blob Cache
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.students && parsed.posts) return parsed;
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function loadUsersState() {
+      try {
+        const raw = localStorage.getItem(USERS_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.users)) return parsed;
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_USERS_RECORD));
+    }
+
+    function loadSession() {
+      try {
+        const raw = localStorage.getItem(SESSION_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return null;
+    }
+
+    function isAdminOrSuper() {
+      return currentUser && (currentUser.role === 'admin' || currentUser.role === 'superadmin');
+    }
+
+    function isSuperAdmin() {
+      return currentUser && currentUser.role === 'superadmin';
+    }
+
+    let appState = loadState();
+    let usersState = loadUsersState();
+    let currentUser = loadSession();
+    let activeChannel = 'all';
+    let pipViewMode = 'table';
+    let syncDebounceTimer = null;
+    let isSyncing = false;
+
+    function setSyncBadge(mode) {
+      const badge = document.getElementById('sync-status-badge');
+      const dot = document.getElementById('sync-status-dot');
+      const label = document.getElementById('sync-status-label');
+      if (!badge || !dot || !label) return;
+
+      if (mode === 'synced') {
+        badge.className = 'flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all bg-emerald-50/90 text-emerald-700 border-emerald-200/80';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+        label.textContent = 'Synced • batchImprovment_Database';
+      } else if (mode === 'syncing') {
+        badge.className = 'flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all bg-blue-50/90 text-blue-700 border-blue-200/80';
+        dot.className = 'w-2 h-2 rounded-full bg-blue-500 animate-ping';
+        label.textContent = 'Syncing to Vercel Blob...';
+      } else if (mode === 'offline') {
+        badge.className = 'flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all bg-slate-200/85 text-slate-800 border-slate-300';
+        dot.className = 'w-2 h-2 rounded-full bg-slate-500';
+        label.textContent = 'Offline • Saved Locally';
+      } else {
+        badge.className = 'flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all bg-white/75 text-slate-700 border-slate-200/90';
+        dot.className = 'w-2 h-2 rounded-full bg-slate-500';
+        label.textContent = 'Local Mode (Deploy /api/sync)';
+      }
+    }
+
+    window.quickFillLogin = function(username, password) {
+      document.getElementById('login-username').value = username;
+      document.getElementById('login-password').value = password;
+    };
+
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const usernameInput = document.getElementById('login-username').value.trim().toLowerCase();
+      const passwordInput = document.getElementById('login-password').value.trim();
+      const errBox = document.getElementById('login-error');
+
+      if (navigator.onLine) {
+        await pullUsersFromBlob(false);
+      }
+
+      const matched = (usersState.users || []).find(
+        u => u.username.toLowerCase() === usernameInput && u.password === passwordInput
+      );
+
+      if (!matched) {
+        errBox.textContent = 'Invalid username or PIN/password. Try one of the quick role accounts below.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      errBox.classList.add('hidden');
+      currentUser = {
+        id: matched.id,
+        fullName: matched.fullName,
+        username: matched.username,
+        batch: matched.batch,
+        role: matched.role
+      };
+      localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
+      applyAuthUI();
+      showToast(`Welcome, ${currentUser.fullName} (${formatRoleLabel(currentUser.role)})!`);
+    });
+
+    window.logoutUser = function() {
+      currentUser = null;
+      localStorage.removeItem(SESSION_KEY);
+      applyAuthUI();
+      showToast('Signed out.');
+    };
+
+    function formatRoleLabel(role) {
+      if (role === 'superadmin') return 'Super Admin';
+      if (role === 'admin') return 'Admin';
+      return 'User';
+    }
+
+    function applyAuthUI() {
+      const loginScreen = document.getElementById('login-screen');
+      if (!currentUser) {
+        loginScreen.classList.remove('hidden');
+        return;
+      }
+
+      // Re-verify user still exists in usersState.users
+      const latestRecord = (usersState.users || []).find(u => u.id === currentUser.id);
+      if (latestRecord) {
+        currentUser.fullName = latestRecord.fullName;
+        currentUser.role = latestRecord.role;
+        currentUser.batch = latestRecord.batch;
+      }
+
+      loginScreen.classList.add('hidden');
+
+      // Auto-fill author name in Topics composer
+      const postAuthorInput = document.getElementById('post-author');
+      if (postAuthorInput && !postAuthorInput.value) {
+        postAuthorInput.value = `${currentUser.fullName} (${currentUser.batch})`;
+      }
+
+      // Update Sidebar & Top Header Badges
+      const roleLabel = formatRoleLabel(currentUser.role);
+      const badgeColor =
+        currentUser.role === 'superadmin'
+          ? 'bg-slate-700 text-white'
+          : currentUser.role === 'admin'
+          ? 'bg-blue-600 text-white'
+          : 'bg-emerald-600 text-white';
+
+      document.getElementById('sidebar-user-name').textContent = currentUser.fullName;
+      const sideRole = document.getElementById('sidebar-user-role');
+      sideRole.textContent = `${roleLabel} • ${currentUser.batch}`;
+      sideRole.className = `inline-block mt-0.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase ${badgeColor}`;
+
+      document.getElementById('header-user-label').textContent = currentUser.fullName;
+      const headBadge = document.getElementById('header-role-badge');
+      headBadge.textContent = roleLabel;
+      headBadge.className = `px-2 py-0.5 rounded-full text-[10px] uppercase font-extrabold ${badgeColor}`;
+
+      // Role-Based Visibility: Users & Roles tab visible to Admin & Super Admin; Vercel Setup & Reset Default restricted to Super Admin
+      const desktopUsers = document.getElementById('desktop-users-nav');
+      const mobileUsers = document.getElementById('mobile-users-nav');
+      const desktopDeploy = document.getElementById('desktop-deploy-nav');
+      const mobileDeploy = document.getElementById('mobile-deploy-nav');
+      const resetBtn = document.getElementById('reset-default-btn');
+      const newUserRoleSelect = document.getElementById('new-user-role');
+
+      if (isAdminOrSuper()) {
+        desktopUsers.classList.remove('hidden');
+        mobileUsers.classList.remove('hidden');
+      } else {
+        desktopUsers.classList.add('hidden');
+        mobileUsers.classList.add('hidden');
+      }
+
+      if (isSuperAdmin()) {
+        desktopDeploy.classList.remove('hidden');
+        mobileDeploy.classList.remove('hidden');
+        resetBtn.classList.remove('hidden');
+        if (newUserRoleSelect) {
+          Array.from(newUserRoleSelect.options).forEach(opt => (opt.disabled = false));
+        }
+      } else {
+        desktopDeploy.classList.add('hidden');
+        mobileDeploy.classList.add('hidden');
+        resetBtn.classList.add('hidden');
+        // Admins can only create 'user' accounts, not promote to admin/superadmin
+        if (newUserRoleSelect) {
+          newUserRoleSelect.value = 'user';
+          Array.from(newUserRoleSelect.options).forEach(opt => {
+            opt.disabled = opt.value !== 'user';
+          });
+        }
+      }
+
+      document.querySelectorAll('.admin-only').forEach(el => {
+        if (isAdminOrSuper()) el.classList.remove('hidden');
+        else el.classList.add('hidden');
+      });
+
+      renderAll();
+    }
+
+    function hasPendingSync() {
+      return localStorage.getItem(PENDING_SYNC_KEY) === 'true';
+    }
+
+    function setPendingSync(flag) {
+      if (flag) {
+        localStorage.setItem(PENDING_SYNC_KEY, 'true');
+      } else {
+        localStorage.removeItem(PENDING_SYNC_KEY);
+      }
+    }
+
+    function hasPendingUsersSync() {
+      return localStorage.getItem(PENDING_USERS_SYNC_KEY) === 'true';
+    }
+
+    function setPendingUsersSync(flag) {
+      if (flag) {
+        localStorage.setItem(PENDING_USERS_SYNC_KEY, 'true');
+      } else {
+        localStorage.removeItem(PENDING_USERS_SYNC_KEY);
+      }
+    }
+
+    // Save Dedicated Users Blob (gbf-ttc/users.json)
+    async function saveUsersState(showSuccessToast = true) {
+      usersState.updatedAt = Date.now();
+      try {
+        localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(usersState));
+        setPendingUsersSync(true);
+      } catch (e) {
+        showToast('Storage warning: Could not save user locally.', 'error');
+      }
+
+      if (!navigator.onLine) {
+        setSyncBadge('offline');
+        if (showSuccessToast) showToast('Saved account offline. Will sync to gbf-ttc/users.json when online.');
+        return;
+      }
+
+      await pushUsersToBlob(showSuccessToast);
+    }
+
+    async function pushUsersToBlob(showSuccessToast = false) {
+      if (!navigator.onLine) return false;
+      setSyncBadge('syncing');
+      try {
+        const res = await fetch(USERS_SYNC_ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(usersState)
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const result = await res.json();
+        if (result && result.updatedAt) {
+          usersState.updatedAt = result.updatedAt;
+          localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(usersState));
+        }
+        setPendingUsersSync(false);
+        setSyncBadge('synced');
+        if (showSuccessToast) showToast('Accounts saved to gbf-ttc/users.json in Vercel Blob!');
+        return true;
+      } catch (err) {
+        setSyncBadge(navigator.onLine ? 'local' : 'offline');
+        return false;
+      }
+    }
+
+    async function pullUsersFromBlob(showFeedback = false) {
+      if (!navigator.onLine) return;
+      if (hasPendingUsersSync()) {
+        await pushUsersToBlob(showFeedback);
+        return;
+      }
+      try {
+        const res = await fetch(USERS_SYNC_ENDPOINT, { method: 'GET' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const payload = await res.json();
+        if (payload && !payload.empty && payload.data && Array.isArray(payload.data.users)) {
+          const cloudTime = Number(payload.data.updatedAt || 0);
+          const localTime = Number(usersState.updatedAt || 0);
+          if (cloudTime > localTime) {
+            usersState = payload.data;
+            localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(usersState));
+            renderUsersTable();
+          } else if (localTime > cloudTime) {
+            await pushUsersToBlob(false);
+          }
+        } else {
+          // Initialize gbf-ttc/users.json on Vercel Blob on first run
+          await pushUsersToBlob(false);
+        }
+      } catch (err) {
+        // Silent fallback to local cache when offline or un-deployed
+      }
+    }
+
+    // Immediate Local Save + Debounced 1.2s Cloud Sync to protect Vercel Blob free tier
+    function saveState(triggerCloud = true) {
+      appState.updatedAt = Date.now();
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        setPendingSync(true);
+      } catch (e) {
+        showToast('Storage warning: Could not save locally.', 'error');
+      }
+
+      if (!triggerCloud) return;
+
+      if (!navigator.onLine) {
+        setSyncBadge('offline');
+        return;
+      }
+
+      setSyncBadge('syncing');
+      clearTimeout(syncDebounceTimer);
+      syncDebounceTimer = setTimeout(() => {
+        pushToCloudBlob(false);
+      }, 1200);
+    }
+
+    // Push local state to Private Vercel Blob via POST /api/sync
+    async function pushToCloudBlob(showSuccessToast = false) {
+      if (!navigator.onLine) {
+        setSyncBadge('offline');
+        return false;
+      }
+      if (isSyncing) return false;
+
+      isSyncing = true;
+      setSyncBadge('syncing');
+
+      try {
+        const res = await fetch(SYNC_ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(appState)
+        });
+
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+
+        const result = await res.json();
+        if (result && result.updatedAt) {
+          appState.updatedAt = result.updatedAt;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        }
+
+        setPendingSync(false);
+        setSyncBadge('synced');
+        if (showSuccessToast) {
+          showToast('Synced to batchImprovment_Database!');
+        }
+        return true;
+      } catch (err) {
+        // Gracefully handle offline or un-deployed /api/sync endpoint
+        if (!navigator.onLine) {
+          setSyncBadge('offline');
+        } else {
+          setSyncBadge('local');
+        }
+        if (showSuccessToast) {
+          showToast('Saved locally. Deploy /api/sync on Vercel to sync with batchImprovment_Database.', 'error');
+        }
+        return false;
+      } finally {
+        isSyncing = false;
+      }
+    }
+
+    // Pull latest state from Private Vercel Blob via GET /api/sync
+    async function pullFromCloudBlob(showFeedback = false) {
+      if (!navigator.onLine) {
+        setSyncBadge('offline');
+        if (showFeedback) showToast('You are offline. Changes are saved locally.');
+        return;
+      }
+
+      // If offline edits exist locally, push them first so they are never overwritten
+      if (hasPendingSync()) {
+        await pushToCloudBlob(showFeedback);
+        return;
+      }
+
+      if (isSyncing) return;
+      isSyncing = true;
+      setSyncBadge('syncing');
+
+      try {
+        const res = await fetch(SYNC_ENDPOINT, { method: 'GET' });
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+
+        const payload = await res.json();
+        if (payload && !payload.empty && payload.data) {
+          const cloudData = payload.data;
+          const cloudTime = Number(cloudData.updatedAt || 0);
+          const localTime = Number(appState.updatedAt || 0);
+
+          if (cloudTime > localTime) {
+            appState = cloudData;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            renderAll();
+            if (showFeedback) showToast('Updated with latest data from batchImprovment_Database!');
+          } else if (localTime > cloudTime) {
+            // Seed the empty/older cloud blob with our local state
+            isSyncing = false;
+            await pushToCloudBlob(showFeedback);
+            return;
+          } else if (showFeedback) {
+            showToast('Already up to date with batchImprovment_Database.');
+          }
+        } else {
+          // Cloud blob is empty on first run -> initialize it with default report data
+          isSyncing = false;
+          await pushToCloudBlob(showFeedback);
+          return;
+        }
+
+        setSyncBadge('synced');
+      } catch (err) {
+        if (!navigator.onLine) {
+          setSyncBadge('offline');
+        } else {
+          setSyncBadge('local');
+        }
+        if (showFeedback) {
+          showToast('Saved locally. Connect batchImprovment_Database & deploy /api/sync for cloud sync.');
+        }
+      } finally {
+        isSyncing = false;
+      }
+    }
+
+    // Manual "Sync Now" Button
+    document.getElementById('sync-now-btn').addEventListener('click', async () => {
+      if (!navigator.onLine) {
+        setSyncBadge('offline');
+        showToast('Offline • Local Saved. Will auto-sync when internet returns.');
+        return;
+      }
+      await pullUsersFromBlob(false);
+      if (hasPendingSync()) {
+        pushToCloudBlob(true);
+      } else {
+        pullFromCloudBlob(true);
+      }
+    });
+
+    // Listen to browser online/offline events
+    window.addEventListener('online', async () => {
+      await pullUsersFromBlob(false);
+      if (hasPendingSync()) {
+        pushToCloudBlob(true);
+      } else {
+        pullFromCloudBlob(false);
+      }
+    });
+    window.addEventListener('offline', () => {
+      setSyncBadge('offline');
+      showToast('You are offline. Edits will save locally and sync automatically when online.');
+    });
+
+    // Non-blocking Toast Banner
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const bgClass = type === 'error'
+        ? 'bg-red-600/95 text-white border border-red-400'
+        : 'ios-glass text-slate-900 border-l-4 border-l-emerald-500';
+      toast.className = `${bgClass} text-xs font-bold px-4 py-3 rounded-2xl shadow-lg flex items-center justify-between gap-3 transition-all`;
+      toast.innerHTML = `<span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 250);
+      }, 3000);
+    }
+
+    // Navigation Tab Switching
+    const TAB_TITLES = {
+      topics: 'Academics Hub (Topics)',
+      pip: 'PIP & Peer Tutoring Base',
+      vault: 'Reviewer & Symbol Vault',
+      schedule: 'Schedule, Hugas & Study Timer',
+      users: 'User & Role Management',
+      deploy: 'Vercel PWA Deployment Setup'
+    };
+
+    function switchTab(tabId) {
+      if (tabId === 'users' && !isAdminOrSuper()) {
+        showToast('Admin or Super Admin access required.', 'error');
+        return;
+      }
+      if (tabId === 'deploy' && !isSuperAdmin()) {
+        showToast('Super Admin access required for deployment config.', 'error');
+        return;
+      }
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      const targetPanel = document.getElementById(`tab-${tabId}`);
+      if (targetPanel) targetPanel.classList.remove('hidden');
+
+      document.getElementById('page-title').textContent = TAB_TITLES[tabId] || 'Workspace';
+
+      // Update Desktop Nav
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.tab === tabId) {
+          btn.classList.remove('text-slate-700', 'hover:bg-white/70', 'hover:text-slate-900');
+          btn.classList.add('bg-blue-600', 'text-white', 'shadow-sm');
+        } else {
+          btn.classList.add('text-slate-700', 'hover:bg-white/70', 'hover:text-slate-900');
+          btn.classList.remove('bg-blue-600', 'text-white', 'shadow-sm');
+        }
+      });
+
+      // Update Mobile Nav
+      document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+        if (btn.dataset.tab === tabId) {
+          btn.classList.remove('text-slate-600');
+          btn.classList.add('text-blue-600', 'font-bold');
+        } else {
+          btn.classList.add('text-slate-600');
+          btn.classList.remove('text-blue-600', 'font-bold');
+        }
+      });
+    }
+
+    document.querySelectorAll('.nav-btn, .mobile-nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    // =========================================================
+    // RENDER MODULE 1: TOPICS FEED
+    // =========================================================
+    function renderPosts() {
+      const feed = document.getElementById('topics-feed');
+      const filtered = activeChannel === 'all'
+        ? appState.posts
+        : appState.posts.filter(p => p.channel === activeChannel);
+
+      if (filtered.length === 0) {
+        feed.innerHTML = `<div class="ios-glass rounded-3xl p-6 text-center text-xs text-slate-600">No posts in ${activeChannel} yet. Share a reviewer note above!</div>`;
+        return;
+      }
+
+      feed.innerHTML = filtered.map(post => `
+        <article class="ios-glass rounded-3xl p-4 sm:p-5 space-y-2 transition hover:bg-white/80">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="px-3 py-0.5 rounded-full bg-blue-100/80 text-blue-700 font-mono text-xs font-bold">${escapeHtml(post.channel)}</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-emerald-100/80 text-emerald-800 text-[11px] font-semibold">${escapeHtml(post.tag)}</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] text-slate-500">${escapeHtml(post.timestamp)}</span>
+              ${isAdminOrSuper() ? `<button onclick="deletePost('${post.id}')" title="Delete post" class="text-slate-400 hover:text-red-600 text-xs font-bold px-1">×</button>` : ''}
+            </div>
+          </div>
+          <p class="text-sm text-slate-800 leading-relaxed">${escapeHtml(post.content)}</p>
+          <p class="text-xs font-semibold text-slate-500">— ${escapeHtml(post.author)}</p>
+        </article>
+      `).join('');
+    }
+
+    document.querySelectorAll('.channel-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeChannel = btn.dataset.channel;
+        document.querySelectorAll('.channel-btn').forEach(b => {
+          b.className = 'channel-btn px-4 py-2 rounded-full text-xs font-semibold ios-glass-subtle text-slate-700 hover:bg-white shrink-0 transition';
+        });
+        btn.className = 'channel-btn px-4 py-2 rounded-full text-xs font-bold bg-blue-600 text-white shadow-xs shrink-0 transition';
+        renderPosts();
+      });
+    });
+
+    document.getElementById('submit-post-btn').addEventListener('click', () => {
+      const channel = document.getElementById('post-channel').value;
+      const author = document.getElementById('post-author').value.trim() || 'Cohort Scholar';
+      const tag = document.getElementById('post-tag').value;
+      const content = document.getElementById('post-content').value.trim();
+
+      if (!content) {
+        showToast('Please enter a reviewer note or question first.', 'error');
+        return;
+      }
+
+      appState.posts.unshift({
+        id: 'p_' + Date.now(),
+        channel,
+        author,
+        tag,
+        content,
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      });
+      saveState();
+      document.getElementById('post-content').value = '';
+      renderPosts();
+      showToast(`Posted to ${channel}`);
+    });
+
+    window.deletePost = function(id) {
+      appState.posts = appState.posts.filter(p => p.id !== id);
+      saveState();
+      renderPosts();
+      showToast('Post removed.');
+    };
+
+    // =========================================================
+    // RENDER MODULE 2: PIP & PEER TUTORING BASE
+    // =========================================================
+    function renderPipBase() {
+      const batchFilter = document.getElementById('filter-batch').value;
+      const statusFilter = document.getElementById('filter-status').value;
+
+      // Update Summary Metrics
+      const all = appState.students;
+      document.getElementById('stat-total').textContent = all.length;
+      document.getElementById('stat-needs').textContent = all.filter(s => s.status === 'Needs Tutoring').length;
+      document.getElementById('stat-progress').textContent = all.filter(s => s.status === 'In Progress').length;
+      document.getElementById('stat-cleared').textContent = all.filter(s => s.status === 'Cleared').length;
+
+      const filtered = all.filter(s => {
+        const matchBatch = batchFilter === 'ALL' || s.batch === batchFilter;
+        const matchStatus = statusFilter === 'ALL' || s.status === statusFilter;
+        return matchBatch && matchStatus;
+      });
+
+      // Render Table Body
+      const tbody = document.getElementById('pip-table-body');
+      tbody.innerHTML = filtered.map(s => {
+        const head = s.batch === 'Batch 36' ? 'Egelbert Bello' : 'Marjorie Olayon';
+        const badgeClass =
+          s.status === 'Cleared'
+            ? 'bg-emerald-100/85 text-emerald-800 border-emerald-200'
+            : s.status === 'In Progress'
+            ? 'bg-blue-100/85 text-blue-800 border-blue-200'
+            : 'bg-slate-200/85 text-slate-800 border-slate-300';
+
+        return `
+          <tr class="hover:bg-white/60 transition">
+            <td class="py-3.5 px-4 font-bold text-slate-900">${escapeHtml(s.name)}</td>
+            <td class="py-3.5 px-4">
+              <span class="font-semibold text-slate-800 block text-xs">${escapeHtml(s.batch)}</span>
+              <span class="text-[11px] text-slate-500">Head: ${head}</span>
+            </td>
+            <td class="py-3.5 px-4 font-semibold text-blue-700 text-xs">${escapeHtml(s.subject)}</td>
+            <td class="py-3.5 px-4 text-xs text-slate-700 max-w-xs">${escapeHtml(s.note)}</td>
+            <td class="py-3.5 px-4 text-xs font-semibold text-slate-800">${escapeHtml(s.tutor)}</td>
+            <td class="py-3.5 px-4">
+              <button onclick="cycleStudentStatus('${s.id}')" title="${isAdminOrSuper() ? 'Tap to cycle status' : 'Admin required to edit'}" class="px-3 py-1 rounded-full border text-xs font-bold ${badgeClass}">
+                ${escapeHtml(s.status)}
+              </button>
+            </td>
+            <td class="py-3.5 px-4 text-right whitespace-nowrap space-x-2">
+              ${isAdminOrSuper() ? `
+                <button onclick="editStudent('${s.id}')" class="text-xs font-bold text-blue-600 hover:underline">Edit</button>
+                <button onclick="deleteStudent('${s.id}')" class="text-xs font-bold text-red-500 hover:underline">Delete</button>
+              ` : `<span class="text-[11px] text-slate-400">View Only</span>`}
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      // Render Kanban Columns
+      const colNeeds = document.getElementById('kanban-col-needs');
+      const colProg = document.getElementById('kanban-col-progress');
+      const colCleared = document.getElementById('kanban-col-cleared');
+
+      const needsList = filtered.filter(s => s.status === 'Needs Tutoring');
+      const progList = filtered.filter(s => s.status === 'In Progress');
+      const clearedList = filtered.filter(s => s.status === 'Cleared');
+
+      document.getElementById('kanban-count-needs').textContent = needsList.length;
+      document.getElementById('kanban-count-progress').textContent = progList.length;
+      document.getElementById('kanban-count-cleared').textContent = clearedList.length;
+
+      const buildCard = (s) => `
+        <div class="bg-white/80 backdrop-blur-md rounded-2xl border border-white p-3.5 shadow-xs space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-slate-200/80 text-slate-700">${escapeHtml(s.batch)}</span>
+              <h4 class="font-bold text-slate-900 text-sm mt-1">${escapeHtml(s.name)}</h4>
+            </div>
+            ${isAdminOrSuper() ? `<button onclick="editStudent('${s.id}')" class="text-xs text-blue-600 font-bold">Edit</button>` : ''}
+          </div>
+          <p class="text-xs font-semibold text-blue-700">${escapeHtml(s.subject)}</p>
+          <p class="text-xs text-slate-600">${escapeHtml(s.note)}</p>
+          <div class="pt-2 border-t border-slate-200/60 flex items-center justify-between text-[11px]">
+            <span class="text-slate-500">Tutor: <strong class="text-slate-800">${escapeHtml(s.tutor)}</strong></span>
+            ${isAdminOrSuper() ? `
+              <button onclick="cycleStudentStatus('${s.id}')" class="px-2.5 py-1 rounded-full bg-blue-50 hover:bg-blue-600 hover:text-white font-bold text-blue-700 transition">
+                Move Stage →
+              </button>
+            ` : `<span class="text-slate-400">Scholar View</span>`}
+          </div>
+        </div>
+      `;
+
+      colNeeds.innerHTML = needsList.map(buildCard).join('') || '<p class="text-xs text-slate-400 text-center py-4">Empty</p>';
+      colProg.innerHTML = progList.map(buildCard).join('') || '<p class="text-xs text-slate-400 text-center py-4">Empty</p>';
+      colCleared.innerHTML = clearedList.map(buildCard).join('') || '<p class="text-xs text-slate-400 text-center py-4">Empty</p>';
+    }
+
+    window.cycleStudentStatus = function(id) {
+      if (!isAdminOrSuper()) {
+        showToast('Only Admin or Super Admin can update PIP status.', 'error');
+        return;
+      }
+      const order = ['Needs Tutoring', 'In Progress', 'Cleared'];
+      const student = appState.students.find(s => s.id === id);
+      if (!student) return;
+      const nextIdx = (order.indexOf(student.status) + 1) % order.length;
+      student.status = order[nextIdx];
+      saveState();
+      renderPipBase();
+      showToast(`${student.name} → ${student.status}`);
+    };
+
+    window.editStudent = function(id) {
+      const s = appState.students.find(st => st.id === id);
+      if (!s) return;
+      document.getElementById('pip-form-title').textContent = 'Edit Student Record';
+      document.getElementById('pip-edit-id').value = s.id;
+      document.getElementById('pip-name').value = s.name;
+      document.getElementById('pip-batch').value = s.batch;
+      document.getElementById('pip-subject').value = s.subject;
+      document.getElementById('pip-note').value = s.note;
+      document.getElementById('pip-tutor').value = s.tutor;
+      document.getElementById('pip-status').value = s.status;
+      document.getElementById('pip-form-card').classList.remove('hidden');
+    };
+
+    window.deleteStudent = function(id) {
+      appState.students = appState.students.filter(s => s.id !== id);
+      saveState();
+      renderPipBase();
+      showToast('Student record removed.');
+    };
+
+    document.getElementById('open-add-pip-btn').addEventListener('click', () => {
+      document.getElementById('pip-form-title').textContent = 'Add Student to PIP & Peer Tutoring Base';
+      document.getElementById('pip-edit-id').value = '';
+      document.getElementById('pip-name').value = '';
+      document.getElementById('pip-subject').value = '';
+      document.getElementById('pip-note').value = '';
+      document.getElementById('pip-tutor').value = '';
+      document.getElementById('pip-status').value = 'Needs Tutoring';
+      document.getElementById('pip-form-card').classList.remove('hidden');
+    });
+
+    document.getElementById('close-pip-form-btn').addEventListener('click', () => {
+      document.getElementById('pip-form-card').classList.add('hidden');
+    });
+
+    document.getElementById('save-pip-btn').addEventListener('click', () => {
+      const id = document.getElementById('pip-edit-id').value;
+      const name = document.getElementById('pip-name').value.trim().toUpperCase();
+      const batch = document.getElementById('pip-batch').value;
+      const subject = document.getElementById('pip-subject').value.trim();
+      const note = document.getElementById('pip-note').value.trim();
+      const tutor = document.getElementById('pip-tutor').value.trim() || 'Unassigned';
+      const status = document.getElementById('pip-status').value;
+
+      if (!name || !subject) {
+        showToast('Please enter student name and subject.', 'error');
+        return;
+      }
+
+      if (id) {
+        const idx = appState.students.findIndex(s => s.id === id);
+        if (idx !== -1) {
+          appState.students[idx] = { id, name, batch, subject, note, tutor, status };
+        }
+      } else {
+        appState.students.unshift({
+          id: 's_' + Date.now(),
+          name,
+          batch,
+          subject,
+          note,
+          tutor,
+          status
+        });
+      }
+
+      saveState();
+      document.getElementById('pip-form-card').classList.add('hidden');
+      renderPipBase();
+      showToast('Student record saved!');
+    });
+
+    document.getElementById('view-table-btn').addEventListener('click', () => {
+      document.getElementById('pip-table-container').classList.remove('hidden');
+      document.getElementById('pip-kanban-container').classList.add('hidden');
+      document.getElementById('view-table-btn').className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-900 shadow-xs';
+      document.getElementById('view-kanban-btn').className = 'px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900';
+    });
+
+    document.getElementById('view-kanban-btn').addEventListener('click', () => {
+      document.getElementById('pip-table-container').classList.add('hidden');
+      document.getElementById('pip-kanban-container').classList.remove('hidden');
+      document.getElementById('view-kanban-btn').className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-900 shadow-xs';
+      document.getElementById('view-table-btn').className = 'px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900';
+    });
+
+    document.getElementById('filter-batch').addEventListener('change', renderPipBase);
+    document.getElementById('filter-status').addEventListener('change', renderPipBase);
+
+    // =========================================================
+    // MODULE 3: VAULT SUB-TABS & MOCK TEST DRILL
+    // =========================================================
+    document.querySelectorAll('.vault-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.vault;
+        document.querySelectorAll('.vault-panel').forEach(p => p.classList.add('hidden'));
+        document.getElementById(`vault-panel-${target}`).classList.remove('hidden');
+
+        document.querySelectorAll('.vault-btn').forEach(b => {
+          b.className = 'vault-btn px-4 py-2 rounded-full text-xs font-semibold bg-white/75 text-slate-700 hover:bg-white';
+        });
+        btn.className = 'vault-btn px-4 py-2 rounded-full text-xs font-bold bg-blue-600 text-white shadow-xs';
+      });
+    });
+
+    let quizIdx = 0;
+    let quizScore = 0;
+    let quizAnswered = false;
+
+    function renderQuiz() {
+      const q = QUIZ_BANK[quizIdx];
+      quizAnswered = false;
+      document.getElementById('quiz-category').textContent = q.category;
+      document.getElementById('quiz-progress').textContent = `Question ${quizIdx + 1} of ${QUIZ_BANK.length}`;
+      document.getElementById('quiz-question').textContent = q.question;
+      document.getElementById('quiz-score-badge').textContent = `Score: ${quizScore} / ${QUIZ_BANK.length}`;
+
+      const feedback = document.getElementById('quiz-feedback');
+      feedback.classList.add('hidden');
+
+      const optionsBox = document.getElementById('quiz-options');
+      optionsBox.innerHTML = q.options.map((opt, idx) => `
+        <button onclick="selectQuizOption(${idx})" id="quiz-opt-${idx}" class="w-full text-left px-4 py-3 rounded-2xl border border-slate-200/90 bg-white/75 hover:border-blue-400 hover:bg-white text-xs sm:text-sm font-medium text-slate-800 transition">
+          <span class="font-bold mr-2 text-slate-400">${String.fromCharCode(65 + idx)}.</span> ${escapeHtml(opt)}
+        </button>
+      `).join('');
+    }
+
+    window.selectQuizOption = function(selectedIdx) {
+      if (quizAnswered) return;
+      quizAnswered = true;
+      const q = QUIZ_BANK[quizIdx];
+      const feedback = document.getElementById('quiz-feedback');
+      feedback.classList.remove('hidden');
+
+      if (selectedIdx === q.answer) {
+        quizScore++;
+        document.getElementById(`quiz-opt-${selectedIdx}`).classList.add('bg-emerald-50', 'border-emerald-500', 'text-emerald-900');
+        feedback.className = 'p-3 rounded-xl text-xs font-medium bg-emerald-50 text-emerald-800 border border-emerald-200';
+        feedback.textContent = 'Correct! ' + q.explanation;
+      } else {
+        document.getElementById(`quiz-opt-${selectedIdx}`).classList.add('bg-red-50', 'border-red-400', 'text-red-900');
+        document.getElementById(`quiz-opt-${q.answer}`).classList.add('bg-emerald-50', 'border-emerald-500', 'text-emerald-900');
+        feedback.className = 'p-3 rounded-xl text-xs font-medium bg-amber-50 text-amber-900 border border-amber-200';
+        feedback.textContent = 'Review Note: ' + q.explanation;
+      }
+      document.getElementById('quiz-score-badge').textContent = `Score: ${quizScore} / ${QUIZ_BANK.length}`;
+    };
+
+    document.getElementById('quiz-next-btn').addEventListener('click', () => {
+      quizIdx = (quizIdx + 1) % QUIZ_BANK.length;
+      renderQuiz();
+    });
+
+    document.getElementById('quiz-restart-btn').addEventListener('click', () => {
+      quizIdx = 0;
+      quizScore = 0;
+      renderQuiz();
+      showToast('Mock test reset!');
+    });
+
+    // =========================================================
+    // MODULE 4: SCHEDULE, HUGAS & STUDY TIMER
+    // =========================================================
+    function renderHugasAndEvents() {
+      const tbody = document.getElementById('hugas-table-body');
+      tbody.innerHTML = appState.hugas.map(h => `
+        <tr class="hover:bg-white/60 transition">
+          <td class="py-3 px-4 font-bold text-slate-900">${escapeHtml(h.day)}</td>
+          <td class="py-3 px-4 text-xs text-slate-600">${escapeHtml(h.shift)}</td>
+          <td class="py-3 px-4 text-xs font-semibold text-blue-700">${escapeHtml(h.batch)}</td>
+          <td class="py-3 px-4">
+            <input type="text" ${isAdminOrSuper() ? '' : 'readonly'} value="${escapeHtml(h.members)}" onchange="updateHugasMembers('${h.id}', this.value)" class="w-full max-w-xs rounded-xl border border-slate-200/90 px-3 py-1.5 text-xs font-medium text-slate-800 ${isAdminOrSuper() ? 'bg-white/80 focus:bg-white focus:border-blue-500' : 'bg-slate-100/70 cursor-default'} focus:outline-none" />
+          </td>
+          <td class="py-3 px-4 text-right">
+            <button onclick="toggleHugasDone('${h.id}')" class="px-3 py-1 rounded-full text-xs font-bold border transition ${h.done ? 'bg-emerald-100/90 text-emerald-800 border-emerald-200' : 'bg-slate-200/75 text-slate-700 border-slate-300/80'}">
+              ${h.done ? 'Completed ✓' : 'Pending'}
+            </button>
+          </td>
+        </tr>
+      `).join('');
+
+      const eventsBox = document.getElementById('events-checklist');
+      eventsBox.innerHTML = appState.events.map(ev => `
+        <div onclick="toggleEventDone('${ev.id}')" class="cursor-pointer p-4 rounded-2xl border transition flex items-start gap-3 ${ev.done ? 'bg-emerald-50/85 border-emerald-200' : 'bg-white/75 border-white hover:border-blue-300 shadow-2xs'}">
+          <input type="checkbox" ${ev.done ? 'checked' : ''} class="mt-1 rounded text-emerald-600 pointer-events-none" />
+          <div>
+            <p class="text-xs font-bold ${ev.done ? 'line-through text-slate-500' : 'text-slate-900'}">${escapeHtml(ev.title)}</p>
+            <p class="text-[11px] font-semibold text-blue-600 mt-0.5">${escapeHtml(ev.date)}</p>
+            <p class="text-[11px] text-slate-600 mt-0.5">${escapeHtml(ev.desc)}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    window.updateHugasMembers = function(id, val) {
+      const item = appState.hugas.find(h => h.id === id);
+      if (item) {
+        item.members = val;
+        saveState();
+        showToast('Hugas rotation updated.');
+      }
+    };
+
+    window.toggleHugasDone = function(id) {
+      const item = appState.hugas.find(h => h.id === id);
+      if (item) {
+        item.done = !item.done;
+        saveState();
+        renderHugasAndEvents();
+      }
+    };
+
+    window.toggleEventDone = function(id) {
+      if (!isAdminOrSuper()) {
+        showToast('Only Admin or Super Admin can check off cohort milestones.', 'error');
+        return;
+      }
+      const ev = appState.events.find(e => e.id === id);
+      if (ev) {
+        ev.done = !ev.done;
+        saveState();
+        renderHugasAndEvents();
+      }
+    };
+
+    // =========================================================
+    // MODULE 4.5: USER & ROLE MANAGEMENT (ADMIN / SUPER ADMIN)
+    // =========================================================
+    function renderUsersTable() {
+      const tbody = document.getElementById('users-table-body');
+      if (!tbody) return;
+      const users = usersState.users || [];
+
+      tbody.innerHTML = users.map(u => {
+        const badgeStyle =
+          u.role === 'superadmin'
+            ? 'bg-slate-200/90 text-slate-800 border-slate-300'
+            : u.role === 'admin'
+            ? 'bg-blue-100/90 text-blue-800 border-blue-200'
+            : 'bg-emerald-100/90 text-emerald-800 border-emerald-200';
+
+        const canManageRow = isSuperAdmin() || (isAdminOrSuper() && u.role === 'user');
+        const isSelf = currentUser && currentUser.id === u.id;
+
+        return `
+          <tr class="hover:bg-white/60 transition">
+            <td class="py-3 px-4 font-bold text-slate-900">${escapeHtml(u.fullName)} ${isSelf ? '<span class="text-[10px] text-blue-600">(You)</span>' : ''}</td>
+            <td class="py-3 px-4 font-mono text-xs text-slate-700">${escapeHtml(u.username)}</td>
+            <td class="py-3 px-4 text-xs text-slate-600">${escapeHtml(u.batch)}</td>
+            <td class="py-3 px-4">
+              ${isSuperAdmin() && !isSelf ? `
+                <button onclick="cycleUserRole('${u.id}')" title="Super Admin: Tap to change role" class="px-3 py-1 rounded-full border text-xs font-bold ${badgeStyle}">
+                  ${formatRoleLabel(u.role)} ↻
+                </button>
+              ` : `
+                <span class="px-3 py-1 rounded-full border text-xs font-bold ${badgeStyle}">
+                  ${formatRoleLabel(u.role)}
+                </span>
+              `}
+            </td>
+            <td class="py-3 px-4 font-mono text-xs text-slate-500">${canManageRow ? escapeHtml(u.password) : '••••••'}</td>
+            <td class="py-3 px-4 text-right">
+              ${canManageRow && !isSelf ? `
+                <button onclick="deleteUserAccount('${u.id}')" class="text-xs font-bold text-red-600 hover:underline">Remove</button>
+              ` : `<span class="text-[11px] text-slate-400">Protected</span>`}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('create-user-btn').addEventListener('click', () => {
+      if (!isAdminOrSuper()) return;
+      const fullName = document.getElementById('new-user-fullname').value.trim();
+      const username = document.getElementById('new-user-username').value.trim().toLowerCase();
+      const password = document.getElementById('new-user-password').value.trim();
+      const batch = document.getElementById('new-user-batch').value;
+      const role = isSuperAdmin() ? document.getElementById('new-user-role').value : 'user';
+
+      if (!fullName || !username || !password) {
+        showToast('Please complete Full Name, Username, and PIN/Password.', 'error');
+        return;
+      }
+
+      if ((usersState.users || []).some(u => u.username.toLowerCase() === username)) {
+        showToast('That username already exists.', 'error');
+        return;
+      }
+
+      usersState.users.push({
+        id: 'u_' + Date.now(),
+        fullName,
+        username,
+        password,
+        batch,
+        role
+      });
+      saveUsersState(true);
+      document.getElementById('new-user-fullname').value = '';
+      document.getElementById('new-user-username').value = '';
+      document.getElementById('new-user-password').value = '';
+      renderUsersTable();
+    });
+
+    window.cycleUserRole = function(userId) {
+      if (!isSuperAdmin()) {
+        showToast('Only Super Admin can change user roles.', 'error');
+        return;
+      }
+      const target = (usersState.users || []).find(u => u.id === userId);
+      if (!target) return;
+      const roles = ['user', 'admin', 'superadmin'];
+      target.role = roles[(roles.indexOf(target.role) + 1) % roles.length];
+      saveUsersState(true);
+      renderUsersTable();
+    };
+
+    window.deleteUserAccount = function(userId) {
+      if (!isAdminOrSuper()) return;
+      const target = (usersState.users || []).find(u => u.id === userId);
+      if (!target) return;
+      if (!isSuperAdmin() && target.role !== 'user') {
+        showToast('Only Super Admin can remove Admin or Super Admin accounts.', 'error');
+        return;
+      }
+      usersState.users = usersState.users.filter(u => u.id !== userId);
+      saveUsersState(true);
+      renderUsersTable();
+      showToast(`Removed account ${target.username}.`);
+    };
+
+    // Study Focus Timer Logic
+    let timerSeconds = 45 * 60;
+    let timerInterval = null;
+
+    function updateTimerDisplay() {
+      const mins = Math.floor(timerSeconds / 60).toString().padStart(2, '0');
+      const secs = (timerSeconds % 60).toString().padStart(2, '0');
+      document.getElementById('timer-display').textContent = `${mins}:${secs}`;
+    }
+
+    document.getElementById('timer-start-btn').addEventListener('click', () => {
+      if (timerInterval) return;
+      document.getElementById('timer-status-text').textContent = 'Focus Active — Keep ML & Chismis Closed!';
+      timerInterval = setInterval(() => {
+        if (timerSeconds > 0) {
+          timerSeconds--;
+          updateTimerDisplay();
+        } else {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          document.getElementById('timer-status-text').textContent = 'Session Complete! Great discipline!';
+          showToast('Study Block Complete! Magpahinga nang maayos.');
+        }
+      }, 1000);
+    });
+
+    document.getElementById('timer-pause-btn').addEventListener('click', () => {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      document.getElementById('timer-status-text').textContent = 'Paused';
+    });
+
+    document.getElementById('timer-reset-btn').addEventListener('click', () => {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      timerSeconds = 45 * 60;
+      updateTimerDisplay();
+      document.getElementById('timer-status-text').textContent = 'Ready for Thursday / Evening Review';
+    });
+
+    document.querySelectorAll('.preset-timer-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        timerSeconds = parseInt(btn.dataset.mins, 10) * 60;
+        updateTimerDisplay();
+        document.getElementById('timer-status-text').textContent = `${btn.dataset.mins}-Minute Review Block Ready`;
+      });
+    });
+
+    // =========================================================
+    // SYNC / BACKUP JSON MODAL & CLIPBOARD HELPERS
+    // =========================================================
+    const syncModal = document.getElementById('sync-modal');
+    const syncTextarea = document.getElementById('sync-json-textarea');
+
+    document.getElementById('open-sync-btn').addEventListener('click', () => {
+      syncTextarea.value = JSON.stringify(appState, null, 2);
+      syncModal.classList.remove('hidden');
+    });
+
+    document.getElementById('close-sync-btn').addEventListener('click', () => {
+      syncModal.classList.add('hidden');
+    });
+
+    document.getElementById('copy-json-btn').addEventListener('click', () => {
+      syncTextarea.select();
+      document.execCommand('copy');
+      showToast('Workspace JSON copied to clipboard!');
+    });
+
+    document.getElementById('download-json-btn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'gbfttc-batch36-37-backup.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup file downloaded!');
+    });
+
+    document.getElementById('import-json-btn').addEventListener('click', () => {
+      try {
+        const parsed = JSON.parse(syncTextarea.value);
+        if (!parsed.students || !parsed.posts) {
+          throw new Error('Invalid format');
+        }
+        appState = parsed;
+        saveState();
+        renderAll();
+        syncModal.classList.add('hidden');
+        showToast('Workspace synced from JSON!');
+      } catch (e) {
+        showToast('Invalid JSON format. Please check and try again.', 'error');
+      }
+    });
+
+    document.getElementById('reset-default-btn').addEventListener('click', () => {
+      appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      saveState();
+      renderAll();
+      syncModal.classList.add('hidden');
+      showToast('Reset to original Batch 36 & 37 report data.');
+    });
+
+    // Copy buttons for Vercel PWA setup files
+    document.querySelectorAll('.copy-code-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const codeEl = document.getElementById(btn.dataset.copyTarget);
+        const tempInput = document.createElement('textarea');
+        tempInput.value = codeEl.textContent;
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand('copy');
+        document.body.removeChild(tempInput);
+        showToast(`Copied ${btn.textContent.replace('Copy ', '')} to clipboard!`);
+      });
+    });
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderAll() {
+      renderPosts();
+      renderPipBase();
+      renderQuiz();
+      renderHugasAndEvents();
+      renderUsersTable();
+    }
+
+    // Initial Auth & Render + Cloud Sync Check
+    applyAuthUI();
+    if (!navigator.onLine) {
+      setSyncBadge('offline');
+    } else {
+      pullUsersFromBlob(false);
+      pullFromCloudBlob(false);
+    }
+  </script>
+</body>
+</html>
