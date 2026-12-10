@@ -184,7 +184,7 @@
   <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 md:px-0"></div>
 
   <!-- ========================================================= -->
-  <!-- LOGIN & SIGN UP GATE MODAL (USER / ADMIN / SUPER ADMIN)   -->
+  <!-- LOGIN & SIGN UP GATE MODAL (USER / ADMIN / Developer)   -->
   <!-- ========================================================= -->
   <div id="login-screen" class="fixed inset-0 z-50 bg-slate-900/35 backdrop-blur-xl flex items-center justify-center p-4 overflow-y-auto">
     <div id="auth-glass-card" class="ios-auth-card rounded-[28px] max-w-md w-full min-h-[450px] p-6 sm:p-7 flex flex-col justify-between my-auto">
@@ -697,14 +697,14 @@
         </div>
       </section>
 
-      <!-- MODULE 4.5: USER & ROLE MANAGEMENT (ADMIN / SUPER ADMIN) -->
+      <!-- MODULE 4.5: USER & ROLE MANAGEMENT (ADMIN / Developer) -->
       <section id="tab-users" class="tab-panel hidden space-y-5">
         <div class="ios-glass rounded-3xl p-5 space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200/70 pb-4">
             <div>
               <span class="px-3 py-1 rounded-full bg-blue-100/80 text-blue-700 border border-blue-200/70 text-xs font-bold">Access Control</span>
               <h3 class="text-base font-bold text-slate-900 mt-1.5">Account & Role Directory</h3>
-              <p class="text-xs text-slate-600"><strong>Scholar:</strong> View schedules/PIPs, post study notes, take mock drills. <strong>Acad Head:</strong> Edit PIP records & Hugas duties + manage Scholars. <strong>Admin (Teacher):</strong> Manage PIPs, Hugas, Acad Heads & Scholars. <strong>Super Admin:</strong> Full control + create/promote/delete all accounts & reset database.</p>
+              <p class="text-xs text-slate-600"><strong>Scholar:</strong> View schedules/PIPs, post study notes, take mock drills. <strong>Acad Head:</strong> Edit PIP records & Hugas duties + manage Scholars. <strong>Admin (Teacher):</strong> Manage PIPs, Hugas, Acad Heads & Scholars. <strong>Developer:</strong> Full control + create/promote/delete all accounts & reset database.</p>
             </div>
           </div>
 
@@ -726,7 +726,7 @@
                 <option value="user">Scholar</option>
                 <option value="acadhead">Acad Head</option>
                 <option value="admin">Admin (Teacher)</option>
-                <option value="superadmin">Super Admin</option>
+                <option value="superadmin">Developer</option>
               </select>
             </div>
             <div class="flex justify-end">
@@ -1036,7 +1036,7 @@ self.addEventListener('fetch', (event) => {
         </div>
         <div class="p-3 rounded-2xl bg-blue-50/85 border border-blue-200/80">
           <p class="font-bold text-blue-900">For Admin & Acad Head:</p>
-          <p class="text-blue-800 mt-0.5">Please ask the <strong>Super Admin</strong> to check or reset your account credentials.</p>
+          <p class="text-blue-800 mt-0.5">Please ask the <strong>Developer</strong> to check or reset your account credentials.</p>
         </div>
       </div>
       <button type="button" onclick="closeForgotPasswordModal()" class="w-full py-2.5 rounded-2xl ios-tricolor-pill text-white text-xs font-bold shadow-xs">
@@ -1068,7 +1068,7 @@ self.addEventListener('fetch', (event) => {
     const DEFAULT_USERS_RECORD = {
       updatedAt: 1700000000000,
       users: [
-        { id: 'u_super', fullName: 'Cohort Super Admin', username: 'superadmin', password: 'super3637', batch: 'All Batches', role: 'superadmin' },
+        { id: 'u_super', fullName: 'Cohort Developer', username: 'superadmin', password: 'super3637', batch: 'All Batches', role: 'superadmin' },
         { id: 'u_teacher1', fullName: 'Cohort Instructor', username: 'teacher1', password: 'teach3637', batch: 'Faculty', role: 'admin' },
         { id: 'u_admin36', fullName: 'Egelbert Bello', username: 'bello36', password: 'admin36', batch: 'Batch 36', role: 'acadhead' },
         { id: 'u_admin37', fullName: 'Marjorie Olayon', username: 'olayon37', password: 'admin37', batch: 'Batch 37', role: 'acadhead' },
@@ -1460,7 +1460,7 @@ self.addEventListener('fetch', (event) => {
     };
 
     function formatRoleLabel(role) {
-      if (role === 'superadmin') return 'Super Admin';
+      if (role === 'superadmin') return 'Developer';
       if (role === 'admin') return 'Admin (Teacher)';
       if (role === 'acadhead') return 'Acad Head';
       return 'Scholar';
@@ -1510,7 +1510,7 @@ self.addEventListener('fetch', (event) => {
       headBadge.textContent = roleLabel;
       headBadge.className = `px-2 py-0.5 rounded-full text-[10px] uppercase font-extrabold ${badgeColor}`;
 
-      // Role-Based Visibility: Users & Roles tab visible to Acad Head, Teacher (Admin) & Super Admin; Vercel Setup & Reset Default restricted to Super Admin
+      // Role-Based Visibility: Users & Roles tab visible to Acad Head, Teacher (Admin) & Developer; Vercel Setup & Reset Default restricted to Developer
       const desktopUsers = document.getElementById('desktop-users-nav');
       const mobileUsers = document.getElementById('mobile-users-nav');
       const desktopDeploy = document.getElementById('desktop-deploy-nav');
@@ -1537,7 +1537,7 @@ self.addEventListener('fetch', (event) => {
         desktopDeploy.classList.add('hidden');
         mobileDeploy.classList.add('hidden');
         resetBtn.classList.add('hidden');
-        // Teachers (Admin) can create Scholar and Acad Head accounts, but not Admin or Super Admin
+        // Teachers (Admin) can create Scholar and Acad Head accounts, but not Admin or Developer
         if (newUserRoleSelect) {
           if (newUserRoleSelect.value === 'admin' || newUserRoleSelect.value === 'superadmin') {
             newUserRoleSelect.value = 'acadhead';
@@ -1860,11 +1860,11 @@ self.addEventListener('fetch', (event) => {
 
     function switchTab(tabId) {
       if (tabId === 'users' && !isAdminOrSuper()) {
-        showToast('Admin or Super Admin access required.', 'error');
+        showToast('Admin or Developer access required.', 'error');
         return;
       }
       if (tabId === 'deploy' && !isSuperAdmin()) {
-        showToast('Super Admin access required for deployment config.', 'error');
+        showToast('Developer access required for deployment config.', 'error');
         return;
       }
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
@@ -2070,7 +2070,7 @@ self.addEventListener('fetch', (event) => {
 
     window.cycleStudentStatus = function(id) {
       if (!isAdminOrSuper()) {
-        showToast('Only Acad Head, Admin (Teacher), or Super Admin can update PIP status.', 'error');
+        showToast('Only Acad Head, Admin (Teacher), or Developer can update PIP status.', 'error');
         return;
       }
       const order = ['Needs Tutoring', 'In Progress', 'Cleared'];
@@ -2299,7 +2299,7 @@ self.addEventListener('fetch', (event) => {
 
     window.toggleEventDone = function(id) {
       if (!isAdminOrSuper()) {
-        showToast('Only Acad Head, Admin (Teacher), or Super Admin can check off cohort milestones.', 'error');
+        showToast('Only Acad Head, Admin (Teacher), or Developer can check off cohort milestones.', 'error');
         return;
       }
       const ev = appState.events.find(e => e.id === id);
@@ -2311,7 +2311,7 @@ self.addEventListener('fetch', (event) => {
     };
 
     // =========================================================
-    // MODULE 4.5: USER & ROLE MANAGEMENT (ACAD HEAD / ADMIN / SUPER ADMIN)
+    // MODULE 4.5: USER & ROLE MANAGEMENT (ACAD HEAD / ADMIN / Developer)
     // =========================================================
     function renderUsersTable() {
       const tbody = document.getElementById('users-table-body');
@@ -2404,13 +2404,13 @@ self.addEventListener('fetch', (event) => {
 
     window.cycleUserRole = function(userId) {
       if (!isTeacherOrSuper()) {
-        showToast('Only Admin (Teacher) or Super Admin can change roles.', 'error');
+        showToast('Only Admin (Teacher) or Developer can change roles.', 'error');
         return;
       }
       const target = (usersState.users || []).find(u => u.id === userId);
       if (!target) return;
       if (!isSuperAdmin() && (target.role === 'admin' || target.role === 'superadmin')) {
-        showToast('Only Super Admin can modify Admin or Super Admin accounts.', 'error');
+        showToast('Only Developer can modify Admin or Developer accounts.', 'error');
         return;
       }
       const roles = isSuperAdmin()
@@ -2427,7 +2427,7 @@ self.addEventListener('fetch', (event) => {
       if (!target) return;
       if (!isSuperAdmin()) {
         if (isTeacherOrSuper() && target.role !== 'acadhead' && target.role !== 'user') {
-          showToast('Only Super Admin can remove Admin or Super Admin accounts.', 'error');
+          showToast('Only Developer can remove Admin or Developer accounts.', 'error');
           return;
         }
         if (!isTeacherOrSuper() && target.role !== 'user') {
