@@ -8,8 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Batch Improvement Hub" />
   <link rel="icon" type="image/png" href="/logo.png" />
-   <link rel="apple-touch-icon" href="/logo.png" />
-   <link rel="manifest" href="/manifest.json" />
+  <link rel="apple-touch-icon" href="/logo.png" />
   <link rel="manifest" href="/manifest.json" />
   <title>Batch Improvement Hub | GBF - INJ </title>
   <script src="https://cdn.tailwindcss.com"></script>
@@ -176,6 +175,15 @@
         border: 1px solid #cbd5e1 !important;
       }
     }
+    /* Mobile viewport compact scaling so headers, calendars & cards fit without cutting */
+    @media (max-width: 639px) {
+      html {
+        font-size: 14.5px;
+      }
+      .ios-glass {
+        border-radius: 1.25rem;
+      }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col md:flex-row overflow-x-hidden">
@@ -184,7 +192,7 @@
   <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 md:px-0"></div>
 
   <!-- ========================================================= -->
-  <!-- LOGIN & SIGN UP GATE MODAL (USER / ADMIN / Developer)   -->
+  <!-- LOGIN & SIGN UP GATE MODAL (USER / ADMIN / SUPER ADMIN)   -->
   <!-- ========================================================= -->
   <div id="login-screen" class="fixed inset-0 z-50 bg-slate-900/35 backdrop-blur-xl flex items-center justify-center p-4 overflow-y-auto">
     <div id="auth-glass-card" class="ios-auth-card rounded-[28px] max-w-md w-full min-h-[450px] p-6 sm:p-7 flex flex-col justify-between my-auto">
@@ -309,7 +317,7 @@
 
         <button data-tab="schedule" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium transition-all text-slate-700 hover:bg-white/70 hover:text-slate-900">
           <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-          <span>Schedule & Hugas</span>
+          <span>Calendar & Schedules</span>
         </button>
 
         <button id="desktop-users-nav" data-tab="users" class="nav-btn hidden w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium transition-all text-slate-700 hover:bg-white/70 hover:text-slate-900">
@@ -349,49 +357,49 @@
   </aside>
 
   <!-- Main Workspace Area -->
-  <div class="flex-1 flex flex-col min-w-0 pb-24 md:pb-0">
+  <div class="flex-1 flex flex-col min-w-0 pb-20 md:pb-0">
     <!-- Top Header Bar (iOS Frosted Navigation Bar) -->
-    <header class="no-print sticky top-0 z-30 ios-glass-bar border-b px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5">
-        <div class="md:hidden w-9 h-9 rounded-xl ios-tricolor-pill flex items-center justify-center font-extrabold text-white text-xs tracking-wide">
+    <header class="no-print sticky top-0 z-30 ios-glass-bar border-b px-3 sm:px-6 py-2 sm:py-3 flex items-center justify-between gap-1.5 sm:gap-3">
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="md:hidden w-7 h-7 sm:w-9 sm:h-9 rounded-xl ios-tricolor-pill flex items-center justify-center font-extrabold text-white text-[10px] sm:text-xs tracking-wide shrink-0">
           INJ
         </div>
-        <div>
-          <h2 id="page-title" class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight leading-tight">Academics Hub (Topics)</h2>
+        <div class="min-w-0">
+          <h2 id="page-title" class="text-xs sm:text-lg font-extrabold text-slate-900 tracking-tight leading-tight truncate">Academics Hub (Topics)</h2>
         </div>
       </div>
 
       <!-- Right Controls: Active Role Pill + Cloud Sync Status + Manual Sync Now + Logout -->
-      <div class="flex items-center gap-2 sm:gap-2.5 flex-wrap">
-        <div id="header-role-pill" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border bg-white/80 text-slate-800 border-slate-200/90 shadow-2xs">
-          <span id="header-user-label">Guest</span>
-          <span id="header-role-badge" class="px-2 py-0.5 rounded-full text-[10px] uppercase bg-slate-700 text-white">Scholar</span>
+      <div class="flex items-center gap-1 sm:gap-2.5 shrink-0">
+        <div id="header-role-pill" class="flex items-center gap-1 px-2 sm:px-3 py-1 sm:py-1.5 rounded-full text-[10px] sm:text-xs font-bold border bg-white/80 text-slate-800 border-slate-200/90 shadow-2xs max-w-[130px] sm:max-w-none">
+          <span id="header-user-label" class="truncate hidden xs:inline sm:inline">Guest</span>
+          <span id="header-role-badge" class="px-1.5 sm:px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] uppercase bg-slate-700 text-white shrink-0">Scholar</span>
         </div>
 
-        <div id="sync-status-badge" class="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all bg-emerald-50/90 text-emerald-700 border-emerald-200/80">
-          <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
-          <span id="sync-status-label">Local Mode (Deploy /api/sync)</span>
+        <div id="sync-status-badge" class="flex items-center gap-1 sm:gap-2 px-2 sm:px-3 py-1 sm:py-1.5 rounded-full text-[10px] sm:text-xs font-semibold border transition-all bg-emerald-50/90 text-emerald-700 border-emerald-200/80">
+          <span id="sync-status-dot" class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-emerald-500 shrink-0"></span>
+          <span id="sync-status-label" class="hidden sm:inline">Local Mode (Deploy /api/sync)</span>
+          <span class="sm:hidden text-[10px]">Sync</span>
         </div>
 
-        <button id="sync-now-btn" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white transition-all shadow-xs active:scale-95">
-          <svg id="sync-now-icon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-          <span>Sync Now</span>
+        <button id="sync-now-btn" class="flex items-center gap-1 px-2 sm:px-3.5 py-1 sm:py-1.5 rounded-full text-[10px] sm:text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white transition-all shadow-xs active:scale-95 shrink-0" title="Sync Now">
+          <svg id="sync-now-icon" class="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          <span class="hidden sm:inline">Sync Now</span>
         </button>
 
-        <button id="open-sync-btn" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-700/90 text-white hover:bg-slate-800 transition-all shadow-2xs">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+        <button id="open-sync-btn" class="flex items-center gap-1 px-2 sm:px-3.5 py-1 sm:py-1.5 rounded-full text-[10px] sm:text-xs font-semibold bg-slate-700/90 text-white hover:bg-slate-800 transition-all shadow-2xs shrink-0" title="Backup JSON">
+          <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
           <span class="hidden sm:inline">Backup JSON</span>
         </button>
 
-        <button onclick="logoutUser()" class="md:hidden px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-200/85 text-slate-800 hover:bg-red-500 hover:text-white transition">
-          Logout
+        <button onclick="logoutUser()" class="md:hidden px-2 py-1 rounded-full text-[10px] font-semibold bg-slate-200/85 text-slate-800 hover:bg-red-500 hover:text-white transition shrink-0">
+          Out
         </button>
       </div>
     </header>
 
     <!-- Main Dynamic Content Container -->
-    <main class="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto space-y-6">
-
+    <main class="flex-1 p-3 sm:p-6 max-w-7xl w-full mx-auto space-y-4 sm:space-y-6">
       <!-- MODULE 1: ACADEMICS HUB (LARK-STYLE TOPICS) -->
       <section id="tab-topics" class="tab-panel space-y-5">
         <div class="ios-glass rounded-3xl p-4 border-l-4 border-l-emerald-500 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -439,23 +447,23 @@
       </section>
 
       <!-- MODULE 2: PIP & PEER TUTORING BASE -->
-      <section id="tab-pip" class="tab-panel hidden space-y-5">
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          <div class="ios-glass rounded-3xl p-4">
-            <p class="text-xs font-semibold text-slate-500">Tracked Scholars</p>
-            <p id="stat-total" class="text-2xl font-extrabold text-slate-800 mt-1">0</p>
+      <section id="tab-pip" class="tab-panel hidden space-y-4 sm:space-y-5">
+        <div class="grid grid-cols-4 gap-1.5 sm:gap-3">
+          <div class="ios-glass rounded-2xl sm:rounded-3xl p-2.5 sm:p-4 text-center sm:text-left">
+            <p class="text-[10px] sm:text-xs font-semibold text-slate-500 truncate">Tracked</p>
+            <p id="stat-total" class="text-lg sm:text-2xl font-extrabold text-slate-800 mt-0.5 sm:mt-1">0</p>
           </div>
-          <div class="ios-glass rounded-3xl p-4 border-l-4 border-l-slate-400">
-            <p class="text-xs font-semibold text-slate-600">Needs Tutoring</p>
-            <p id="stat-needs" class="text-2xl font-extrabold text-slate-700 mt-1">0</p>
+          <div class="ios-glass rounded-2xl sm:rounded-3xl p-2.5 sm:p-4 border-l-2 sm:border-l-4 border-l-slate-400 text-center sm:text-left">
+            <p class="text-[10px] sm:text-xs font-semibold text-slate-600 truncate">Tutoring</p>
+            <p id="stat-needs" class="text-lg sm:text-2xl font-extrabold text-slate-700 mt-0.5 sm:mt-1">0</p>
           </div>
-          <div class="ios-glass rounded-3xl p-4 border-l-4 border-l-blue-500">
-            <p class="text-xs font-semibold text-blue-700">In Progress</p>
-            <p id="stat-progress" class="text-2xl font-extrabold text-blue-600 mt-1">0</p>
+          <div class="ios-glass rounded-2xl sm:rounded-3xl p-2.5 sm:p-4 border-l-2 sm:border-l-blue-500 text-center sm:text-left">
+            <p class="text-[10px] sm:text-xs font-semibold text-blue-700 truncate">Progress</p>
+            <p id="stat-progress" class="text-lg sm:text-2xl font-extrabold text-blue-600 mt-0.5 sm:mt-1">0</p>
           </div>
-          <div class="ios-glass rounded-3xl p-4 border-l-4 border-l-emerald-500">
-            <p class="text-xs font-semibold text-emerald-700">Cleared / Passed</p>
-            <p id="stat-cleared" class="text-2xl font-extrabold text-emerald-600 mt-1">0</p>
+          <div class="ios-glass rounded-2xl sm:rounded-3xl p-2.5 sm:p-4 border-l-2 sm:border-l-emerald-500 text-center sm:text-left">
+            <p class="text-[10px] sm:text-xs font-semibold text-emerald-700 truncate">Cleared</p>
+            <p id="stat-cleared" class="text-lg sm:text-2xl font-extrabold text-emerald-600 mt-0.5 sm:mt-1">0</p>
           </div>
         </div>
 
@@ -511,20 +519,20 @@
           </div>
         </div>
 
-        <div id="pip-table-container" class="ios-glass rounded-3xl overflow-x-auto">
+        <div id="pip-table-container" class="ios-glass rounded-2xl sm:rounded-3xl overflow-x-auto">
           <table class="w-full text-left border-collapse">
             <thead>
-              <tr class="border-b border-slate-200/80 bg-slate-100/60 text-[11px] font-bold uppercase text-slate-600">
-                <th class="py-3.5 px-4">Student Name</th>
-                <th class="py-3.5 px-4">Batch & Head</th>
-                <th class="py-3.5 px-4">Subject(s)</th>
-                <th class="py-3.5 px-4">Grade / Action Note</th>
-                <th class="py-3.5 px-4">Peer Tutor</th>
-                <th class="py-3.5 px-4">Status (Tap to Cycle)</th>
-                <th class="py-3.5 px-4 text-right">Actions</th>
+              <tr class="border-b border-slate-200/80 bg-slate-100/60 text-[10px] sm:text-[11px] font-bold uppercase text-slate-600">
+                <th class="py-2.5 px-2.5 sm:py-3.5 sm:px-4">Student</th>
+                <th class="py-2.5 px-2 sm:py-3.5 sm:px-4">Batch</th>
+                <th class="py-2.5 px-2 sm:py-3.5 sm:px-4">Subject(s)</th>
+                <th class="py-2.5 px-2 sm:py-3.5 sm:px-4">Note</th>
+                <th class="py-2.5 px-2 sm:py-3.5 sm:px-4">Tutor</th>
+                <th class="py-2.5 px-2 sm:py-3.5 sm:px-4">Status</th>
+                <th class="py-2.5 px-2.5 sm:py-3.5 sm:px-4 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody id="pip-table-body" class="divide-y divide-slate-200/60 text-sm"></tbody>
+            <tbody id="pip-table-body" class="divide-y divide-slate-200/60 text-xs sm:text-sm"></tbody>
           </table>
         </div>
 
@@ -641,70 +649,154 @@
       </section>
 
       <!-- MODULE 4: SCHEDULE, HUGAS & STUDY TIMER -->
-      <section id="tab-schedule" class="tab-panel hidden space-y-5">
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-          <div class="lg:col-span-2 ios-glass rounded-3xl overflow-hidden">
-            <div class="p-4 sm:p-5 border-b border-slate-200/70 flex items-center justify-between">
+      <section id="tab-schedule" class="tab-panel hidden space-y-4 sm:space-y-5">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5">
+          <div class="lg:col-span-2 ios-glass rounded-2xl sm:rounded-3xl p-3 sm:p-5 space-y-3 sm:space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200/70 pb-3">
               <div>
-                <h3 class="text-sm font-bold text-slate-900">Weekly Hugas & Thursday Study Duty</h3>
-                <p class="text-xs text-slate-500">Tap names to edit assignments directly (auto-syncs to cloud)</p>
+                <h3 class="text-xs sm:text-sm font-bold text-slate-900">Daily Hugas Calendar (Breakfast, Lunch & Dinner)</h3>
+                <p class="text-[11px] sm:text-xs text-slate-500">Tap any date to view or assign 2 scholars per meal shift</p>
+              </div>
+              <div class="flex items-center justify-between sm:justify-end gap-1.5">
+                <div class="flex items-center bg-white/80 border border-slate-200/90 rounded-full p-0.5 sm:p-1 shadow-2xs">
+                  <button type="button" onclick="changeHugasMonth(-1)" class="w-6 h-6 sm:w-7 sm:h-7 rounded-full hover:bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center" title="Previous Month">‹</button>
+                  <span id="hugas-month-label" class="px-2 sm:px-3 text-[11px] sm:text-xs font-extrabold text-slate-900 min-w-[96px] sm:min-w-[120px] text-center">December 2026</span>
+                  <button type="button" onclick="changeHugasMonth(1)" class="w-6 h-6 sm:w-7 sm:h-7 rounded-full hover:bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center" title="Next Month">›</button>
+                </div>
+                <button type="button" onclick="jumpHugasToday()" class="px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full bg-white/80 hover:bg-white border border-slate-200/90 text-[11px] sm:text-xs font-semibold text-slate-700">Today</button>
+                <button type="button" id="add-hugas-modal-btn" onclick="openHugasModal()" class="hidden px-2.5 py-1 sm:px-3.5 sm:py-1.5 rounded-full bg-gradient-to-r from-emerald-600 to-blue-600 hover:opacity-95 text-white text-[11px] sm:text-xs font-bold shadow-xs">
+                  + Hugas
+                </button>
               </div>
             </div>
-            <div class="overflow-x-auto">
-              <table class="w-full text-left border-collapse">
-                <thead>
-                  <tr class="border-b border-slate-200/80 bg-slate-100/60 text-[11px] font-bold uppercase text-slate-600">
-                    <th class="py-3 px-4">Day</th>
-                    <th class="py-3 px-4">Shift / Duty</th>
-                    <th class="py-3 px-4">Batch</th>
-                    <th class="py-3 px-4">Assigned Members</th>
-                    <th class="py-3 px-4 text-right">Status</th>
-                  </tr>
-                </thead>
-                <tbody id="hugas-table-body" class="divide-y divide-slate-200/60 text-sm"></tbody>
-              </table>
+
+            <!-- Hugas Monthly Calendar Grid -->
+            <div class="bg-white/75 rounded-2xl sm:rounded-3xl border border-white p-2 sm:p-3.5 shadow-2xs space-y-1.5 sm:space-y-2">
+              <div class="grid grid-cols-7 text-center text-[10px] sm:text-[11px] font-extrabold uppercase text-slate-500 pb-0.5">
+                <span>Sun</span>
+                <span>Mon</span>
+                <span>Tue</span>
+                <span>Wed</span>
+                <span>Thu</span>
+                <span>Fri</span>
+                <span>Sat</span>
+              </div>
+              <div id="hugas-days-grid" class="grid grid-cols-7 gap-1 sm:gap-1.5"></div>
+              <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1.5 border-t border-slate-200/60 text-[10px] sm:text-[11px] text-slate-500">
+                <div class="flex items-center gap-2 sm:gap-3">
+                  <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-amber-500"></span> Bfast</span>
+                  <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-blue-600"></span> Lunch</span>
+                  <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-indigo-600"></span> Dinner</span>
+                  <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-emerald-500"></span> Done</span>
+                </div>
+                <span class="text-[10px] sm:text-[11px] font-semibold text-slate-600">Selected: <strong id="hugas-selected-date-label" class="text-blue-700">Today</strong></span>
+              </div>
+            </div>
+
+            <!-- Selected Date Hugas Roster List -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between px-1">
+                <h4 id="hugas-day-roster-title" class="text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-slate-700 truncate">Selected Date Hugas Ferson</h4>
+                <span id="hugas-day-roster-count" class="px-2 py-0.5 rounded-full bg-emerald-100/80 text-emerald-800 text-[10px] sm:text-[11px] font-bold shrink-0">0 Shifts</span>
+              </div>
+              <div id="hugas-day-roster-list" class="grid grid-cols-3 gap-1.5 sm:gap-2.5"></div>
             </div>
           </div>
 
-          <div class="ios-glass rounded-3xl p-5 flex flex-col justify-between space-y-4 bg-gradient-to-br from-slate-100/80 via-blue-50/70 to-emerald-50/80">
-            <div>
-              <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">Time Management</span>
-              <h3 class="text-base font-extrabold text-slate-900 mt-2">Fixed Study Hour Timer</h3>
-              <p id="timer-status-text" class="text-xs text-slate-600 mt-1">Ready for Thursday / Evening Review</p>
-            </div>
+          <div class="ios-glass rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 flex flex-col justify-between space-y-3 sm:space-y-4 bg-gradient-to-br from-slate-100/80 via-blue-50/70 to-emerald-50/80">
+            <div class="space-y-3 sm:space-y-4">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] sm:text-xs font-bold">Live Duty Board</span>
+                  <h3 class="text-sm sm:text-base font-extrabold text-slate-900 mt-1.5">Today's Hugas & Ongoing Prep</h3>
+                </div>
+                <span id="live-duty-day-badge" class="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-white/85 border border-slate-200/80 text-[10px] sm:text-[11px] font-extrabold text-blue-700 shrink-0">Today</span>
+              </div>
 
-            <div class="text-center py-5 bg-white/75 rounded-3xl border border-white shadow-inner">
-              <p id="timer-display" class="text-4xl sm:text-5xl font-extrabold tracking-wider font-mono text-slate-900">45:00</p>
-            </div>
+              <!-- Current Hugas Assigned Today -->
+              <div class="p-3 sm:p-3.5 rounded-2xl bg-white/85 border border-white shadow-2xs space-y-2">
+                <div class="flex items-center justify-between">
+                  <p class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Current Hugas Assigned</p>
+                  <span id="live-meal-shift-badge" class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">Active Shift</span>
+                </div>
+                <div id="live-hugas-summary" class="space-y-1.5 text-xs"></div>
+              </div>
 
-            <div class="grid grid-cols-3 gap-2">
-              <button data-mins="30" class="preset-timer-btn py-2 rounded-2xl bg-white/80 hover:bg-white border border-slate-200/80 text-slate-800 text-xs font-semibold transition">30m Drill</button>
-              <button data-mins="45" class="preset-timer-btn py-2 rounded-2xl bg-white/80 hover:bg-white border border-slate-200/80 text-slate-800 text-xs font-semibold transition">45m Block</button>
-              <button data-mins="90" class="preset-timer-btn py-2 rounded-2xl bg-white/80 hover:bg-white border border-slate-200/80 text-slate-800 text-xs font-semibold transition">90m Thu</button>
-            </div>
-
-            <div class="flex gap-2">
-              <button id="timer-start-btn" class="flex-1 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs">Start</button>
-              <button id="timer-pause-btn" class="flex-1 py-2.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-xs">Pause</button>
-              <button id="timer-reset-btn" class="flex-1 py-2.5 rounded-2xl bg-slate-600 hover:bg-slate-700 text-white text-xs font-bold shadow-xs">Reset</button>
+              <!-- Ongoing Event in Preparation -->
+              <div class="p-3 sm:p-3.5 rounded-2xl bg-white/85 border border-white shadow-2xs space-y-2">
+                <p class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Ongoing Event in Preparation</p>
+                <div id="live-ongoing-events" class="space-y-2 text-xs"></div>
+              </div>
             </div>
           </div>
         </div>
 
-        <div class="ios-glass rounded-3xl p-5 space-y-3">
-          <h3 class="text-sm font-bold text-slate-900">Upcoming Cohort Milestones (January)</h3>
-          <div id="events-checklist" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+        <!-- Interactive Cohort Calendar & Event Progress Reports -->
+        <div class="ios-glass rounded-2xl sm:rounded-3xl p-3 sm:p-5 space-y-3 sm:space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200/70 pb-3">
+            <div>
+              <span class="px-2.5 py-0.5 rounded-full bg-blue-100/80 text-blue-700 text-[10px] sm:text-[11px] font-bold">Cohort Calendar & Milestones</span>
+              <h3 class="text-sm sm:text-base font-extrabold text-slate-900 mt-1">Monthly Event Calendar & Progress Reports</h3>
+              <p class="text-[11px] sm:text-xs text-slate-500">Tap a date to inspect events & progress logs.</p>
+            </div>
+            <div class="flex items-center justify-between sm:justify-end gap-1.5">
+              <div class="flex items-center bg-white/80 border border-slate-200/90 rounded-full p-0.5 sm:p-1 shadow-2xs">
+                <button type="button" onclick="changeCalendarMonth(-1)" class="w-6 h-6 sm:w-7 sm:h-7 rounded-full hover:bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center" title="Previous Month">‹</button>
+                <span id="calendar-month-label" class="px-2 sm:px-3 text-[11px] sm:text-xs font-extrabold text-slate-900 min-w-[98px] sm:min-w-[125px] text-center">January 2027</span>
+                <button type="button" onclick="changeCalendarMonth(1)" class="w-6 h-6 sm:w-7 sm:h-7 rounded-full hover:bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center" title="Next Month">›</button>
+              </div>
+              <button type="button" onclick="jumpCalendarToday()" class="px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full bg-white/80 hover:bg-white border border-slate-200/90 text-[11px] sm:text-xs font-semibold text-slate-700">Today</button>
+              <button type="button" onclick="openEventModal()" class="admin-only px-2.5 py-1 sm:px-4 sm:py-1.5 rounded-full bg-gradient-to-r from-blue-600 to-emerald-600 hover:opacity-95 text-white text-[11px] sm:text-xs font-bold shadow-xs">
+                + Event
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-3 sm:gap-5">
+            <!-- Left: Visual Monthly Calendar Grid -->
+            <div class="xl:col-span-7 bg-white/75 rounded-2xl sm:rounded-3xl border border-white p-2 sm:p-4 shadow-2xs space-y-2">
+              <div class="grid grid-cols-7 text-center text-[10px] sm:text-[11px] font-extrabold uppercase text-slate-500 pb-0.5">
+                <span>Sun</span>
+                <span>Mon</span>
+                <span>Tue</span>
+                <span>Wed</span>
+                <span>Thu</span>
+                <span>Fri</span>
+                <span>Sat</span>
+              </div>
+              <div id="calendar-days-grid" class="grid grid-cols-7 gap-1 sm:gap-1.5"></div>
+              <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1.5 border-t border-slate-200/60 text-[10px] sm:text-[11px] text-slate-500">
+                <div class="flex items-center gap-2 sm:gap-3">
+                  <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-blue-600"></span> Scheduled</span>
+                  <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-amber-500"></span> In Progress</span>
+                  <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-emerald-500"></span> Done</span>
+                </div>
+                <button type="button" id="calendar-show-all-btn" onclick="clearCalendarDateFilter()" class="hidden text-blue-600 font-bold hover:underline">
+                  Show All Month Events
+                </button>
+              </div>
+            </div>
+
+            <!-- Right: Selected Day / Month Events & Progress Reports -->
+            <div class="xl:col-span-5 space-y-3">
+              <div class="flex items-center justify-between px-1">
+                <h4 id="selected-date-heading" class="text-xs font-extrabold uppercase tracking-wider text-slate-700">January 2027 Events & Progress</h4>
+                <span id="selected-events-count" class="px-2.5 py-0.5 rounded-full bg-slate-200/80 text-slate-800 text-[11px] font-bold">0</span>
+              </div>
+              <div id="events-checklist" class="space-y-3 max-h-[540px] overflow-y-auto pr-1"></div>
+            </div>
+          </div>
         </div>
       </section>
 
-      <!-- MODULE 4.5: USER & ROLE MANAGEMENT (ADMIN / Developer) -->
+      <!-- MODULE 4.5: USER & ROLE MANAGEMENT (ADMIN / SUPER ADMIN) -->
       <section id="tab-users" class="tab-panel hidden space-y-5">
         <div class="ios-glass rounded-3xl p-5 space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200/70 pb-4">
             <div>
               <span class="px-3 py-1 rounded-full bg-blue-100/80 text-blue-700 border border-blue-200/70 text-xs font-bold">Access Control</span>
               <h3 class="text-base font-bold text-slate-900 mt-1.5">Account & Role Directory</h3>
-              <p class="text-xs text-slate-600"><strong>Scholar:</strong> View schedules/PIPs, post study notes, take mock drills. <strong>Acad Head:</strong> Edit PIP records & Hugas duties + manage Scholars. <strong>Admin (Teacher):</strong> Manage PIPs, Hugas, Acad Heads & Scholars. <strong>Developer:</strong> Full control + create/promote/delete all accounts & reset database.</p>
+              <p class="text-xs text-slate-600"><strong>Scholar:</strong> View schedules/PIPs, post study notes, take mock drills. <strong>Committee Heads (FCC, DDC, MEC, SHC, PPC):</strong> Committee coordination (FCC edits daily Hugas schedules; no user credential access). <strong>Core Leader:</strong> Cohort coordination & peer support (no user credential access). <strong>Acad Head:</strong> Edit PIP records & manage Scholars. <strong>Admin (Teacher):</strong> Manage PIPs, Hugas, Core Leaders, Committee Heads, Acad Heads & Scholars. <strong>Developer:</strong> Full system & credential control.</p>
             </div>
           </div>
 
@@ -724,6 +816,12 @@
               </select>
               <select id="new-user-role" class="rounded-2xl border border-slate-200/90 px-3.5 py-2 text-xs font-semibold bg-white/85">
                 <option value="user">Scholar</option>
+                <option value="committeehead">Committee Head (FCC)</option>
+                <option value="committee_ddc">Committee Head (DDC)</option>
+                <option value="committee_mec">Committee Head (MEC)</option>
+                <option value="committee_shc">Committee Head (SHC)</option>
+                <option value="committee_ppc">Committee Head (PPC)</option>
+                <option value="coreleader">Core Leader</option>
                 <option value="acadhead">Acad Head</option>
                 <option value="admin">Admin (Teacher)</option>
                 <option value="superadmin">Developer</option>
@@ -985,7 +1083,7 @@ self.addEventListener('fetch', (event) => {
     </button>
     <button data-tab="schedule" class="mobile-nav-btn flex flex-col items-center justify-center py-1 px-2 text-[10px] text-slate-600">
       <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-      <span>Hugas</span>
+      <span>Calendar</span>
     </button>
     <button id="mobile-users-nav" data-tab="users" class="mobile-nav-btn hidden flex flex-col items-center justify-center py-1 px-2 text-[10px] text-slate-600">
       <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
@@ -1045,6 +1143,150 @@ self.addEventListener('fetch', (event) => {
     </div>
   </div>
 
+  <!-- Add / Edit Calendar Event & Task Modal (Acad Head & Above) -->
+  <div id="event-editor-modal" class="hidden fixed inset-0 z-[60] bg-slate-900/40 backdrop-blur-lg flex items-center justify-center p-4">
+    <div class="ios-glass rounded-[28px] max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-700 text-[10px] font-extrabold uppercase">Calendar Scheduler</span>
+          <h3 id="event-modal-title" class="text-base font-extrabold text-slate-900 mt-1">Add Calendar Event / Task</h3>
+        </div>
+        <button type="button" onclick="closeEventModal()" class="w-7 h-7 rounded-full bg-slate-200/70 text-slate-600 hover:text-slate-900 font-bold">×</button>
+      </div>
+      <form id="event-editor-form" class="space-y-3">
+        <input type="hidden" id="event-edit-id" />
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Event / Task Title</label>
+          <input id="event-input-title" type="text" required placeholder="e.g., Pneumatics Practical Assessment" class="w-full rounded-2xl border border-slate-300/80 px-3.5 py-2 text-xs font-semibold text-slate-900 bg-white/85 focus:bg-white focus:outline-none focus:border-blue-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Calendar Date</label>
+            <input id="event-input-date" type="date" required class="w-full rounded-2xl border border-slate-300/80 px-3.5 py-2 text-xs font-semibold text-slate-900 bg-white/85 focus:bg-white focus:outline-none focus:border-blue-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Batch / Scope</label>
+            <select id="event-input-batch" class="w-full rounded-2xl border border-slate-300/80 px-3.5 py-2 text-xs font-semibold text-slate-900 bg-white/85 focus:bg-white focus:outline-none focus:border-blue-500">
+              <option value="Batch 36 & 37">Batch 36 & 37</option>
+              <option value="Batch 36">Batch 36</option>
+              <option value="Batch 37">Batch 37</option>
+              <option value="Batch 38–39">Batch 38–39</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Task / Event Description</label>
+          <textarea id="event-input-desc" rows="2" placeholder="Objectives, location, or checklist items..." class="w-full rounded-2xl border border-slate-300/80 px-3.5 py-2 text-xs text-slate-900 bg-white/85 focus:bg-white focus:outline-none focus:border-blue-500"></textarea>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5 items-center">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Progress (%)</label>
+            <input id="event-input-progress" type="number" min="0" max="100" value="0" class="w-full rounded-2xl border border-slate-300/80 px-3.5 py-2 text-xs font-bold text-slate-900 bg-white/85 focus:bg-white focus:outline-none focus:border-blue-500" />
+          </div>
+          <label class="flex items-center gap-2 pt-4 cursor-pointer text-xs font-bold text-slate-800">
+            <input id="event-input-done" type="checkbox" class="rounded text-emerald-600 w-4 h-4" />
+            <span>Mark Completed</span>
+          </label>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeEventModal()" class="px-4 py-2 rounded-2xl bg-slate-200/80 hover:bg-slate-300 text-slate-800 text-xs font-semibold">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-2xl ios-tricolor-pill text-white text-xs font-bold shadow-xs">Save Event</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Event Progress Report Log Modal (Acad Head & Above) -->
+  <div id="event-progress-modal" class="hidden fixed inset-0 z-[60] bg-slate-900/40 backdrop-blur-lg flex items-center justify-center p-4">
+    <div class="ios-glass rounded-[28px] max-w-lg w-full p-6 space-y-4 shadow-2xl max-h-[90vh] flex flex-col">
+      <div class="flex items-start justify-between gap-2 border-b border-slate-200/70 pb-3">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold uppercase">Progress Report</span>
+          <h3 id="progress-modal-event-title" class="text-base font-extrabold text-slate-900 mt-1">Event Progress Log</h3>
+          <p id="progress-modal-event-meta" class="text-xs text-slate-500"></p>
+        </div>
+        <button type="button" onclick="closeProgressReportModal()" class="w-7 h-7 rounded-full bg-slate-200/70 text-slate-600 hover:text-slate-900 font-bold shrink-0">×</button>
+      </div>
+
+      <!-- Existing Progress Reports Feed -->
+      <div id="progress-reports-list" class="space-y-2.5 overflow-y-auto flex-1 pr-1 min-h-[110px]"></div>
+
+      <!-- Add New Progress Update (Acad Head & Above Only) -->
+      <form id="progress-report-form" class="admin-only border-t border-slate-200/70 pt-3 space-y-2.5">
+        <input type="hidden" id="progress-event-id" />
+        <div class="flex items-center justify-between gap-3">
+          <label class="text-xs font-bold text-slate-700">Update Completion Progress:</label>
+          <div class="flex items-center gap-2">
+            <input id="progress-percent-range" type="range" min="0" max="100" step="5" value="50" oninput="document.getElementById('progress-percent-label').textContent = this.value + '%'" class="w-28 accent-blue-600" />
+            <span id="progress-percent-label" class="text-xs font-extrabold text-blue-700 w-10 text-right">50%</span>
+          </div>
+        </div>
+        <textarea id="progress-report-note" rows="2" required placeholder="Write progress report update (e.g., Venue arranged, 18/20 scholars confirmed, reviewer printed)..." class="w-full rounded-2xl border border-slate-300/80 px-3.5 py-2 text-xs text-slate-900 bg-white/85 focus:bg-white focus:outline-none focus:border-blue-500"></textarea>
+        <div class="flex items-center justify-between gap-2">
+          <label class="flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer">
+            <input id="progress-mark-complete" type="checkbox" class="rounded text-emerald-600" />
+            <span>Mark Event 100% Completed</span>
+          </label>
+          <button type="submit" class="px-4 py-2 rounded-2xl bg-gradient-to-r from-blue-600 to-emerald-600 hover:opacity-95 text-white text-xs font-bold shadow-xs">
+            Post Progress Update
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add / Edit Hugas Assignment Modal (FCC Head, Admin & Developer) -->
+  <div id="hugas-editor-modal" class="hidden fixed inset-0 z-[60] bg-slate-900/40 backdrop-blur-lg flex items-center justify-center p-4">
+    <div class="ios-glass rounded-[28px] max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold uppercase">FCC Hugas Ferson</span>
+          <h3 id="hugas-modal-title" class="text-base font-extrabold text-slate-900 mt-1">Assign Daily Hugas Duty</h3>
+        </div>
+        <button type="button" onclick="closeHugasModal()" class="w-7 h-7 rounded-full bg-slate-200/70 text-slate-600 hover:text-slate-900 font-bold">×</button>
+      </div>
+      <form id="hugas-editor-form" class="space-y-3">
+        <input type="hidden" id="hugas-edit-id" />
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Hugas Date</label>
+            <input id="hugas-input-date" type="date" required class="w-full rounded-2xl border border-slate-300/80 px-3.5 py-2 text-xs font-semibold text-slate-900 bg-white/85 focus:bg-white focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Hugas Schedule</label>
+            <select id="hugas-input-shift" required class="w-full rounded-2xl border border-slate-300/80 px-3.5 py-2 text-xs font-semibold text-slate-900 bg-white/85 focus:bg-white focus:outline-none focus:border-emerald-500">
+              <option value="Breakfast">Breakfast</option>
+              <option value="Lunch">Lunch</option>
+              <option value="Dinner">Dinner</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Batch</label>
+          <select id="hugas-input-batch" required class="w-full rounded-2xl border border-slate-300/80 px-3.5 py-2 text-xs font-semibold text-slate-900 bg-white/85 focus:bg-white focus:outline-none focus:border-emerald-500">
+            <option value="Batch 36">Batch 36</option>
+            <option value="Batch 37">Batch 37</option>
+            <option value="Batch 36 & 37">Batch 36 & 37</option>
+            <option value="Batch 38">Batch 38</option>
+            <option value="Batch 39">Batch 39</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Assigned Hugas Persons (2 Scholars)</label>
+          <input id="hugas-input-members" type="text" required placeholder="e.g., Rovelo, Buitizon" class="w-full rounded-2xl border border-slate-300/80 px-3.5 py-2 text-xs font-semibold text-slate-900 bg-white/85 focus:bg-white focus:outline-none focus:border-emerald-500" />
+        </div>
+        <label class="flex items-center gap-2 pt-1 cursor-pointer text-xs font-bold text-slate-800">
+          <input id="hugas-input-done" type="checkbox" class="rounded text-emerald-600 w-4 h-4" />
+          <span>Mark Meal Hugas Completed</span>
+        </label>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeHugasModal()" class="px-4 py-2 rounded-2xl bg-slate-200/80 hover:bg-slate-300 text-slate-800 text-xs font-semibold">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-2xl bg-gradient-to-r from-emerald-600 to-blue-600 text-white text-xs font-bold shadow-xs">Save Hugas</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Application Logic & Hybrid Offline + Vercel Blob Sync -->
   <script>
     // Register Service Worker when hosted on HTTPS/Vercel
@@ -1070,6 +1312,12 @@ self.addEventListener('fetch', (event) => {
       users: [
         { id: 'u_super', fullName: 'Cohort Developer', username: 'superadmin', password: 'super3637', batch: 'All Batches', role: 'superadmin' },
         { id: 'u_teacher1', fullName: 'Cohort Instructor', username: 'teacher1', password: 'teach3637', batch: 'Faculty', role: 'admin' },
+        { id: 'u_core1', fullName: 'Batch Core Leader', username: 'coreleader1', password: 'core3637', batch: 'Batch 36 & 37', role: 'coreleader' },
+        { id: 'u_fcc1', fullName: 'FCC Committee Head', username: 'fcchugas', password: 'fcc3637', batch: 'Batch 36 & 37', role: 'committeehead' },
+        { id: 'u_ddc1', fullName: 'DDC Committee Head', username: 'ddchead', password: 'ddc3637', batch: 'Batch 36 & 37', role: 'committee_ddc' },
+        { id: 'u_mec1', fullName: 'MEC Committee Head', username: 'mechead', password: 'mec3637', batch: 'Batch 36 & 37', role: 'committee_mec' },
+        { id: 'u_shc1', fullName: 'SHC Committee Head', username: 'shchead', password: 'shc3637', batch: 'Batch 36 & 37', role: 'committee_shc' },
+        { id: 'u_ppc1', fullName: 'PPC Committee Head', username: 'ppchead', password: 'ppc3637', batch: 'Batch 36 & 37', role: 'committee_ppc' },
         { id: 'u_admin36', fullName: 'Egelbert Bello', username: 'bello36', password: 'admin36', batch: 'Batch 36', role: 'acadhead' },
         { id: 'u_admin37', fullName: 'Marjorie Olayon', username: 'olayon37', password: 'admin37', batch: 'Batch 37', role: 'acadhead' },
         { id: 'u_user37', fullName: 'Jenevie Caparida', username: 'scholar37', password: 'user37', batch: 'Batch 37', role: 'user' },
@@ -1171,17 +1419,57 @@ self.addEventListener('fetch', (event) => {
         }
       ],
       hugas: [
-        { id: 'h1', day: 'Monday', shift: 'Breakfast & Dinner Hugas', batch: 'Batch 36', members: 'Rovelo, Buitizon', done: false },
-        { id: 'h2', day: 'Tuesday', shift: 'Breakfast & Dinner Hugas', batch: 'Batch 37', members: 'Caparida, Realiza', done: false },
-        { id: 'h3', day: 'Wednesday', shift: 'Breakfast & Dinner Hugas', batch: 'Batch 36', members: 'Saldua, Bello', done: false },
-        { id: 'h4', day: 'Thursday', shift: 'Group Study Setup & Cleanup', batch: 'Batch 36 & 37', members: 'All Scholars (7:00 PM)', done: false },
-        { id: 'h5', day: 'Friday', shift: 'Breakfast & Dinner Hugas', batch: 'Batch 37', members: 'Mendoza, Olayon', done: false }
+        { id: 'h1', date: '2026-12-10', day: 'Thursday', shift: 'Breakfast', batch: 'Batch 37', members: 'Caparida, Realiza', done: false },
+        { id: 'h2', date: '2026-12-10', day: 'Thursday', shift: 'Lunch', batch: 'Batch 36', members: 'Buitizon, Bello', done: false },
+        { id: 'h3', date: '2026-12-10', day: 'Thursday', shift: 'Dinner', batch: 'Batch 37', members: 'Mendoza, Olayon', done: false },
+        { id: 'h4', date: '2026-12-11', day: 'Friday', shift: 'Breakfast', batch: 'Batch 36', members: 'Saldua, Buitizon', done: false },
+        { id: 'h5', date: '2026-12-11', day: 'Friday', shift: 'Lunch', batch: 'Batch 37', members: 'Caparida, Mendoza', done: false },
+        { id: 'h6', date: '2026-12-11', day: 'Friday', shift: 'Dinner', batch: 'Batch 36', members: 'Rovelo, Bello', done: false },
+        { id: 'h7', date: '2026-12-12', day: 'Saturday', shift: 'Breakfast', batch: 'Batch 37', members: 'Realiza, Olayon', done: false },
+        { id: 'h8', date: '2026-12-12', day: 'Saturday', shift: 'Lunch', batch: 'Batch 36', members: 'Rovelo, Buitizon', done: false },
+        { id: 'h9', date: '2026-12-12', day: 'Saturday', shift: 'Dinner', batch: 'Batch 37', members: 'Caparida, Mendoza', done: false }
       ],
       events: [
-        { id: 'e1', title: 'Welcome Everyone Party', date: 'January 2027 • Week 1', desc: 'Cohort fellowship & batch bonding program', done: false },
-        { id: 'e2', title: 'Sports Fest', date: 'January 2027 • Week 2', desc: 'Team discipline, camaraderie & sportsmanship', done: false },
-        { id: 'e3', title: 'Onboarding Batch 38–39 (Rules)', date: 'January 2027 • Week 3', desc: 'Orientation of house rules, study habits & practical etiquette', done: false },
-        { id: 'e4', title: 'Values Camp', date: 'January 2027 • Week 4', desc: 'Character formation, respect & leadership camp', done: false }
+        {
+          id: 'e1',
+          title: 'Welcome Everyone Party',
+          date: '2027-01-08',
+          batch: 'Batch 36 & 37',
+          desc: 'Cohort fellowship & batch bonding program',
+          progress: 0,
+          done: false,
+          reports: []
+        },
+        {
+          id: 'e2',
+          title: 'Sports Fest',
+          date: '2027-01-15',
+          batch: 'Batch 36 & 37',
+          desc: 'Team discipline, camaraderie & sportsmanship',
+          progress: 0,
+          done: false,
+          reports: []
+        },
+        {
+          id: 'e3',
+          title: 'Onboarding Batch 38–39 (Rules)',
+          date: '2027-01-22',
+          batch: 'Batch 38–39',
+          desc: 'Orientation of house rules, study habits & practical etiquette',
+          progress: 0,
+          done: false,
+          reports: []
+        },
+        {
+          id: 'e4',
+          title: 'Values Camp',
+          date: '2027-01-29',
+          batch: 'Batch 36 & 37',
+          desc: 'Character formation, respect & leadership camp',
+          progress: 0,
+          done: false,
+          reports: []
+        }
       ]
     };
 
@@ -1266,6 +1554,16 @@ self.addEventListener('fetch', (event) => {
       return currentUser && (currentUser.role === 'acadhead' || currentUser.role === 'admin' || currentUser.role === 'superadmin');
     }
 
+    function canManageUsersAndCredentials() {
+      // Core Leader and Committee Head are explicitly NOT permitted to view or edit user/role credentials
+      return currentUser && (currentUser.role === 'acadhead' || currentUser.role === 'admin' || currentUser.role === 'superadmin');
+    }
+
+    function canEditHugas() {
+      // Only Committee Head (FCC), Admin (Teacher), and Developer can edit Hugas schedules
+      return currentUser && (currentUser.role === 'committeehead' || currentUser.role === 'admin' || currentUser.role === 'superadmin');
+    }
+
     function isTeacherOrSuper() {
       return currentUser && (currentUser.role === 'admin' || currentUser.role === 'superadmin');
     }
@@ -1279,6 +1577,13 @@ self.addEventListener('fetch', (event) => {
     let currentUser = loadSession();
     let activeChannel = 'all';
     let pipViewMode = 'table';
+    let calendarYear = 2027;
+    let calendarMonth = 0; // 0 = January 2027 (matches initial cohort events)
+    let selectedCalendarDate = null; // 'YYYY-MM-DD' or null to show entire visible month
+    const _initToday = new Date();
+    let hugasYear = _initToday.getFullYear();
+    let hugasMonth = _initToday.getMonth();
+    let selectedHugasDate = `${_initToday.getFullYear()}-${String(_initToday.getMonth() + 1).padStart(2, '0')}-${String(_initToday.getDate()).padStart(2, '0')}`;
     let syncDebounceTimer = null;
     let isSyncing = false;
 
@@ -1462,9 +1767,17 @@ self.addEventListener('fetch', (event) => {
     function formatRoleLabel(role) {
       if (role === 'superadmin') return 'Developer';
       if (role === 'admin') return 'Admin (Teacher)';
+      if (role === 'coreleader') return 'Core Leader';
+      if (role === 'committeehead') return 'Committee Head (FCC)';
+      if (role === 'committee_ddc') return 'Committee Head (DDC)';
+      if (role === 'committee_mec') return 'Committee Head (MEC)';
+      if (role === 'committee_shc') return 'Committee Head (SHC)';
+      if (role === 'committee_ppc') return 'Committee Head (PPC)';
       if (role === 'acadhead') return 'Acad Head';
       return 'Scholar';
     }
+
+    const COMMITTEE_ROLES = ['committeehead', 'committee_ddc', 'committee_mec', 'committee_shc', 'committee_ppc'];
 
     function applyAuthUI() {
       const loginScreen = document.getElementById('login-screen');
@@ -1496,6 +1809,10 @@ self.addEventListener('fetch', (event) => {
           ? 'bg-slate-700 text-white'
           : currentUser.role === 'admin'
           ? 'bg-indigo-600 text-white'
+          : currentUser.role === 'coreleader'
+          ? 'bg-purple-600 text-white'
+          : COMMITTEE_ROLES.includes(currentUser.role)
+          ? 'bg-teal-600 text-white'
           : currentUser.role === 'acadhead'
           ? 'bg-blue-600 text-white'
           : 'bg-emerald-600 text-white';
@@ -1510,7 +1827,7 @@ self.addEventListener('fetch', (event) => {
       headBadge.textContent = roleLabel;
       headBadge.className = `px-2 py-0.5 rounded-full text-[10px] uppercase font-extrabold ${badgeColor}`;
 
-      // Role-Based Visibility: Users & Roles tab visible to Acad Head, Teacher (Admin) & Developer; Vercel Setup & Reset Default restricted to Developer
+      // Role-Based Visibility: Users & Roles tab strictly hidden from Core Leader, Committee Head, and Scholar
       const desktopUsers = document.getElementById('desktop-users-nav');
       const mobileUsers = document.getElementById('mobile-users-nav');
       const desktopDeploy = document.getElementById('desktop-deploy-nav');
@@ -1518,7 +1835,7 @@ self.addEventListener('fetch', (event) => {
       const resetBtn = document.getElementById('reset-default-btn');
       const newUserRoleSelect = document.getElementById('new-user-role');
 
-      if (isAdminOrSuper()) {
+      if (canManageUsersAndCredentials()) {
         desktopUsers.classList.remove('hidden');
         mobileUsers.classList.remove('hidden');
       } else {
@@ -1537,24 +1854,26 @@ self.addEventListener('fetch', (event) => {
         desktopDeploy.classList.add('hidden');
         mobileDeploy.classList.add('hidden');
         resetBtn.classList.add('hidden');
-        // Teachers (Admin) can create Scholar and Acad Head accounts, but not Admin or Developer
+        // Admin (Teacher) can assign Scholar, Committee Head, Core Leader, and Acad Head
         if (newUserRoleSelect) {
           if (newUserRoleSelect.value === 'admin' || newUserRoleSelect.value === 'superadmin') {
-            newUserRoleSelect.value = 'acadhead';
+            newUserRoleSelect.value = 'coreleader';
           }
           Array.from(newUserRoleSelect.options).forEach(opt => {
-            opt.disabled = opt.value !== 'user' && opt.value !== 'acadhead';
+            opt.disabled = opt.value === 'admin' || opt.value === 'superadmin';
           });
         }
       } else {
         desktopDeploy.classList.add('hidden');
         mobileDeploy.classList.add('hidden');
         resetBtn.classList.add('hidden');
-        // Acad Heads can create Scholar accounts
+        // Acad Heads can create Scholar, Committee Head, and Core Leader accounts
         if (newUserRoleSelect) {
-          newUserRoleSelect.value = 'user';
+          if (['acadhead', 'admin', 'superadmin'].includes(newUserRoleSelect.value)) {
+            newUserRoleSelect.value = 'user';
+          }
           Array.from(newUserRoleSelect.options).forEach(opt => {
-            opt.disabled = opt.value !== 'user';
+            opt.disabled = ['acadhead', 'admin', 'superadmin'].includes(opt.value);
           });
         }
       }
@@ -1563,6 +1882,12 @@ self.addEventListener('fetch', (event) => {
         if (isAdminOrSuper()) el.classList.remove('hidden');
         else el.classList.add('hidden');
       });
+
+      const addHugasBtn = document.getElementById('add-hugas-modal-btn');
+      if (addHugasBtn) {
+        if (canEditHugas()) addHugasBtn.classList.remove('hidden');
+        else addHugasBtn.classList.add('hidden');
+      }
 
       renderAll();
     }
@@ -1853,18 +2178,22 @@ self.addEventListener('fetch', (event) => {
       topics: 'Academics Hub (Topics)',
       pip: 'PIP & Peer Tutoring Base',
       vault: 'Reviewer & Symbol Vault',
-      schedule: 'Schedule, Hugas & Study Timer',
+      schedule: 'Calendar & Schedules',
       users: 'User & Role Management',
       deploy: 'Vercel PWA Deployment Setup'
     };
 
     function switchTab(tabId) {
-      if (tabId === 'users' && !isAdminOrSuper()) {
-        showToast('Admin or Developer access required.', 'error');
+      if (tabId === 'users' && !canManageUsersAndCredentials()) {
+        showToast('Access denied: Only Acad Head, Admin (Teacher), or Developer can manage users & credentials.', 'error');
         return;
       }
       if (tabId === 'deploy' && !isSuperAdmin()) {
         showToast('Developer access required for deployment config.', 'error');
+        return;
+      }
+      if (tabId === 'deploy' && !isSuperAdmin()) {
+        showToast('Super Admin access required for deployment config.', 'error');
         return;
       }
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
@@ -1905,6 +2234,7 @@ self.addEventListener('fetch', (event) => {
     // =========================================================
     function renderPosts() {
       const feed = document.getElementById('topics-feed');
+      if (!feed) return;
       const filtered = activeChannel === 'all'
         ? appState.posts
         : appState.posts.filter(p => p.channel === activeChannel);
@@ -2246,49 +2576,550 @@ self.addEventListener('fetch', (event) => {
     });
 
     // =========================================================
-    // MODULE 4: SCHEDULE, HUGAS & STUDY TIMER
+    // MODULE 4: SCHEDULE, HUGAS, CALENDAR & PROGRESS REPORTS
     // =========================================================
-    function renderHugasAndEvents() {
-      const tbody = document.getElementById('hugas-table-body');
-      tbody.innerHTML = appState.hugas.map(h => `
-        <tr class="hover:bg-white/60 transition">
-          <td class="py-3 px-4 font-bold text-slate-900">${escapeHtml(h.day)}</td>
-          <td class="py-3 px-4 text-xs text-slate-600">${escapeHtml(h.shift)}</td>
-          <td class="py-3 px-4 text-xs font-semibold text-blue-700">${escapeHtml(h.batch)}</td>
-          <td class="py-3 px-4">
-            <input type="text" ${isAdminOrSuper() ? '' : 'readonly'} value="${escapeHtml(h.members)}" onchange="updateHugasMembers('${h.id}', this.value)" class="w-full max-w-xs rounded-xl border border-slate-200/90 px-3 py-1.5 text-xs font-medium text-slate-800 ${isAdminOrSuper() ? 'bg-white/80 focus:bg-white focus:border-blue-500' : 'bg-slate-100/70 cursor-default'} focus:outline-none" />
-          </td>
-          <td class="py-3 px-4 text-right">
-            <button onclick="toggleHugasDone('${h.id}')" class="px-3 py-1 rounded-full text-xs font-bold border transition ${h.done ? 'bg-emerald-100/90 text-emerald-800 border-emerald-200' : 'bg-slate-200/75 text-slate-700 border-slate-300/80'}">
-              ${h.done ? 'Completed ✓' : 'Pending'}
-            </button>
-          </td>
-        </tr>
-      `).join('');
-
-      const eventsBox = document.getElementById('events-checklist');
-      eventsBox.innerHTML = appState.events.map(ev => `
-        <div onclick="toggleEventDone('${ev.id}')" class="cursor-pointer p-4 rounded-2xl border transition flex items-start gap-3 ${ev.done ? 'bg-emerald-50/85 border-emerald-200' : 'bg-white/75 border-white hover:border-blue-300 shadow-2xs'}">
-          <input type="checkbox" ${ev.done ? 'checked' : ''} class="mt-1 rounded text-emerald-600 pointer-events-none" />
-          <div>
-            <p class="text-xs font-bold ${ev.done ? 'line-through text-slate-500' : 'text-slate-900'}">${escapeHtml(ev.title)}</p>
-            <p class="text-[11px] font-semibold text-blue-600 mt-0.5">${escapeHtml(ev.date)}</p>
-            <p class="text-[11px] text-slate-600 mt-0.5">${escapeHtml(ev.desc)}</p>
-          </div>
-        </div>
-      `).join('');
+    function normalizeEventDate(ev, index = 0) {
+      if (ev.date && /^\d{4}-\d{2}-\d{2}$/.test(ev.date)) return ev.date;
+      const fallbackDays = ['2027-01-08', '2027-01-15', '2027-01-22', '2027-01-29'];
+      return fallbackDays[index % fallbackDays.length];
     }
 
-    window.updateHugasMembers = function(id, val) {
-      const item = appState.hugas.find(h => h.id === id);
-      if (item) {
-        item.members = val;
-        saveState();
-        showToast('Hugas rotation updated.');
+    function formatDisplayDate(isoDate) {
+      if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return isoDate || '';
+      const [y, m, d] = isoDate.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      return dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    }
+
+    window.changeCalendarMonth = function(delta) {
+      calendarMonth += delta;
+      if (calendarMonth > 11) {
+        calendarMonth = 0;
+        calendarYear++;
+      } else if (calendarMonth < 0) {
+        calendarMonth = 11;
+        calendarYear--;
       }
+      selectedCalendarDate = null;
+      renderCalendarAndEvents();
+    };
+
+    window.jumpCalendarToday = function() {
+      const now = new Date();
+      calendarYear = now.getFullYear();
+      calendarMonth = now.getMonth();
+      const mm = String(calendarMonth + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      selectedCalendarDate = `${calendarYear}-${mm}-${dd}`;
+      renderCalendarAndEvents();
+    };
+
+    window.selectCalendarDate = function(isoDate) {
+      selectedCalendarDate = selectedCalendarDate === isoDate ? null : isoDate;
+      renderCalendarAndEvents();
+    };
+
+    window.clearCalendarDateFilter = function() {
+      selectedCalendarDate = null;
+      renderCalendarAndEvents();
+    };
+
+    function renderCalendarAndEvents() {
+      const grid = document.getElementById('calendar-days-grid');
+      const monthLabel = document.getElementById('calendar-month-label');
+      const heading = document.getElementById('selected-date-heading');
+      const countBadge = document.getElementById('selected-events-count');
+      const showAllBtn = document.getElementById('calendar-show-all-btn');
+      const eventsBox = document.getElementById('events-checklist');
+      if (!grid || !eventsBox) return;
+
+      // Normalize legacy date strings if present
+      appState.events.forEach((ev, idx) => {
+        ev.date = normalizeEventDate(ev, idx);
+        if (typeof ev.progress !== 'number') ev.progress = ev.done ? 100 : 0;
+        if (!Array.isArray(ev.reports)) ev.reports = [];
+      });
+
+      const monthDate = new Date(calendarYear, calendarMonth, 1);
+      const monthTitle = monthDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+      monthLabel.textContent = monthTitle;
+
+      const firstWeekday = monthDate.getDay();
+      const daysInMonth = new Date(calendarYear, calendarMonth + 1, 0).getDate();
+      const monthPrefix = `${calendarYear}-${String(calendarMonth + 1).padStart(2, '0')}`;
+
+      const todayObj = new Date();
+      const todayIso = `${todayObj.getFullYear()}-${String(todayObj.getMonth() + 1).padStart(2, '0')}-${String(todayObj.getDate()).padStart(2, '0')}`;
+
+      let cellsHtml = '';
+      for (let i = 0; i < firstWeekday; i++) {
+        cellsHtml += `<div class="h-10 sm:h-16 rounded-xl sm:rounded-2xl bg-slate-100/40"></div>`;
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const iso = `${monthPrefix}-${String(day).padStart(2, '0')}`;
+        const dayEvents = appState.events.filter(e => e.date === iso);
+        const isSelected = selectedCalendarDate === iso;
+        const isToday = todayIso === iso;
+
+        const dotsHtml = dayEvents.slice(0, 3).map(e => {
+          const dotColor = e.done ? 'bg-emerald-500' : (e.progress > 0 ? 'bg-amber-500' : 'bg-blue-600');
+          return `<span class="w-1 h-1 sm:w-1.5 sm:h-1.5 rounded-full ${dotColor}"></span>`;
+        }).join('');
+
+        const previewTitle = dayEvents[0]
+          ? `<span class="block text-[8px] sm:text-[10px] font-semibold truncate w-full text-left px-0.5 sm:px-1 rounded leading-tight ${dayEvents[0].done ? 'text-emerald-700 bg-emerald-100/70 line-through' : 'text-blue-800 bg-blue-100/75'}">${escapeHtml(dayEvents[0].title)}</span>`
+          : '';
+
+        cellsHtml += `
+          <button type="button" onclick="selectCalendarDate('${iso}')" class="h-10 sm:h-16 rounded-xl sm:rounded-2xl p-1 sm:p-1.5 border flex flex-col items-start justify-between transition ${
+            isSelected
+              ? 'bg-blue-600/12 border-blue-500 ring-1 sm:ring-2 ring-blue-500/30 shadow-xs'
+              : dayEvents.length > 0
+              ? 'bg-white border-blue-200/80 hover:border-blue-400 shadow-2xs'
+              : 'bg-white/60 border-slate-200/60 hover:bg-white'
+          }">
+            <div class="w-full flex items-center justify-between">
+              <span class="text-[10px] sm:text-xs font-extrabold leading-none ${isToday ? 'px-1 py-0.5 rounded-full bg-blue-600 text-white' : 'text-slate-800'}">${day}</span>
+              <div class="flex items-center gap-0.5">${dotsHtml}</div>
+            </div>
+            ${previewTitle}
+          </button>
+        `;
+      }
+      grid.innerHTML = cellsHtml;
+
+      let visibleEvents = [];
+      if (selectedCalendarDate) {
+        visibleEvents = appState.events.filter(e => e.date === selectedCalendarDate);
+        heading.textContent = `Events on ${formatDisplayDate(selectedCalendarDate)}`;
+        showAllBtn.classList.remove('hidden');
+      } else {
+        visibleEvents = appState.events.filter(e => e.date && e.date.startsWith(monthPrefix));
+        heading.textContent = `${monthTitle} Events & Progress`;
+        showAllBtn.classList.add('hidden');
+      }
+
+      visibleEvents.sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+      countBadge.textContent = `${visibleEvents.length} Event${visibleEvents.length === 1 ? '' : 's'}`;
+
+      if (visibleEvents.length === 0) {
+        eventsBox.innerHTML = `
+          <div class="bg-white/75 rounded-3xl border border-white p-6 text-center space-y-2">
+            <p class="text-xs text-slate-600">No events or tasks scheduled for ${selectedCalendarDate ? formatDisplayDate(selectedCalendarDate) : monthTitle}.</p>
+            ${isAdminOrSuper() ? `<button type="button" onclick="openEventModal(null, '${selectedCalendarDate || monthPrefix + '-01'}')" class="px-3.5 py-1.5 rounded-full bg-blue-600 text-white text-xs font-bold">+ Schedule Event Here</button>` : ''}
+          </div>
+        `;
+      } else {
+        const canManage = isAdminOrSuper();
+        eventsBox.innerHTML = visibleEvents.map(ev => {
+          const pct = Math.min(100, Math.max(0, Number(ev.progress || 0)));
+          const reportsCount = Array.isArray(ev.reports) ? ev.reports.length : 0;
+          const latestReport = reportsCount > 0 ? ev.reports[reportsCount - 1] : null;
+          const barColor = ev.done || pct >= 100 ? 'bg-emerald-500' : (pct > 0 ? 'bg-blue-600' : 'bg-slate-300');
+
+          return `
+            <div class="p-3 sm:p-4 rounded-2xl border transition space-y-2.5 ${ev.done ? 'bg-emerald-50/85 border-emerald-200' : 'bg-white/85 border-white shadow-2xs'}">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-start gap-2.5 min-w-0">
+                  <input type="checkbox" ${ev.done ? 'checked' : ''} onchange="toggleEventDone('${ev.id}')" title="${canManage ? 'Mark completed' : 'Acad Head & above only'}" class="mt-0.5 w-4 h-4 rounded text-emerald-600 cursor-pointer shrink-0" />
+                  <div class="min-w-0">
+                    <p class="text-xs sm:text-sm font-extrabold leading-snug ${ev.done ? 'line-through text-slate-500' : 'text-slate-900'}">${escapeHtml(ev.title)}</p>
+                    <div class="flex flex-wrap items-center gap-1.5 mt-0.5">
+                      <span class="text-[11px] font-bold text-blue-600">${formatDisplayDate(ev.date)}</span>
+                      <span class="px-2 py-0.5 rounded-full bg-slate-200/80 text-slate-700 text-[10px] font-bold">${escapeHtml(ev.batch || 'Batch 36 & 37')}</span>
+                    </div>
+                  </div>
+                </div>
+                ${canManage ? `
+                  <div class="flex items-center gap-1 shrink-0">
+                    <button type="button" onclick="openEventModal('${ev.id}')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-blue-100 text-blue-700 text-[11px] font-bold">Edit</button>
+                    <button type="button" onclick="deleteCalendarEvent('${ev.id}')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-red-100 text-red-600 text-[11px] font-bold">×</button>
+                  </div>
+                ` : ''}
+              </div>
+
+              ${ev.desc ? `<p class="text-xs text-slate-600 leading-relaxed pl-6">${escapeHtml(ev.desc)}</p>` : ''}
+
+              <div class="pl-6 space-y-1.5">
+                <div class="flex items-center justify-between text-[11px]">
+                  <span class="font-bold text-slate-600">Preparation Progress</span>
+                  <span class="font-extrabold ${ev.done ? 'text-emerald-700' : 'text-blue-700'}">${pct}%</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-slate-200/90 overflow-hidden">
+                  <div class="h-full rounded-full transition-all duration-300 ${barColor}" style="width: ${pct}%"></div>
+                </div>
+                ${latestReport ? `
+                  <p class="text-[11px] text-slate-600 bg-slate-100/80 rounded-xl px-2.5 py-1.5">
+                    <strong class="text-slate-800">Latest (${escapeHtml(latestReport.author)}):</strong> ${escapeHtml(latestReport.note)}
+                  </p>
+                ` : ''}
+                <div class="pt-1 flex items-center justify-between gap-2">
+                  <button type="button" onclick="openProgressReportModal('${ev.id}')" class="px-3 py-1 rounded-full bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white text-[11px] font-bold transition">
+                    ${canManage ? '+ Progress Report' : 'View Progress'} (${reportsCount})
+                  </button>
+                  <span class="text-[10px] font-bold uppercase ${ev.done ? 'text-emerald-700' : 'text-slate-400'}">${ev.done ? 'Completed ✓' : 'Active'}</span>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      renderLiveDutyBoard();
+    }
+
+    function getTodayIsoString() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    }
+
+    function getDayNameFromIso(isoDate) {
+      if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return 'Today';
+      const [y, m, d] = isoDate.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      return ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][dt.getDay()];
+    }
+
+    function getCurrentMealShift() {
+      const hr = new Date().getHours();
+      if (hr < 10) return 'Breakfast';
+      if (hr < 15) return 'Lunch';
+      return 'Dinner';
+    }
+
+    window.changeHugasMonth = function(delta) {
+      hugasMonth += delta;
+      if (hugasMonth > 11) {
+        hugasMonth = 0;
+        hugasYear++;
+      } else if (hugasMonth < 0) {
+        hugasMonth = 11;
+        hugasYear--;
+      }
+      selectedHugasDate = `${hugasYear}-${String(hugasMonth + 1).padStart(2, '0')}-01`;
+      renderHugasAndEvents();
+    };
+
+    window.jumpHugasToday = function() {
+      const now = new Date();
+      hugasYear = now.getFullYear();
+      hugasMonth = now.getMonth();
+      selectedHugasDate = getTodayIsoString();
+      renderHugasAndEvents();
+    };
+
+    window.selectHugasDate = function(isoDate) {
+      selectedHugasDate = isoDate;
+      renderHugasAndEvents();
+    };
+
+    function renderLiveDutyBoard() {
+      const dayBadge = document.getElementById('live-duty-day-badge');
+      const shiftBadge = document.getElementById('live-meal-shift-badge');
+      const hugasSummary = document.getElementById('live-hugas-summary');
+      const ongoingBox = document.getElementById('live-ongoing-events');
+      if (!hugasSummary || !ongoingBox) return;
+
+      const todayIso = getTodayIsoString();
+      const todayName = getDayNameFromIso(todayIso);
+      const activeShift = getCurrentMealShift();
+
+      if (dayBadge) dayBadge.textContent = `${todayName} • ${formatDisplayDate(todayIso)}`;
+      if (shiftBadge) shiftBadge.textContent = `Current: ${activeShift}`;
+
+      const shiftOrder = { Breakfast: 1, Lunch: 2, Dinner: 3 };
+      const todaysDuties = appState.hugas
+        .filter(h => h.date === todayIso)
+        .sort((a, b) => (shiftOrder[a.shift] || 9) - (shiftOrder[b.shift] || 9));
+
+      if (todaysDuties.length === 0) {
+        hugasSummary.innerHTML = `<p class="text-slate-500 italic">No Hugas duty assigned yet for today (${formatDisplayDate(todayIso)}).</p>`;
+      } else {
+        hugasSummary.innerHTML = todaysDuties.map(h => {
+          const isCurrentShift = h.shift === activeShift;
+          return `
+            <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl ${isCurrentShift ? 'bg-amber-50 border border-amber-200 font-bold text-slate-900' : 'bg-slate-50/80 text-slate-700'}">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="text-[10px] uppercase font-extrabold ${isCurrentShift ? 'text-amber-700' : 'text-slate-500'}">${escapeHtml(h.shift)}:</span>
+                <span class="truncate">${escapeHtml(h.members)}</span>
+              </div>
+              <span class="text-[10px] font-bold shrink-0 ${h.done ? 'text-emerald-600' : 'text-blue-600'}">${h.done ? 'Done ✓' : escapeHtml(h.batch)}</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const ongoingEvents = appState.events
+        .filter(ev => !ev.done)
+        .sort((a, b) => (b.progress || 0) - (a.progress || 0) || (a.date || '').localeCompare(b.date || ''))
+        .slice(0, 2);
+
+      if (ongoingEvents.length === 0) {
+        ongoingBox.innerHTML = `<p class="text-emerald-700 font-semibold">All scheduled events are completed! ✓</p>`;
+      } else {
+        ongoingBox.innerHTML = ongoingEvents.map(ev => {
+          const pct = Math.min(100, Math.max(0, Number(ev.progress || 0)));
+          return `
+            <div class="p-2.5 rounded-xl bg-slate-50/90 border border-slate-200/70 space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-bold text-slate-900 truncate">${escapeHtml(ev.title)}</span>
+                <span class="text-[10px] font-extrabold text-blue-700 shrink-0">${pct}%</span>
+              </div>
+              <div class="flex items-center justify-between text-[10px] text-slate-500">
+                <span>${formatDisplayDate(ev.date)}</span>
+                <span>${escapeHtml(ev.batch || 'Batch 36 & 37')}</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-slate-200 overflow-hidden">
+                <div class="h-full rounded-full bg-blue-600" style="width: ${pct}%"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function renderHugasAndEvents() {
+      const grid = document.getElementById('hugas-days-grid');
+      const monthLabel = document.getElementById('hugas-month-label');
+      const selDateLabel = document.getElementById('hugas-selected-date-label');
+      const rosterTitle = document.getElementById('hugas-day-roster-title');
+      const rosterCount = document.getElementById('hugas-day-roster-count');
+      const rosterList = document.getElementById('hugas-day-roster-list');
+
+      // Normalize legacy Hugas records without ISO date
+      const todayIso = getTodayIsoString();
+      appState.hugas.forEach((h, idx) => {
+        if (!h.date || !/^\d{4}-\d{2}-\d{2}$/.test(h.date)) {
+          const d = new Date();
+          d.setDate(d.getDate() + Math.floor(idx / 3));
+          h.date = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+        h.day = getDayNameFromIso(h.date);
+      });
+
+      if (grid && monthLabel && rosterList) {
+        const monthDate = new Date(hugasYear, hugasMonth, 1);
+        monthLabel.textContent = monthDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+
+        const firstWeekday = monthDate.getDay();
+        const daysInMonth = new Date(hugasYear, hugasMonth + 1, 0).getDate();
+        const monthPrefix = `${hugasYear}-${String(hugasMonth + 1).padStart(2, '0')}`;
+
+        let cellsHtml = '';
+        for (let i = 0; i < firstWeekday; i++) {
+          cellsHtml += `<div class="h-10 sm:h-16 rounded-xl sm:rounded-2xl bg-slate-100/40"></div>`;
+        }
+
+        const shiftOrder = { Breakfast: 1, Lunch: 2, Dinner: 3 };
+        for (let day = 1; day <= daysInMonth; day++) {
+          const iso = `${monthPrefix}-${String(day).padStart(2, '0')}`;
+          const dayDuties = appState.hugas
+            .filter(h => h.date === iso)
+            .sort((a, b) => (shiftOrder[a.shift] || 9) - (shiftOrder[b.shift] || 9));
+          const isSelected = selectedHugasDate === iso;
+          const isToday = todayIso === iso;
+
+          const dotsHtml = dayDuties.slice(0, 3).map(d => {
+            const dotColor = d.done
+              ? 'bg-emerald-500'
+              : d.shift === 'Breakfast'
+              ? 'bg-amber-500'
+              : d.shift === 'Lunch'
+              ? 'bg-blue-600'
+              : 'bg-indigo-600';
+            return `<span class="w-1 h-1 sm:w-1.5 sm:h-1.5 rounded-full ${dotColor}"></span>`;
+          }).join('');
+
+          const miniPreview = dayDuties[0]
+            ? `<span class="block text-[8px] sm:text-[9px] font-semibold truncate w-full text-left px-0.5 sm:px-1 rounded leading-tight ${dayDuties[0].done ? 'text-emerald-700 bg-emerald-100/70' : 'text-slate-700 bg-slate-200/70'}">${escapeHtml(dayDuties[0].shift[0])}: ${escapeHtml(dayDuties[0].members)}</span>`
+            : '';
+
+          cellsHtml += `
+            <button type="button" onclick="selectHugasDate('${iso}')" class="h-10 sm:h-16 rounded-xl sm:rounded-2xl p-1 sm:p-1.5 border flex flex-col items-start justify-between transition ${
+              isSelected
+                ? 'bg-emerald-600/12 border-emerald-500 ring-1 sm:ring-2 ring-emerald-500/30 shadow-xs'
+                : dayDuties.length > 0
+                ? 'bg-white border-emerald-200/80 hover:border-emerald-400 shadow-2xs'
+                : 'bg-white/60 border-slate-200/60 hover:bg-white'
+            }">
+              <div class="w-full flex items-center justify-between">
+                <span class="text-[10px] sm:text-xs font-extrabold leading-none ${isToday ? 'px-1 py-0.5 rounded-full bg-emerald-600 text-white' : 'text-slate-800'}">${day}</span>
+                <div class="flex items-center gap-0.5">${dotsHtml}</div>
+              </div>
+              ${miniPreview}
+            </button>
+          `;
+        }
+        grid.innerHTML = cellsHtml;
+
+        const formattedSelDate = `${getDayNameFromIso(selectedHugasDate)}, ${formatDisplayDate(selectedHugasDate)}`;
+        if (selDateLabel) selDateLabel.textContent = formatDisplayDate(selectedHugasDate);
+        if (rosterTitle) rosterTitle.textContent = `${formattedSelDate} • Hugas Ferson`;
+
+        const selectedDuties = appState.hugas
+          .filter(h => h.date === selectedHugasDate)
+          .sort((a, b) => (shiftOrder[a.shift] || 9) - (shiftOrder[b.shift] || 9));
+        if (rosterCount) rosterCount.textContent = `${selectedDuties.length} Shift${selectedDuties.length === 1 ? '' : 's'}`;
+
+        const editable = canEditHugas();
+        if (selectedDuties.length === 0) {
+          rosterList.innerHTML = `
+            <div class="sm:col-span-3 p-4 rounded-2xl bg-white/75 border border-white text-center space-y-2">
+              <p class="text-xs text-slate-600">No Hugas duty assigned yet for <strong>${formattedSelDate}</strong>.</p>
+              ${editable ? `<button type="button" onclick="openHugasModal(null, '${selectedHugasDate}')" class="px-3.5 py-1.5 rounded-full bg-emerald-600 text-white text-xs font-bold">+ Assign Hugas for This Date</button>` : ''}
+            </div>
+          `;
+        } else {
+          rosterList.innerHTML = selectedDuties.map(h => {
+            const shiftBadgeColor =
+              h.shift === 'Breakfast'
+                ? 'bg-amber-100 text-amber-800'
+                : h.shift === 'Lunch'
+                ? 'bg-blue-100 text-blue-800'
+                : 'bg-indigo-100 text-indigo-800';
+
+            return `
+              <div class="p-2 sm:p-3.5 rounded-xl sm:rounded-2xl border transition space-y-1.5 sm:space-y-2 min-w-0 ${h.done ? 'bg-emerald-50/90 border-emerald-200' : 'bg-white/85 border-white shadow-2xs'}">
+                <div class="flex flex-wrap items-center justify-between gap-1">
+                  <span class="px-1.5 sm:px-2.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-extrabold uppercase ${shiftBadgeColor}">${escapeHtml(h.shift)}</span>
+                  <span class="px-1.5 sm:px-2 py-0.5 rounded-full bg-slate-200/80 text-slate-700 text-[9px] sm:text-[10px] font-bold truncate max-w-full">${escapeHtml(h.batch)}</span>
+                </div>
+                <div class="min-w-0">
+                  <p class="hidden sm:block text-[10px] font-bold uppercase text-slate-400">Assigned Scholars</p>
+                  <p class="text-[11px] sm:text-xs font-extrabold text-slate-900 mt-0.5 break-words leading-snug">${escapeHtml(h.members)}</p>
+                </div>
+                <div class="pt-1 sm:pt-1.5 border-t border-slate-200/60 flex flex-wrap items-center justify-between gap-1">
+                  <button type="button" onclick="toggleHugasDone('${h.id}')" class="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-[9px] sm:text-[11px] font-bold border transition ${h.done ? 'bg-emerald-100 text-emerald-800 border-emerald-300' : 'bg-slate-100 text-slate-700 border-slate-300'}">
+                    ${h.done ? 'Done ✓' : 'Done'}
+                  </button>
+                  ${editable ? `
+                    <div class="flex items-center gap-0.5 sm:gap-1">
+                      <button type="button" onclick="openHugasModal('${h.id}')" class="px-1.5 py-0.5 sm:px-2 sm:py-1 rounded-lg bg-slate-100 hover:bg-blue-100 text-blue-700 text-[10px] sm:text-[11px] font-bold">Edit</button>
+                      <button type="button" onclick="deleteHugasRecord('${h.id}')" class="px-1.5 py-0.5 sm:px-2 sm:py-1 rounded-lg bg-slate-100 hover:bg-red-100 text-red-600 text-[10px] sm:text-[11px] font-bold">×</button>
+                    </div>
+                  ` : ''}
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      renderCalendarAndEvents();
+    }
+
+    window.openHugasModal = function(hugasId = null, defaultDate = null) {
+      if (!canEditHugas()) {
+        showToast('Only Committee Head (FCC), Admin (Teacher), or Developer can assign or edit Hugas.', 'error');
+        return;
+      }
+      const modal = document.getElementById('hugas-editor-modal');
+      const titleEl = document.getElementById('hugas-modal-title');
+      const idInput = document.getElementById('hugas-edit-id');
+      const dateInput = document.getElementById('hugas-input-date');
+      const shiftInput = document.getElementById('hugas-input-shift');
+      const batchInput = document.getElementById('hugas-input-batch');
+      const membersInput = document.getElementById('hugas-input-members');
+      const doneInput = document.getElementById('hugas-input-done');
+
+      if (hugasId) {
+        const item = appState.hugas.find(h => h.id === hugasId);
+        if (!item) return;
+        titleEl.textContent = 'Edit Daily Hugas Assignment';
+        idInput.value = item.id;
+        dateInput.value = item.date || getTodayIsoString();
+        shiftInput.value = item.shift || 'Breakfast';
+        batchInput.value = item.batch || 'Batch 36';
+        membersInput.value = item.members || '';
+        doneInput.checked = !!item.done;
+      } else {
+        titleEl.textContent = 'Assign Daily Hugas Duty';
+        idInput.value = '';
+        dateInput.value = defaultDate || selectedHugasDate || getTodayIsoString();
+        shiftInput.value = 'Breakfast';
+        batchInput.value = 'Batch 36';
+        membersInput.value = '';
+        doneInput.checked = false;
+      }
+
+      modal.classList.remove('hidden');
+    };
+
+    window.closeHugasModal = function() {
+      document.getElementById('hugas-editor-modal').classList.add('hidden');
+    };
+
+    document.getElementById('hugas-editor-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!canEditHugas()) return;
+
+      const id = document.getElementById('hugas-edit-id').value;
+      const date = document.getElementById('hugas-input-date').value;
+      const shift = document.getElementById('hugas-input-shift').value;
+      const batch = document.getElementById('hugas-input-batch').value;
+      const members = document.getElementById('hugas-input-members').value.trim();
+      const done = document.getElementById('hugas-input-done').checked;
+
+      if (!date || !members) {
+        showToast('Please select a date and enter the assigned Hugas persons.', 'error');
+        return;
+      }
+
+      const day = getDayNameFromIso(date);
+
+      if (id) {
+        const existing = appState.hugas.find(h => h.id === id);
+        if (existing) {
+          existing.date = date;
+          existing.day = day;
+          existing.shift = shift;
+          existing.batch = batch;
+          existing.members = members;
+          existing.done = done;
+        }
+        showToast('Hugas assignment updated!');
+      } else {
+        appState.hugas.push({
+          id: 'h_' + Date.now(),
+          date,
+          day,
+          shift,
+          batch,
+          members,
+          done
+        });
+        showToast(`Assigned ${members} to ${shift} Hugas!`);
+      }
+
+      const [yr, mo] = date.split('-').map(Number);
+      if (yr && mo) {
+        hugasYear = yr;
+        hugasMonth = mo - 1;
+      }
+      selectedHugasDate = date;
+
+      saveState();
+      closeHugasModal();
+      renderHugasAndEvents();
+    });
+
+    window.deleteHugasRecord = function(id) {
+      if (!canEditHugas()) {
+        showToast('Only Committee Head (FCC), Admin (Teacher), or Developer can remove Hugas assignments.', 'error');
+        return;
+      }
+      appState.hugas = appState.hugas.filter(h => h.id !== id);
+      saveState();
+      renderHugasAndEvents();
+      showToast('Hugas assignment removed.');
     };
 
     window.toggleHugasDone = function(id) {
+      if (!canEditHugas()) {
+        showToast('Only Committee Head (FCC), Admin (Teacher), or Developer can update Hugas status.', 'error');
+        return;
+      }
       const item = appState.hugas.find(h => h.id === id);
       if (item) {
         item.done = !item.done;
@@ -2299,19 +3130,203 @@ self.addEventListener('fetch', (event) => {
 
     window.toggleEventDone = function(id) {
       if (!isAdminOrSuper()) {
-        showToast('Only Acad Head, Admin (Teacher), or Developer can check off cohort milestones.', 'error');
+        showToast('Only Acad Head, Admin (Teacher), or Developer can check off calendar events.', 'error');
         return;
       }
       const ev = appState.events.find(e => e.id === id);
       if (ev) {
         ev.done = !ev.done;
+        ev.progress = ev.done ? 100 : (ev.progress === 100 ? 0 : ev.progress);
         saveState();
-        renderHugasAndEvents();
+        renderCalendarAndEvents();
       }
     };
 
+    // Calendar Event Add / Edit / Delete Modals (Acad Head & Above)
+    window.openEventModal = function(eventId = null, defaultDate = null) {
+      if (!isAdminOrSuper()) {
+        showToast('Only Acad Head, Admin (Teacher), or Developer can add or edit calendar events.', 'error');
+        return;
+      }
+      const modal = document.getElementById('event-editor-modal');
+      const titleEl = document.getElementById('event-modal-title');
+      const idInput = document.getElementById('event-edit-id');
+      const nameInput = document.getElementById('event-input-title');
+      const dateInput = document.getElementById('event-input-date');
+      const batchInput = document.getElementById('event-input-batch');
+      const descInput = document.getElementById('event-input-desc');
+      const progInput = document.getElementById('event-input-progress');
+      const doneInput = document.getElementById('event-input-done');
+
+      if (eventId) {
+        const ev = appState.events.find(e => e.id === eventId);
+        if (!ev) return;
+        titleEl.textContent = 'Edit Calendar Event / Task';
+        idInput.value = ev.id;
+        nameInput.value = ev.title;
+        dateInput.value = normalizeEventDate(ev);
+        batchInput.value = ev.batch || 'Batch 36 & 37';
+        descInput.value = ev.desc || '';
+        progInput.value = ev.progress || 0;
+        doneInput.checked = !!ev.done;
+      } else {
+        titleEl.textContent = 'Add Calendar Event / Task';
+        idInput.value = '';
+        nameInput.value = '';
+        const fallbackDate = defaultDate || selectedCalendarDate || `${calendarYear}-${String(calendarMonth + 1).padStart(2, '0')}-01`;
+        dateInput.value = fallbackDate;
+        batchInput.value = 'Batch 36 & 37';
+        descInput.value = '';
+        progInput.value = 0;
+        doneInput.checked = false;
+      }
+
+      modal.classList.remove('hidden');
+    };
+
+    window.closeEventModal = function() {
+      document.getElementById('event-editor-modal').classList.add('hidden');
+    };
+
+    document.getElementById('event-editor-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!isAdminOrSuper()) return;
+
+      const id = document.getElementById('event-edit-id').value;
+      const title = document.getElementById('event-input-title').value.trim();
+      const date = document.getElementById('event-input-date').value;
+      const batch = document.getElementById('event-input-batch').value;
+      const desc = document.getElementById('event-input-desc').value.trim();
+      const done = document.getElementById('event-input-done').checked;
+      let progress = Math.min(100, Math.max(0, parseInt(document.getElementById('event-input-progress').value || '0', 10)));
+      if (done) progress = 100;
+
+      if (!title || !date) {
+        showToast('Please enter both an event title and date.', 'error');
+        return;
+      }
+
+      if (id) {
+        const existing = appState.events.find(ev => ev.id === id);
+        if (existing) {
+          existing.title = title;
+          existing.date = date;
+          existing.batch = batch;
+          existing.desc = desc;
+          existing.progress = progress;
+          existing.done = done;
+        }
+        showToast('Calendar event updated!');
+      } else {
+        appState.events.push({
+          id: 'ev_' + Date.now(),
+          title,
+          date,
+          batch,
+          desc,
+          progress,
+          done,
+          reports: []
+        });
+        showToast('New event added to calendar!');
+      }
+
+      const [yr, mo] = date.split('-').map(Number);
+      if (yr && mo) {
+        calendarYear = yr;
+        calendarMonth = mo - 1;
+      }
+
+      saveState();
+      closeEventModal();
+      renderCalendarAndEvents();
+    });
+
+    window.deleteCalendarEvent = function(id) {
+      if (!isAdminOrSuper()) return;
+      appState.events = appState.events.filter(e => e.id !== id);
+      saveState();
+      renderCalendarAndEvents();
+      showToast('Calendar event removed.');
+    };
+
+    // Event Progress Report Modal (Acad Head & Above)
+    window.openProgressReportModal = function(eventId) {
+      const ev = appState.events.find(e => e.id === eventId);
+      if (!ev) return;
+
+      document.getElementById('progress-event-id').value = ev.id;
+      document.getElementById('progress-modal-event-title').textContent = ev.title;
+      document.getElementById('progress-modal-event-meta').textContent = `${formatDisplayDate(ev.date)} • ${ev.batch || 'Batch 36 & 37'} • Current Progress: ${ev.progress || 0}%`;
+
+      const rangeInput = document.getElementById('progress-percent-range');
+      const rangeLabel = document.getElementById('progress-percent-label');
+      const completeCheck = document.getElementById('progress-mark-complete');
+      if (rangeInput && rangeLabel && completeCheck) {
+        rangeInput.value = ev.progress || 0;
+        rangeLabel.textContent = `${ev.progress || 0}%`;
+        completeCheck.checked = !!ev.done;
+      }
+
+      const listEl = document.getElementById('progress-reports-list');
+      const reports = Array.isArray(ev.reports) ? ev.reports : [];
+      if (reports.length === 0) {
+        listEl.innerHTML = `<div class="p-4 rounded-2xl bg-slate-100/80 text-center text-xs text-slate-500">No progress reports posted yet for this event.</div>`;
+      } else {
+        listEl.innerHTML = reports.slice().reverse().map(rep => `
+          <div class="p-3 rounded-2xl bg-white/85 border border-slate-200/80 space-y-1">
+            <div class="flex items-center justify-between gap-2 text-[11px]">
+              <span class="font-extrabold text-slate-900">${escapeHtml(rep.author)}</span>
+              <span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 font-bold">${rep.progress}% • ${escapeHtml(rep.timestamp)}</span>
+            </div>
+            <p class="text-xs text-slate-700 leading-relaxed">${escapeHtml(rep.note)}</p>
+          </div>
+        `).join('');
+      }
+
+      document.getElementById('event-progress-modal').classList.remove('hidden');
+    };
+
+    window.closeProgressReportModal = function() {
+      document.getElementById('event-progress-modal').classList.add('hidden');
+    };
+
+    document.getElementById('progress-report-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!isAdminOrSuper()) {
+        showToast('Only Acad Head, Admin (Teacher), or Developer can submit progress reports.', 'error');
+        return;
+      }
+
+      const eventId = document.getElementById('progress-event-id').value;
+      const note = document.getElementById('progress-report-note').value.trim();
+      const markComplete = document.getElementById('progress-mark-complete').checked;
+      let progress = parseInt(document.getElementById('progress-percent-range').value || '0', 10);
+      if (markComplete) progress = 100;
+
+      const ev = appState.events.find(item => item.id === eventId);
+      if (!ev || !note) return;
+
+      if (!Array.isArray(ev.reports)) ev.reports = [];
+      ev.reports.push({
+        id: 'rep_' + Date.now(),
+        author: currentUser ? `${currentUser.fullName} (${formatRoleLabel(currentUser.role)})` : 'Acad Head',
+        note,
+        progress,
+        timestamp: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+      });
+      ev.progress = progress;
+      ev.done = markComplete || progress >= 100;
+
+      document.getElementById('progress-report-note').value = '';
+      saveState();
+      renderCalendarAndEvents();
+      openProgressReportModal(eventId);
+      showToast('Progress report posted & synced!');
+    });
+
     // =========================================================
-    // MODULE 4.5: USER & ROLE MANAGEMENT (ACAD HEAD / ADMIN / Developer)
+    // MODULE 4.5: USER & ROLE MANAGEMENT (ACAD HEAD / ADMIN / SUPER ADMIN)
     // =========================================================
     function renderUsersTable() {
       const tbody = document.getElementById('users-table-body');
@@ -2324,18 +3339,22 @@ self.addEventListener('fetch', (event) => {
             ? 'bg-slate-200/90 text-slate-800 border-slate-300'
             : u.role === 'admin'
             ? 'bg-indigo-100/90 text-indigo-800 border-indigo-200'
+            : u.role === 'coreleader'
+            ? 'bg-purple-100/90 text-purple-800 border-purple-200'
+            : COMMITTEE_ROLES.includes(u.role)
+            ? 'bg-teal-100/90 text-teal-800 border-teal-200'
             : u.role === 'acadhead'
             ? 'bg-blue-100/90 text-blue-800 border-blue-200'
             : 'bg-emerald-100/90 text-emerald-800 border-emerald-200';
 
         const canManageRow =
           isSuperAdmin() ||
-          (isTeacherOrSuper() && (u.role === 'acadhead' || u.role === 'user')) ||
-          (isAdminOrSuper() && u.role === 'user');
+          (isTeacherOrSuper() && ['acadhead', 'coreleader', ...COMMITTEE_ROLES, 'user'].includes(u.role)) ||
+          (canManageUsersAndCredentials() && ['coreleader', ...COMMITTEE_ROLES, 'user'].includes(u.role));
         const isSelf = currentUser && currentUser.id === u.id;
         const canCycleRole =
           !isSelf &&
-          (isSuperAdmin() || (isTeacherOrSuper() && (u.role === 'acadhead' || u.role === 'user')));
+          (isSuperAdmin() || (isTeacherOrSuper() && ['acadhead', 'coreleader', ...COMMITTEE_ROLES, 'user'].includes(u.role)));
 
         return `
           <tr class="hover:bg-white/60 transition">
@@ -2365,15 +3384,19 @@ self.addEventListener('fetch', (event) => {
     }
 
     document.getElementById('create-user-btn').addEventListener('click', () => {
-      if (!isAdminOrSuper()) return;
+      if (!canManageUsersAndCredentials()) return;
       const fullName = document.getElementById('new-user-fullname').value.trim();
       const username = document.getElementById('new-user-username').value.trim().toLowerCase();
       const password = document.getElementById('new-user-password').value.trim();
       const batch = document.getElementById('new-user-batch').value;
       const requestedRole = document.getElementById('new-user-role').value;
+      const allowedTeacherRoles = ['acadhead', 'coreleader', ...COMMITTEE_ROLES, 'user'];
+      const allowedAcadRoles = ['coreleader', ...COMMITTEE_ROLES, 'user'];
       const role = isSuperAdmin()
         ? requestedRole
-        : isTeacherOrSuper() && (requestedRole === 'acadhead' || requestedRole === 'user')
+        : isTeacherOrSuper() && allowedTeacherRoles.includes(requestedRole)
+        ? requestedRole
+        : allowedAcadRoles.includes(requestedRole)
         ? requestedRole
         : 'user';
 
@@ -2414,24 +3437,24 @@ self.addEventListener('fetch', (event) => {
         return;
       }
       const roles = isSuperAdmin()
-        ? ['user', 'acadhead', 'admin', 'superadmin']
-        : ['user', 'acadhead'];
+        ? ['user', ...COMMITTEE_ROLES, 'coreleader', 'acadhead', 'admin', 'superadmin']
+        : ['user', ...COMMITTEE_ROLES, 'coreleader', 'acadhead'];
       target.role = roles[(roles.indexOf(target.role) + 1) % roles.length];
       saveUsersState(true);
       renderUsersTable();
     };
 
     window.deleteUserAccount = function(userId) {
-      if (!isAdminOrSuper()) return;
+      if (!canManageUsersAndCredentials()) return;
       const target = (usersState.users || []).find(u => u.id === userId);
       if (!target) return;
       if (!isSuperAdmin()) {
-        if (isTeacherOrSuper() && target.role !== 'acadhead' && target.role !== 'user') {
+        if (isTeacherOrSuper() && !['acadhead', 'coreleader', ...COMMITTEE_ROLES, 'user'].includes(target.role)) {
           showToast('Only Developer can remove Admin or Developer accounts.', 'error');
           return;
         }
-        if (!isTeacherOrSuper() && target.role !== 'user') {
-          showToast('Acad Heads can only remove Scholar accounts.', 'error');
+        if (!isTeacherOrSuper() && !['coreleader', ...COMMITTEE_ROLES, 'user'].includes(target.role)) {
+          showToast('Acad Heads can only remove Scholar, Committee Head, or Core Leader accounts.', 'error');
           return;
         }
       }
@@ -2440,56 +3463,6 @@ self.addEventListener('fetch', (event) => {
       renderUsersTable();
       showToast(`Removed account ${target.username}.`);
     };
-
-    // Study Focus Timer Logic
-    let timerSeconds = 45 * 60;
-    let timerInterval = null;
-
-    function updateTimerDisplay() {
-      const mins = Math.floor(timerSeconds / 60).toString().padStart(2, '0');
-      const secs = (timerSeconds % 60).toString().padStart(2, '0');
-      document.getElementById('timer-display').textContent = `${mins}:${secs}`;
-    }
-
-    document.getElementById('timer-start-btn').addEventListener('click', () => {
-      if (timerInterval) return;
-      document.getElementById('timer-status-text').textContent = 'Focus Active — Keep ML & Chismis Closed!';
-      timerInterval = setInterval(() => {
-        if (timerSeconds > 0) {
-          timerSeconds--;
-          updateTimerDisplay();
-        } else {
-          clearInterval(timerInterval);
-          timerInterval = null;
-          document.getElementById('timer-status-text').textContent = 'Session Complete! Great discipline!';
-          showToast('Study Block Complete! Magpahinga nang maayos.');
-        }
-      }, 1000);
-    });
-
-    document.getElementById('timer-pause-btn').addEventListener('click', () => {
-      clearInterval(timerInterval);
-      timerInterval = null;
-      document.getElementById('timer-status-text').textContent = 'Paused';
-    });
-
-    document.getElementById('timer-reset-btn').addEventListener('click', () => {
-      clearInterval(timerInterval);
-      timerInterval = null;
-      timerSeconds = 45 * 60;
-      updateTimerDisplay();
-      document.getElementById('timer-status-text').textContent = 'Ready for Thursday / Evening Review';
-    });
-
-    document.querySelectorAll('.preset-timer-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        clearInterval(timerInterval);
-        timerInterval = null;
-        timerSeconds = parseInt(btn.dataset.mins, 10) * 60;
-        updateTimerDisplay();
-        document.getElementById('timer-status-text').textContent = `${btn.dataset.mins}-Minute Review Block Ready`;
-      });
-    });
 
     // =========================================================
     // SYNC / BACKUP JSON MODAL & CLIPBOARD HELPERS
