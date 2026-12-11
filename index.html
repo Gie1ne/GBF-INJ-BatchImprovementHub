@@ -353,6 +353,11 @@ body:not(.is-developer) #sync-status-badge, body:not(.is-developer) #sync-now-bt
           <span>Chores Viewer / Generator</span>
         </button>
 
+        <button data-tab="violations" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium transition-all text-slate-700 hover:bg-white/70 hover:text-slate-900">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+          <span>Violations Transparency</span>
+        </button>
+
         <button id="desktop-users-nav" data-tab="users" class="nav-btn hidden w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium transition-all text-slate-700 hover:bg-white/70 hover:text-slate-900">
           <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
           <span>Users & Roles</span>
@@ -377,7 +382,7 @@ body:not(.is-developer) #sync-status-badge, body:not(.is-developer) #sync-now-bt
         </button>
       </div>
       <button type="button" onclick="switchTab('profile')" class="w-full flex items-center gap-2 p-2 rounded-2xl bg-white/75 border border-white text-slate-800 font-bold">
-        <img id="sidebar-avatar" alt="" class="w-8 h-8 rounded-full object-cover" /> User Info &amp; Profile
+        <img id="sidebar-avatar" alt="" class="w-8 h-8 rounded-full object-cover" /> User Info & Profile
       </button>
       <div class="space-y-1 px-1">
         <div class="flex items-center justify-between text-slate-500">
@@ -919,29 +924,118 @@ body:not(.is-developer) #sync-status-badge, body:not(.is-developer) #sync-now-bt
         </div>
       </section>
 
+      <!-- MODULE 4.4: CHORES VIEWER / GENERATOR -->
       <section id="tab-chores" class="tab-panel hidden space-y-5">
         <form onsubmit="saveCleaning(event)" class="ios-glass rounded-3xl p-5 grid sm:grid-cols-2 gap-3">
-          <h3 class="sm:col-span-2 font-bold text-slate-900">Daily Cleaning Report</h3>
-          <label class="block text-xs font-bold text-slate-700">Date<input id="clean-date" type="date" required  class="mt-1 block w-full rounded-2xl border border-slate-200 px-3 py-2 text-sm bg-white text-slate-900" /></label>
-          <label class="block text-xs font-bold text-slate-700">Cleaning assignment<select id="clean-area" required class="mt-1 block w-full rounded-2xl border border-slate-200 px-3 py-2 text-sm bg-white text-slate-900"><option>Area A (CR and Hallway)</option><option>Area B (Lobby, Front Lobby, VFR, Front TTC)</option><option>Area C (Court, Garden, Segregation, Compost Pit)</option><option>Area D (Snacks, Laundry, Pump Area, Garbage Bin Segregation)</option><option>Area E (Canteen, Water Refill, Back Side Canteen)</option></select></label>
-          <label class="block text-xs font-bold text-slate-700">Time started<input id="clean-start" type="time" required  class="mt-1 block w-full rounded-2xl border border-slate-200 px-3 py-2 text-sm bg-white text-slate-900" /></label>
-          <label class="block text-xs font-bold text-slate-700">Time ended<input id="clean-end" type="time" required  class="mt-1 block w-full rounded-2xl border border-slate-200 px-3 py-2 text-sm bg-white text-slate-900" /></label>
-          <label class="block text-xs font-bold text-slate-700">Checked by<input id="clean-checker" type="text" required maxlength="60" class="mt-1 block w-full rounded-2xl border border-slate-200 px-3 py-2 text-sm bg-white text-slate-900" /></label>
-          <label class="flex items-center gap-2 text-xs font-bold text-slate-700"><input id="clean-sat" type="checkbox" /> Has Saturday class</label>
-          <div><button class="px-5 py-2 rounded-2xl bg-blue-600 text-white text-xs font-bold">Generate Report</button></div>
+          <div class="sm:col-span-2 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-bold text-slate-900">Daily Cleaning Report Generator</h3>
+              <p class="text-[11px] text-slate-500">All roles can copy generated reports; Committee Heads & above can delete. Syncs directly to the shared Drive spreadsheet.</p>
+            </div>
+            <span id="sheets-sync-status-pill" class="px-2.5 py-1 rounded-full bg-slate-200/80 text-slate-700 text-[10px] font-bold">Drive Spreadsheet Sync</span>
+          </div>
+          <label class="block text-xs font-bold text-slate-700">Date
+            <input id="clean-date" type="date" required class="mt-1 block w-full rounded-2xl border border-slate-200 px-3 py-2 text-sm bg-white text-slate-900" />
+          </label>
+          <div class="block text-xs font-bold text-slate-700">
+            <div class="flex items-center justify-between gap-2">
+              <label for="clean-area">Cleaning Assignment</label>
+              <button type="button" onclick="openCommitteeAreasModal()" title="Check current area to be cleaned by each committee" class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-blue-100 hover:bg-blue-600 text-blue-700 hover:text-white font-extrabold text-xs border border-blue-200 transition shrink-0">
+                ?
+              </button>
+            </div>
+            <select id="clean-area" required class="mt-1 block w-full rounded-2xl border border-slate-200 px-3 py-2 text-sm bg-white text-slate-900">
+              <option>Area A (Shower and CR Cleaning)</option>
+              <option>Area B (Lobby, Front Lobby, VFR, Front TTC)</option>
+              <option>Area C (Court, Garden, Segregation, Compost Pit)</option>
+              <option>Area D (Snacks, Laundry, Pump Area, Garbage Bin Segregation)</option>
+              <option>Area E (Canteen, Water Refill, Back Side Canteen)</option>
+            </select>
+          </div>
+          <label class="block text-xs font-bold text-slate-700">Time Started
+            <input id="clean-start" type="time" required class="mt-1 block w-full rounded-2xl border border-slate-200 px-3 py-2 text-sm bg-white text-slate-900" />
+          </label>
+          <label class="block text-xs font-bold text-slate-700">Time Ended
+            <input id="clean-end" type="time" required class="mt-1 block w-full rounded-2xl border border-slate-200 px-3 py-2 text-sm bg-white text-slate-900" />
+          </label>
+          <label class="block text-xs font-bold text-slate-700">Remarks
+            <input id="clean-remarks" type="text" required maxlength="100" value="Task Done (Day 5 of 5)" placeholder="e.g., Task Done (Day 5 of 5)" class="mt-1 block w-full rounded-2xl border border-slate-200 px-3 py-2 text-sm bg-white text-slate-900" />
+          </label>
+          <label class="block text-xs font-bold text-slate-700">Checked by
+            <input id="clean-checker" type="text" required maxlength="60" placeholder="e.g., ddc" class="mt-1 block w-full rounded-2xl border border-slate-200 px-3 py-2 text-sm bg-white text-slate-900" />
+          </label>
+          <div class="sm:col-span-2 flex justify-end pt-1">
+            <button class="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-blue-600 to-emerald-600 hover:opacity-95 text-white text-xs font-bold shadow-xs">Generate Report</button>
+          </div>
         </form>
-        <div id="cleaning-list" class="space-y-2"></div>
+        <div id="cleaning-list" class="max-w-xl mx-auto space-y-4"></div>
+      </section>
 
-        <h3 class="font-bold text-slate-900">Violations</h3>
-        <form id="violation-form" onsubmit="saveViolation(event)" class="hidden ios-glass rounded-3xl p-5 grid sm:grid-cols-2 gap-3">
-          <label class="block text-xs font-bold text-slate-700">Committee<select id="vio-committee" required class="mt-1 block w-full rounded-2xl border border-slate-200 px-3 py-2 text-sm bg-white text-slate-900"><option>DDC</option><option>FCC</option><option>PPC</option><option>SHC</option><option>MEC</option></select></label>
-          <label class="block text-xs font-bold text-slate-700">Date<input id="vio-date" type="date" required  class="mt-1 block w-full rounded-2xl border border-slate-200 px-3 py-2 text-sm bg-white text-slate-900" /></label>
-          <label class="block text-xs font-bold text-slate-700">Name<input id="vio-name" type="text" required maxlength="60" class="mt-1 block w-full rounded-2xl border border-slate-200 px-3 py-2 text-sm bg-white text-slate-900" /></label>
-          <label class="block text-xs font-bold text-slate-700">Remarks<input id="vio-remarks" type="text" required maxlength="200" class="mt-1 block w-full rounded-2xl border border-slate-200 px-3 py-2 text-sm bg-white text-slate-900" /></label>
-          <label class="block text-xs font-bold text-slate-700">Action taken<input id="vio-action" type="text" required maxlength="200" class="mt-1 block w-full rounded-2xl border border-slate-200 px-3 py-2 text-sm bg-white text-slate-900" /></label>
-          <div class="self-end flex gap-2"><button class="px-5 py-2 rounded-2xl bg-blue-600 text-white text-xs font-bold">Save Violation</button><button type="button" onclick="resetViolationForm()" class="px-4 py-2 rounded-2xl bg-slate-200 text-slate-800 text-xs font-bold">Clear</button></div>
+      <!-- MODULE 4.45: VIOLATIONS TRANSPARENCY (Frosted Glass Clean Table Form) -->
+      <section id="tab-violations" class="tab-panel hidden space-y-5">
+        <div class="ios-glass rounded-3xl p-4 sm:p-5 border-l-4 border-l-amber-500 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold uppercase">Public Cohort Transparency</span>
+              <span id="vio-permission-badge" class="px-2.5 py-0.5 rounded-full bg-slate-200/90 text-slate-800 text-[10px] font-bold">View Only</span>
+            </div>
+            <h3 class="text-sm sm:text-base font-extrabold text-slate-900 mt-1">Violations Transparency Log</h3>
+            <p class="text-xs text-slate-600 mt-0.5">Visible to all scholars and leaders. <strong>Committee Heads and above</strong> can log new violations; <strong>Admin (Teacher) and Developer</strong> can edit or remove records. Synced in-place to your Drive spreadsheet.</p>
+          </div>
+          <span id="violation-total-count" class="px-3 py-1 rounded-full bg-white/85 border border-slate-200 text-xs font-extrabold text-slate-800 shrink-0">0 Records</span>
+        </div>
+
+        <form id="violation-form" onsubmit="saveViolation(event)" class="hidden ios-glass rounded-3xl p-5 grid sm:grid-cols-2 gap-3 border-t-4 border-t-blue-600">
+          <div class="sm:col-span-2 flex items-center justify-between">
+            <h4 id="violation-form-title" class="text-sm font-extrabold text-slate-900">Log New Violation</h4>
+            <span id="violation-edit-indicator" class="hidden px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800 text-[10px] font-extrabold uppercase">Editing Mode (Admin / Developer)</span>
+          </div>
+          <label class="block text-xs font-bold text-slate-700">Committee
+            <select id="vio-committee" required class="mt-1 block w-full rounded-2xl border border-slate-200 px-3 py-2 text-sm bg-white text-slate-900">
+              <option>DDC</option>
+              <option>FCC</option>
+              <option>PPC</option>
+              <option>SHC</option>
+              <option>MEC</option>
+            </select>
+          </label>
+          <label class="block text-xs font-bold text-slate-700">Date
+            <input id="vio-date" type="date" required class="mt-1 block w-full rounded-2xl border border-slate-200 px-3 py-2 text-sm bg-white text-slate-900" />
+          </label>
+          <label class="block text-xs font-bold text-slate-700">Name
+            <input id="vio-name" type="text" required maxlength="60" placeholder="Scholar Full Name" class="mt-1 block w-full rounded-2xl border border-slate-200 px-3 py-2 text-sm bg-white text-slate-900" />
+          </label>
+          <label class="block text-xs font-bold text-slate-700">Remarks
+            <input id="vio-remarks" type="text" required maxlength="200" placeholder="Violation details / observation" class="mt-1 block w-full rounded-2xl border border-slate-200 px-3 py-2 text-sm bg-white text-slate-900" />
+          </label>
+          <label class="block text-xs font-bold text-slate-700">Action taken
+            <input id="vio-action" type="text" required maxlength="200" placeholder="Consequence, reminder, or corrective duty" class="mt-1 block w-full rounded-2xl border border-slate-200 px-3 py-2 text-sm bg-white text-slate-900" />
+          </label>
+          <div class="self-end flex gap-2">
+            <button id="violation-submit-btn" class="px-5 py-2 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">Add Violation</button>
+            <button type="button" onclick="resetViolationForm()" class="px-4 py-2 rounded-2xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold">Clear</button>
+          </div>
         </form>
-        <div id="violation-list" class="space-y-2"></div>
+
+        <!-- Frosted Glass Clean Table Form for Violations Transparency -->
+        <div class="ios-glass rounded-3xl overflow-hidden border border-white/80 shadow-sm">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200/80 bg-white/55 text-[11px] font-extrabold uppercase tracking-wider text-slate-600">
+                  <th class="py-3.5 px-4 whitespace-nowrap">Date</th>
+                  <th class="py-3.5 px-4 whitespace-nowrap">Committee</th>
+                  <th class="py-3.5 px-4 whitespace-nowrap">Scholar Name</th>
+                  <th class="py-3.5 px-4">Remarks</th>
+                  <th class="py-3.5 px-4">Action Taken</th>
+                  <th class="py-3.5 px-4 whitespace-nowrap">Logged / Edited By</th>
+                  <th id="vio-actions-col-header" class="hidden py-3.5 px-4 text-right whitespace-nowrap">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="violation-table-body" class="divide-y divide-slate-200/60 text-xs sm:text-sm bg-white/30"></tbody>
+            </table>
+          </div>
+        </div>
       </section>
 
       <!-- MODULE 4.5: USER & ROLE MANAGEMENT (ADMIN / SUPER ADMIN) -->
@@ -951,7 +1045,7 @@ body:not(.is-developer) #sync-status-badge, body:not(.is-developer) #sync-now-bt
             <div>
               <span class="px-3 py-1 rounded-full bg-blue-100/80 text-blue-700 border border-blue-200/70 text-xs font-bold">Access Control</span>
               <h3 class="text-base font-bold text-slate-900 mt-1.5">Account & Role Directory</h3>
-              <p class="text-xs text-slate-600"><strong>Scholar:</strong> View schedules/PIPs, post study notes, take mock drills. <strong>Committee Heads (FCC, DDC, MEC, SHC, PPC):</strong> Committee coordination (FCC edits daily Hugas schedules; no user credential access). <strong>Core Leader:</strong> Cohort coordination & peer support (no user credential access). <strong>Acad Head:</strong> Edit PIP records & manage Scholars. <strong>Admin (Teacher):</strong> Manage PIPs, Hugas, Core Leaders, Committee Heads, Acad Heads & Scholars. <strong>Developer:</strong> Full system & credential control.</p>
+              <p class="text-xs text-slate-600"><strong>Scholar:</strong> View schedules/PIPs, copy cleaning reports, post study notes, take mock drills. <strong>Committee Heads (FCC, DDC, MEC, SHC, PPC):</strong> Committee coordination, delete cleaning reports & log violations (FCC edits daily Hugas schedules; no user credential access). <strong>Core Leader:</strong> Cohort coordination, peer support & log violations (no user credential access). <strong>Acad Head:</strong> Edit PIP records, log violations & manage Scholars. <strong>Admin (Teacher):</strong> Manage PIPs, Hugas, edit violations, Core Leaders, Committee Heads, Acad Heads & Scholars. <strong>Developer:</strong> Full system & credential control.</p>
             </div>
           </div>
 
@@ -1029,24 +1123,24 @@ body:not(.is-developer) #sync-status-badge, body:not(.is-developer) #sync-now-bt
       <section id="tab-deploy" class="tab-panel hidden space-y-5">
         <div class="ios-glass rounded-3xl p-5 sm:p-6 space-y-5">
           <div>
-            <span class="px-3 py-1 rounded-full bg-blue-100/80 text-blue-700 text-xs font-bold">Vercel Hosting, Private Blob & Google Drive Media</span>
-            <h3 class="text-base font-bold text-slate-900 mt-2">Deployment, Google Drive Photo Bridge & Database Files</h3>
-            <p class="text-xs text-slate-600 mt-1">Connect your personal Google Drive folder to store uploaded scholar photos directly while keeping JSON metadata synced in <code>batchImprovment_Database</code>.</p>
+            <span class="px-3 py-1 rounded-full bg-blue-100/80 text-blue-700 text-xs font-bold">Vercel Hosting, Private Blob & Google Drive Media / Spreadsheet Logs</span>
+            <h3 class="text-base font-bold text-slate-900 mt-2">Deployment, Google Drive Bridge & Single-Spreadsheet Logger</h3>
+            <p class="text-xs text-slate-600 mt-1">Connect your Google Drive folder to store uploaded media and maintain a single live Google Spreadsheet (<code>Batch_Improvement_Hub_Logs</code>) inside that folder—updating rows in-place whenever records are added, overridden, edited, or deleted.</p>
           </div>
 
           <!-- Google Drive Direct Storage Configuration Card -->
           <div class="p-4 sm:p-5 rounded-3xl bg-gradient-to-br from-emerald-50/90 via-white/80 to-blue-50/90 border border-emerald-200/80 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <span class="px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-extrabold uppercase">Google Drive Photo Storage</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-extrabold uppercase">Google Drive & Single Spreadsheet Bridge</span>
                 <h4 class="text-sm font-extrabold text-slate-900 mt-1">Target Folder: <a href="https://drive.google.com/drive/folders/1YhUWFHHl2aBPJucztETfBHviaep2ueNx?usp=drive_link" target="_blank" rel="noopener" class="text-blue-600 underline font-mono text-xs">1YhUWFHHl2aBPJucztETfBHviaep2ueNx ↗</a></h4>
               </div>
               <span id="gdrive-connection-badge" class="px-3 py-1 rounded-full bg-slate-200/85 text-slate-700 text-[11px] font-bold">Not Connected</span>
             </div>
             <p class="text-xs text-slate-600 leading-relaxed">
-              1. Your Google Drive Folder ID (<code>1YhUWFHHl2aBPJucztETfBHviaep2ueNx</code>) is already pre-filled in <strong>Step 0 (GoogleAppsScript.gs)</strong> below.<br/>
+              1. Your Google Drive Folder ID (<code>1YhUWFHHl2aBPJucztETfBHviaep2ueNx</code>) is pre-configured in <strong>Step 0 (GoogleAppsScript.gs)</strong> below.<br/>
               2. Open <a href="https://script.google.com" target="_blank" rel="noopener" class="text-blue-600 font-bold underline">script.google.com</a>, paste <strong>Step 0</strong>, and click <strong>Deploy → New deployment → Web app</strong> (Execute as: <em>Me</em>, Who has access: <em>Anyone</em>).<br/>
-              3. Paste the generated Web App URL below and click <strong>Save & Sync Drive Bridge</strong> so all devices upload & read photos directly from your Google Drive folder.
+              3. Paste the Web App URL below. It automatically creates/reuses one spreadsheet (<code>Batch_Improvement_Hub_Logs</code>) inside your Drive folder and updates rows in place on every edit, override, or delete.
             </p>
             <div class="flex flex-col sm:flex-row gap-2">
               <input id="gdrive-webhook-input" type="url" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="flex-1 rounded-2xl border border-slate-300/90 px-3.5 py-2 text-xs font-mono text-slate-900 bg-white focus:outline-none focus:border-emerald-500" />
@@ -1059,29 +1153,106 @@ body:not(.is-developer) #sync-status-badge, body:not(.is-developer) #sync-now-bt
           <!-- File 0: GoogleAppsScript.gs -->
           <div class="space-y-2">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-bold font-mono text-slate-800">0. GoogleAppsScript.gs (Pre-configured for your Google Drive folder 1YhUWFHHl2aBPJucztETfBHviaep2ueNx)</span>
+              <span class="text-xs font-bold font-mono text-slate-800">0. GoogleAppsScript.gs (Media Upload + Single In-Place Spreadsheet Logger in Folder 1YhUWFHHl2aBPJucztETfBHviaep2ueNx)</span>
               <button data-copy-target="code-gas" class="copy-code-btn px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Copy GoogleAppsScript.gs</button>
             </div>
             <pre id="code-gas" class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs overflow-x-auto font-mono leading-relaxed">const DRIVE_FOLDER_ID = '1YhUWFHHl2aBPJucztETfBHviaep2ueNx';
+const LOG_SHEET_NAME = 'Batch_Improvement_Hub_Logs';
 
 // Run this once in the Apps Script editor, then click Allow.
 function testAccess() {
   const folder = DriveApp.getFolderById(DRIVE_FOLDER_ID);
-  const file = folder.createFile('test.txt', 'ok');
-  Logger.log('Upload OK in folder: ' + folder.getName());
-  file.setTrashed(true);
+  const ss = getOrCreateLogSpreadsheet(folder);
+  Logger.log('Access OK. Spreadsheet URL: ' + ss.getUrl());
+}
+
+// Finds the single spreadsheet inside your Drive folder or creates it once if missing
+function getOrCreateLogSpreadsheet(folder) {
+  const existing = folder.getFilesByName(LOG_SHEET_NAME);
+  while (existing.hasNext()) {
+    const f = existing.next();
+    if (!f.isTrashed() && f.getMimeType() === MimeType.GOOGLE_SHEETS) {
+      return SpreadsheetApp.openById(f.getId());
+    }
+  }
+  const ss = SpreadsheetApp.create(LOG_SHEET_NAME);
+  const file = DriveApp.getFileById(ss.getId());
+  file.moveTo(folder);
+  return ss;
+}
+
+// Overwrites the target tab in-place inside the single spreadsheet (no duplicate files)
+function syncTabRowsInPlace(ss, tabName, headers, rows) {
+  let sheet = ss.getSheetByName(tabName);
+  if (!sheet) {
+    sheet = ss.insertSheet(tabName);
+  }
+  sheet.clearContents();
+  const matrix = [headers].concat(rows || []);
+  if (matrix.length > 0 && headers.length > 0) {
+    sheet.getRange(1, 1, matrix.length, headers.length).setValues(matrix);
+  }
+  // Remove default empty Sheet1 once custom tabs exist
+  const defaultSheet = ss.getSheetByName('Sheet1');
+  if (defaultSheet && ss.getSheets().length > 1 && defaultSheet.getLastRow() === 0) {
+    ss.deleteSheet(defaultSheet);
+  }
 }
 
 function doPost(e) {
   try {
     const payload = JSON.parse(e.postData.contents);
     const folder = DriveApp.getFolderById(DRIVE_FOLDER_ID);
+
+    // Action 1: Direct In-Place Spreadsheet Sync (Cleaning Reports & Violations)
+    if (payload.action === 'sync_logs') {
+      const ss = getOrCreateLogSpreadsheet(folder);
+
+      const cleaningHeaders = ['ID', 'Date', 'Time Started', 'Time Ended', 'Cleaning Assignment', 'Remarks', 'Checked By', 'Full Formatted Output'];
+      const cleaningRows = (payload.cleaningReports || []).map(function(r) {
+        return [
+          r.id || '',
+          r.date || '',
+          r.startFormatted || r.start || '',
+          r.endFormatted || r.end || '',
+          r.area || '',
+          r.remarks || '',
+          r.checker || '',
+          r.text || ''
+        ];
+      });
+      syncTabRowsInPlace(ss, 'Cleaning_Reports', cleaningHeaders, cleaningRows);
+
+      const violationHeaders = ['ID', 'Date', 'Committee', 'Scholar Name', 'Remarks', 'Action Taken', 'Logged By', 'Edited By'];
+      const violationRows = (payload.violations || []).map(function(v) {
+        return [
+          v.id || '',
+          v.date || '',
+          v.committee || '',
+          v.name || '',
+          v.remarks || '',
+          v.action || '',
+          v.loggedBy || '',
+          v.editedBy || ''
+        ];
+      });
+      syncTabRowsInPlace(ss, 'Violations', violationHeaders, violationRows);
+
+      return ContentService
+        .createTextOutput(JSON.stringify({
+          ok: true,
+          spreadsheetId: ss.getId(),
+          spreadsheetUrl: ss.getUrl()
+        }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
+    // Action 2: File / Image Upload to Drive Folder
     const decoded = Utilities.base64Decode(payload.base64Data);
     const mimeType = payload.mimeType || 'image/jpeg';
     const blob = Utilities.newBlob(decoded, mimeType, payload.fileName || ('hub_' + Date.now()));
     const file = folder.createFile(blob);
 
-    // Some accounts block public sharing. Keep the upload even if this fails.
     let shared = true;
     try {
       file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
@@ -1356,33 +1527,36 @@ self.addEventListener('fetch', (event) => {
   </div>
 
   <!-- Mobile Bottom Navigation Bar (iOS Frosted Tab Bar) -->
-  <nav class="no-print md:hidden fixed bottom-0 inset-x-0 z-40 ios-glass-bar border-t flex justify-around py-2 px-1">
-    <button data-tab="topics" class="mobile-nav-btn flex flex-col items-center justify-center py-1 px-2 text-[10px] text-blue-600 font-bold">
+  <nav class="no-print md:hidden fixed bottom-0 inset-x-0 z-40 ios-glass-bar border-t flex justify-around py-2 px-1 overflow-x-auto">
+    <button data-tab="topics" class="mobile-nav-btn flex flex-col items-center justify-center py-1 px-1.5 text-[10px] text-blue-600 font-bold shrink-0">
       <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
       <span>Topics</span>
     </button>
-    <button data-tab="pip" class="mobile-nav-btn flex flex-col items-center justify-center py-1 px-2 text-[10px] text-slate-600">
+    <button data-tab="pip" class="mobile-nav-btn flex flex-col items-center justify-center py-1 px-1.5 text-[10px] text-slate-600 shrink-0">
       <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
       <span>PIPs</span>
     </button>
-    <button data-tab="vault" class="mobile-nav-btn flex flex-col items-center justify-center py-1 px-2 text-[10px] text-slate-600">
+    <button data-tab="vault" class="mobile-nav-btn flex flex-col items-center justify-center py-1 px-1.5 text-[10px] text-slate-600 shrink-0">
       <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
       <span>Vault</span>
     </button>
-    <button data-tab="schedule" class="mobile-nav-btn flex flex-col items-center justify-center py-1 px-2 text-[10px] text-slate-600">
+    <button data-tab="schedule" class="mobile-nav-btn flex flex-col items-center justify-center py-1 px-1.5 text-[10px] text-slate-600 shrink-0">
       <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
       <span>Calendar</span>
     </button>
-    <button data-tab="chores" class="mobile-nav-btn flex flex-col items-center justify-center py-1 px-2 text-[10px] text-slate-600">
+    <button data-tab="chores" class="mobile-nav-btn flex flex-col items-center justify-center py-1 px-1.5 text-[10px] text-slate-600 shrink-0">
       <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>
       <span>Chores</span>
     </button>
-
-        <button id="mobile-users-nav" data-tab="users" class="mobile-nav-btn hidden flex flex-col items-center justify-center py-1 px-2 text-[10px] text-slate-600">
+    <button data-tab="violations" class="mobile-nav-btn flex flex-col items-center justify-center py-1 px-1.5 text-[10px] text-slate-600 shrink-0">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+      <span>Violations</span>
+    </button>
+    <button id="mobile-users-nav" data-tab="users" class="mobile-nav-btn hidden flex flex-col items-center justify-center py-1 px-1.5 text-[10px] text-slate-600 shrink-0">
       <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
       <span>Users</span>
     </button>
-    <button id="mobile-deploy-nav" data-tab="deploy" class="mobile-nav-btn flex flex-col items-center justify-center py-1 px-2 text-[10px] text-slate-600">
+    <button id="mobile-deploy-nav" data-tab="deploy" class="mobile-nav-btn flex flex-col items-center justify-center py-1 px-1.5 text-[10px] text-slate-600 shrink-0">
       <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
       <span>Vercel</span>
     </button>
@@ -1405,6 +1579,28 @@ self.addEventListener('fetch', (event) => {
           <button id="import-json-btn" class="px-4 py-2 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">Load JSON</button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- Committee Cleaning Areas Reference Modal (?) -->
+  <div id="committee-areas-modal" class="hidden fixed inset-0 z-[60] bg-slate-900/40 backdrop-blur-lg flex items-center justify-center p-4">
+    <div class="ios-glass rounded-[28px] max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-200/70 pb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-2xl bg-blue-100 text-blue-700 flex items-center justify-center font-extrabold text-sm">
+            ?
+          </div>
+          <div>
+            <h3 class="text-sm font-extrabold text-slate-900">Current Cleaning Area by Committee</h3>
+            <p class="text-[11px] text-slate-500">Tap any committee row to select its area in the form</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeCommitteeAreasModal()" class="w-7 h-7 rounded-full bg-slate-200/70 text-slate-600 hover:text-slate-900 font-bold">×</button>
+      </div>
+      <div id="committee-areas-list" class="space-y-2"></div>
+      <button type="button" onclick="closeCommitteeAreasModal()" class="w-full py-2.5 rounded-2xl ios-tricolor-pill text-white text-xs font-bold shadow-xs">
+        Close
+      </button>
     </div>
   </div>
 
@@ -1783,7 +1979,23 @@ self.addEventListener('fetch', (event) => {
           reports: []
         }
       ],
-      reviewerFiles: []
+      reviewerFiles: [],
+      cleaningReports: [
+        {
+          id: 'c_default_1',
+          byId: 'u_ddc1',
+          date: '2026-12-11',
+          start: '05:55',
+          end: '06:30',
+          startFormatted: '05:55 AM',
+          endFormatted: '06:30 AM',
+          area: 'Area A (Shower and CR Cleaning)',
+          remarks: 'Task Done (Day 5 of 5)',
+          checker: 'ddc',
+          text: '📝Re: Daily Cleaning\nDate: December 11, 2026\nTime Started: 05:55 AM\nTime Ended: 06:30 AM\nCleaning Assignment: Area A (Shower and CR Cleaning)\nRemarks: Task Done (Day 5 of 5)\nChecked by: ✅ ddc'
+        }
+      ],
+      violations: []
     };
 
     // Mock Test Questions for Thursday Drill
@@ -1900,6 +2112,7 @@ self.addEventListener('fetch', (event) => {
     let hugasMonth = _initToday.getMonth();
     let selectedHugasDate = `${_initToday.getFullYear()}-${String(_initToday.getMonth() + 1).padStart(2, '0')}-${String(_initToday.getDate()).padStart(2, '0')}`;
     let syncDebounceTimer = null;
+    let sheetsLogDebounceTimer = null;
     let isSyncing = false;
 
     function setSyncBadge(mode) {
@@ -1925,6 +2138,71 @@ self.addEventListener('fetch', (event) => {
         dot.className = 'w-2 h-2 rounded-full bg-slate-500';
         label.textContent = 'Local Mode (Deploy /api/sync)';
       }
+    }
+
+    // Direct Single-File Google Sheets Log Sync inside Drive Folder 1YhUWFHHl2aBPJucztETfBHviaep2ueNx
+    async function syncLogsToDriveSpreadsheet(showFeedback = false) {
+      const webhookUrl = (appState.googleDriveWebhookUrl || '').trim();
+      const statusPill = document.getElementById('sheets-sync-status-pill');
+      if (!webhookUrl || !webhookUrl.startsWith('https://script.google.com/')) {
+        if (statusPill) {
+          statusPill.textContent = 'Drive Spreadsheet: Not Linked';
+          statusPill.className = 'px-2.5 py-1 rounded-full bg-slate-200/80 text-slate-700 text-[10px] font-bold';
+        }
+        return false;
+      }
+      if (!navigator.onLine) {
+        if (statusPill) {
+          statusPill.textContent = 'Drive Spreadsheet: Offline Queue';
+          statusPill.className = 'px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold';
+        }
+        return false;
+      }
+
+      if (statusPill) {
+        statusPill.textContent = 'Syncing to Drive Spreadsheet...';
+        statusPill.className = 'px-2.5 py-1 rounded-full bg-blue-100 text-blue-800 text-[10px] font-bold';
+      }
+
+      try {
+        const res = await fetch(webhookUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'sync_logs',
+            cleaningReports: appState.cleaningReports || [],
+            violations: appState.violations || []
+          })
+        });
+        const result = await res.json().catch(() => ({}));
+        if (!result || !result.ok) {
+          throw new Error(result?.error || 'Spreadsheet sync failed');
+        }
+        if (result.spreadsheetUrl) {
+          appState.driveLogSpreadsheetUrl = result.spreadsheetUrl;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        }
+        if (statusPill) {
+          statusPill.innerHTML = `<a href="${escapeHtml(result.spreadsheetUrl || appState.driveLogSpreadsheetUrl || '#')}" target="_blank" rel="noopener" class="underline">Synced • Drive Spreadsheet ↗</a>`;
+          statusPill.className = 'px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold';
+        }
+        if (showFeedback) showToast('Updated directly inside the Drive Spreadsheet!');
+        return true;
+      } catch (err) {
+        if (statusPill) {
+          statusPill.textContent = 'Drive Spreadsheet Sync Error';
+          statusPill.className = 'px-2.5 py-1 rounded-full bg-red-100 text-red-800 text-[10px] font-bold';
+        }
+        if (showFeedback) showToast(`Spreadsheet sync error: ${err.message}`, 'error');
+        return false;
+      }
+    }
+
+    function queueDriveSpreadsheetLogSync() {
+      clearTimeout(sheetsLogDebounceTimer);
+      sheetsLogDebounceTimer = setTimeout(() => {
+        syncLogsToDriveSpreadsheet(false);
+      }, 600);
     }
 
     window.switchAuthMode = function(mode) {
@@ -1982,7 +2260,6 @@ self.addEventListener('fetch', (event) => {
       submitBtn.disabled = true;
       submitBtn.textContent = 'Saving to Vercel Blob...';
 
-      // Pull latest users from gbf-ttc/users.json first to prevent duplicate usernames across devices
       if (navigator.onLine) {
         await pullUsersFromBlob(false);
       }
@@ -2008,7 +2285,6 @@ self.addEventListener('fetch', (event) => {
       usersState.users.push(newAccount);
       const syncedToBlob = await saveUsersState(false);
 
-      // Automatically sign the newly registered user in
       currentUser = {
         id: newAccount.id,
         fullName: newAccount.fullName,
@@ -2046,7 +2322,7 @@ self.addEventListener('fetch', (event) => {
       );
 
       if (!matched) {
-        errBox.textContent = 'Invalid username or PIN/password. Try one of the quick role accounts below.';
+        errBox.textContent = 'Invalid username or PIN/password.';
         errBox.classList.remove('hidden');
         return;
       }
@@ -2064,7 +2340,7 @@ self.addEventListener('fetch', (event) => {
       showToast(`Welcome, ${currentUser.fullName} (${formatRoleLabel(currentUser.role)})!`);
     });
 
-    const SESSION_LIMIT_MS = 5 * 60 * 60 * 1000; // auto log out after 5 hours
+    const SESSION_LIMIT_MS = 5 * 60 * 60 * 1000;
 
     function clearSession() {
       localStorage.removeItem(SESSION_KEY);
@@ -2079,7 +2355,6 @@ self.addEventListener('fetch', (event) => {
       (remember ? localStorage : sessionStorage).setItem(SESSION_KEY, JSON.stringify(currentUser));
     }
 
-    // Returns true if the session was ended
     function enforceSession() {
       if (!currentUser) return false;
       const record = (usersState.users || []).find(u => u.id === currentUser.id);
@@ -2097,7 +2372,6 @@ self.addEventListener('fetch', (event) => {
     window.forceLogoutAll = async function() {
       if (!isSuperAdmin()) return;
       const btn = document.querySelector('#force-logout-box button');
-      // Second click confirms
       if (btn.dataset.armed !== '1') {
         btn.dataset.armed = '1';
         btn.textContent = 'Click again to confirm';
@@ -2156,10 +2430,10 @@ self.addEventListener('fetch', (event) => {
       renderChannels();
       queueMicrotask(renderProfile);
       queueMicrotask(renderChores);
+      queueMicrotask(renderViolations);
       (usersState.users || []).forEach(u => { if (u.fullName === 'Cohort Super Admin') u.fullName = 'Cohort Developer'; });
       if (currentUser.fullName === 'Cohort Super Admin') currentUser.fullName = 'Cohort Developer';
 
-      // Re-verify user still exists in usersState.users
       const latestRecord = (usersState.users || []).find(u => u.id === currentUser.id);
       if (latestRecord) {
         currentUser.fullName = latestRecord.fullName;
@@ -2169,13 +2443,11 @@ self.addEventListener('fetch', (event) => {
 
       loginScreen.classList.add('hidden');
 
-      // Auto-fill author name in Topics composer
       const postAuthorInput = document.getElementById('post-author');
       if (postAuthorInput && !postAuthorInput.value) {
         postAuthorInput.value = `${currentUser.fullName} (${currentUser.batch})`;
       }
 
-      // Update Sidebar & Top Header Badges
       const roleLabel = formatRoleLabel(currentUser.role);
       const badgeColor =
         currentUser.role === 'superadmin'
@@ -2200,7 +2472,6 @@ self.addEventListener('fetch', (event) => {
       headBadge.textContent = roleLabel;
       headBadge.className = `px-2 py-0.5 rounded-full text-[10px] uppercase font-extrabold ${badgeColor}`;
 
-      // Role-Based Visibility: Users & Roles tab strictly hidden from Core Leader, Committee Head, and Scholar
       const desktopUsers = document.getElementById('desktop-users-nav');
       const mobileUsers = document.getElementById('mobile-users-nav');
       const desktopDeploy = document.getElementById('desktop-deploy-nav');
@@ -2227,7 +2498,6 @@ self.addEventListener('fetch', (event) => {
         desktopDeploy.classList.add('hidden');
         mobileDeploy.classList.add('hidden');
         resetBtn.classList.add('hidden');
-        // Admin (Teacher) can assign Scholar, Committee Head, Core Leader, and Acad Head
         if (newUserRoleSelect) {
           if (newUserRoleSelect.value === 'admin' || newUserRoleSelect.value === 'superadmin') {
             newUserRoleSelect.value = 'coreleader';
@@ -2240,7 +2510,6 @@ self.addEventListener('fetch', (event) => {
         desktopDeploy.classList.add('hidden');
         mobileDeploy.classList.add('hidden');
         resetBtn.classList.add('hidden');
-        // Acad Heads can create Scholar, Committee Head, and Core Leader accounts
         if (newUserRoleSelect) {
           if (['acadhead', 'admin', 'superadmin'].includes(newUserRoleSelect.value)) {
             newUserRoleSelect.value = 'user';
@@ -2289,7 +2558,6 @@ self.addEventListener('fetch', (event) => {
       }
     }
 
-    // Save Dedicated Users Blob (gbf-ttc/users.json)
     async function saveUsersState(showSuccessToast = true) {
       usersState.updatedAt = Date.now();
       try {
@@ -2377,7 +2645,6 @@ self.addEventListener('fetch', (event) => {
           }
           setSyncBadge('synced');
         } else {
-          // Initialize gbf-ttc/users.json on Vercel Blob on first run
           await pushUsersToBlob(false);
         }
       } catch (err) {
@@ -2387,7 +2654,6 @@ self.addEventListener('fetch', (event) => {
       }
     }
 
-    // Immediate Local Save + Debounced 1.2s Cloud Sync to protect Vercel Blob free tier
     function saveState(triggerCloud = true) {
       appState.updatedAt = Date.now();
       try {
@@ -2411,7 +2677,6 @@ self.addEventListener('fetch', (event) => {
       }, 1200);
     }
 
-    // Push local state to Private Vercel Blob via POST /api/sync
     async function pushToCloudBlob(showSuccessToast = false) {
       if (!IS_HTTP_ORIGIN) {
         setSyncBadge('local');
@@ -2451,7 +2716,6 @@ self.addEventListener('fetch', (event) => {
         }
         return true;
       } catch (err) {
-        // Gracefully handle offline or un-deployed /api/sync endpoint
         if (!navigator.onLine) {
           setSyncBadge('offline');
         } else {
@@ -2466,7 +2730,6 @@ self.addEventListener('fetch', (event) => {
       }
     }
 
-    // Pull latest state from Private Vercel Blob via GET /api/sync
     async function pullFromCloudBlob(showFeedback = false) {
       if (!IS_HTTP_ORIGIN) {
         setSyncBadge('local');
@@ -2479,7 +2742,6 @@ self.addEventListener('fetch', (event) => {
         return;
       }
 
-      // If offline edits exist locally, push them first so they are never overwritten
       if (hasPendingSync()) {
         await pushToCloudBlob(showFeedback);
         return;
@@ -2510,7 +2772,6 @@ self.addEventListener('fetch', (event) => {
             renderAll();
             if (showFeedback) showToast('Updated with latest data from batchImprovment_Database!');
           } else if (localTime > cloudTime) {
-            // Seed the empty/older cloud blob with our local state
             isSyncing = false;
             await pushToCloudBlob(showFeedback);
             return;
@@ -2518,7 +2779,6 @@ self.addEventListener('fetch', (event) => {
             showToast('Already up to date with batchImprovment_Database.');
           }
         } else {
-          // Cloud blob is empty on first run -> initialize it with default report data
           isSyncing = false;
           await pushToCloudBlob(showFeedback);
           return;
@@ -2539,7 +2799,6 @@ self.addEventListener('fetch', (event) => {
       }
     }
 
-    // Manual "Sync Now" Button
     document.getElementById('sync-now-btn').addEventListener('click', async () => {
       if (!navigator.onLine) {
         setSyncBadge('offline');
@@ -2552,9 +2811,9 @@ self.addEventListener('fetch', (event) => {
       } else {
         pullFromCloudBlob(true);
       }
+      syncLogsToDriveSpreadsheet(false);
     });
 
-    // Listen to browser online/offline events & tab visibility focus for multi-device sync
     window.addEventListener('online', async () => {
       await pullUsersFromBlob(false);
       if (hasPendingSync()) {
@@ -2562,6 +2821,7 @@ self.addEventListener('fetch', (event) => {
       } else {
         pullFromCloudBlob(false);
       }
+      syncLogsToDriveSpreadsheet(false);
     });
     window.addEventListener('offline', () => {
       setSyncBadge('offline');
@@ -2580,7 +2840,6 @@ self.addEventListener('fetch', (event) => {
       }
     }, 20000);
 
-    // Non-blocking Toast Banner
     function showToast(message, type = 'success') {
       const container = document.getElementById('toast-container');
       if (!container) return;
@@ -2597,7 +2856,6 @@ self.addEventListener('fetch', (event) => {
       }, 3000);
     }
 
-    // Navigation Tab Switching
     const TAB_TITLES = {
       profile: 'User Info & Profile',
       topics: 'Academics Hub (Topics)',
@@ -2605,11 +2863,11 @@ self.addEventListener('fetch', (event) => {
       vault: 'Reviewer & Symbol Vault',
       schedule: 'Calendar & Schedules',
       chores: 'Chores Viewer / Generator',
+      violations: 'Violations Transparency',
       users: 'User & Role Management',
       deploy: 'Vercel PWA Deployment Setup'
     };
 
-    // 20 original education icons (24x24 line drawings)
     const AVATAR_ICONS = [
       ['Book','M12 6C9 4 6 4 4 5v13c2-1 5-1 8 1 3-2 6-2 8-1V5c-2-1-5-1-8 1v13'],
       ['Graduation cap','M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5M22 9v6'],
@@ -2728,7 +2986,6 @@ self.addEventListener('fetch', (event) => {
 
       document.getElementById('page-title').textContent = TAB_TITLES[tabId] || 'Workspace';
 
-      // Update Desktop Nav
       document.querySelectorAll('.nav-btn').forEach(btn => {
         if (btn.dataset.tab === tabId) {
           btn.classList.remove('text-slate-700', 'hover:bg-white/70', 'hover:text-slate-900');
@@ -2739,7 +2996,6 @@ self.addEventListener('fetch', (event) => {
         }
       });
 
-      // Update Mobile Nav
       document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
         if (btn.dataset.tab === tabId) {
           btn.classList.remove('text-slate-600');
@@ -2761,17 +3017,29 @@ self.addEventListener('fetch', (event) => {
     function updateGoogleDriveBadge() {
       const badge = document.getElementById('gdrive-connection-badge');
       const input = document.getElementById('gdrive-webhook-input');
+      const statusPill = document.getElementById('sheets-sync-status-pill');
       const url = (appState.googleDriveWebhookUrl || '').trim();
       if (input && document.activeElement !== input) {
         input.value = url;
       }
-      if (!badge) return;
-      if (url && url.startsWith('https://script.google.com/')) {
-        badge.className = 'px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 text-[11px] font-bold';
-        badge.textContent = 'Connected • Google Drive Active';
-      } else {
-        badge.className = 'px-3 py-1 rounded-full bg-slate-200/85 text-slate-700 text-[11px] font-bold';
-        badge.textContent = 'Not Connected (Fallback Local)';
+      if (badge) {
+        if (url && url.startsWith('https://script.google.com/')) {
+          badge.className = 'px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 text-[11px] font-bold';
+          badge.textContent = 'Connected • Drive & Spreadsheet Active';
+        } else {
+          badge.className = 'px-3 py-1 rounded-full bg-slate-200/85 text-slate-700 text-[11px] font-bold';
+          badge.textContent = 'Not Connected (Fallback Local)';
+        }
+      }
+      if (statusPill) {
+        if (url && url.startsWith('https://script.google.com/')) {
+          const href = appState.driveLogSpreadsheetUrl || 'https://drive.google.com/drive/folders/1YhUWFHHl2aBPJucztETfBHviaep2ueNx';
+          statusPill.innerHTML = `<a href="${escapeHtml(href)}" target="_blank" rel="noopener" class="underline">Connected • Single Drive Sheet ↗</a>`;
+          statusPill.className = 'px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold';
+        } else {
+          statusPill.textContent = 'Drive Spreadsheet: Not Linked';
+          statusPill.className = 'px-2.5 py-1 rounded-full bg-slate-200/80 text-slate-700 text-[10px] font-bold';
+        }
       }
     }
 
@@ -2789,7 +3057,11 @@ self.addEventListener('fetch', (event) => {
       appState.googleDriveWebhookUrl = url;
       saveState(true);
       updateGoogleDriveBadge();
-      showToast(url ? 'Google Drive photo bridge saved & synced to Blob!' : 'Google Drive bridge cleared.');
+      if (url) {
+        syncLogsToDriveSpreadsheet(true);
+      } else {
+        showToast('Google Drive bridge cleared.');
+      }
     };
 
     function compressImageFile(file, maxDimension = 1280, quality = 0.8) {
@@ -2864,7 +3136,6 @@ self.addEventListener('fetch', (event) => {
     async function uploadImageToGoogleDrive(imageObj) {
       const webhookUrl = (appState.googleDriveWebhookUrl || '').trim();
       if (!webhookUrl) {
-        // Fallback when Google Drive bridge is not yet configured
         return { imageUrl: imageObj.previewUrl, driveViewUrl: '', storedInDrive: false };
       }
       const res = await fetch(webhookUrl, {
@@ -3011,7 +3282,6 @@ self.addEventListener('fetch', (event) => {
           storedInDrive = true;
           notShared = result.shared === false;
         } else {
-          // Local fallback if Google Drive Web App URL isn't configured yet
           fileUrl = pendingVaultFile.dataUrl;
           driveViewUrl = pendingVaultFile.dataUrl;
         }
@@ -3043,7 +3313,6 @@ self.addEventListener('fetch', (event) => {
         const hintEl = document.getElementById('vault-file-meta-hint');
         if (hintEl) hintEl.innerHTML = 'Supported: JPG, PNG, PDF, DOC, DOCX (stored directly in Drive folder <code>1YhUWFHHl2aBPJucztETfBHviaep2ueNx</code>)';
 
-        // Switch automatically to the Uploaded Reviewers panel so user sees it right away
         const filesTabBtn = document.querySelector('.vault-btn[data-vault="files"]');
         if (filesTabBtn) filesTabBtn.click();
         renderVaultFiles();
@@ -3226,7 +3495,6 @@ self.addEventListener('fetch', (event) => {
       if (!post) return;
       if (!Array.isArray(post.likes)) post.likes = [];
 
-      // Floating big heart burst animation on double-tap
       if (containerEl) {
         const burst = document.createElement('div');
         burst.className = 'ig-burst-heart text-rose-500';
@@ -3235,7 +3503,6 @@ self.addEventListener('fetch', (event) => {
         setTimeout(() => burst.remove(), 750);
       }
 
-      // Like the post if not already liked
       if (!post.likes.some(l => l.id === currentUser.id)) {
         post.likes.push({ id: currentUser.id, name: currentUser.fullName });
         saveState();
@@ -3367,7 +3634,6 @@ self.addEventListener('fetch', (event) => {
       const developer = isSuperAdmin();
       if (developer && !confirm('Delete this post?')) return;
 
-      // Look it up again in case a sync changed the list while confirming
       const at = appState.posts.findIndex(p => p.id === id);
       if (at < 0) return;
       const [post] = appState.posts.splice(at, 1);
@@ -3529,158 +3795,45 @@ self.addEventListener('fetch', (event) => {
       const buildCard = (s) => `
         <div class="bg-white/80 backdrop-blur-md rounded-2xl border border-white p-3.5 shadow-xs space-y-2">
           <div class="flex items-start justify-between gap-2">
-            <div>
-              <span class="text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-slate-200/80 text-slate-700">${escapeHtml(s.batch)}</span>
-              <h4 class="font-bold text-slate-900 text-sm mt-1">${escapeHtml(s.name)}</h4>
-            </div>
-            ${isAdminOrSuper() ? `<button onclick="editStudent('${s.id}')" class="text-xs text-blue-600 font-bold">Edit</button>` : ''}
+            <h5 class="text-xs font-extrabold text-slate-900">${escapeHtml(s.name)}</h5>
+            <span class="px-2.5 py-0.5 rounded-full bg-slate-200/80 text-slate-800 text-[10px] font-bold shrink-0">${escapeHtml(s.batch)}</span>
           </div>
           <p class="text-xs font-semibold text-blue-700">${escapeHtml(s.subject)}</p>
-          <p class="text-xs text-slate-600">${escapeHtml(s.note)}</p>
+          <p class="text-[11px] text-slate-600 leading-relaxed">${escapeHtml(s.note)}</p>
           <div class="pt-2 border-t border-slate-200/60 flex items-center justify-between text-[11px]">
             <span class="text-slate-500">Tutor: <strong class="text-slate-800">${escapeHtml(s.tutor)}</strong></span>
-            ${isAdminOrSuper() ? `
-              <button onclick="cycleStudentStatus('${s.id}')" class="px-2.5 py-1 rounded-full bg-blue-50 hover:bg-blue-600 hover:text-white font-bold text-blue-700 transition">
-                Move Stage →
-              </button>
-            ` : `<span class="text-slate-400">Scholar View</span>`}
+            ${isAdminOrSuper() ? `<button onclick="cycleStudentStatus('${s.id}')" class="text-blue-600 font-bold hover:underline">Move →</button>` : ''}
           </div>
         </div>
       `;
 
-      colNeeds.innerHTML = needsList.map(buildCard).join('') || '<p class="text-xs text-slate-400 text-center py-4">Empty</p>';
-      colProg.innerHTML = progList.map(buildCard).join('') || '<p class="text-xs text-slate-400 text-center py-4">Empty</p>';
-      colCleared.innerHTML = clearedList.map(buildCard).join('') || '<p class="text-xs text-slate-400 text-center py-4">Empty</p>';
-    }
-
-    function renderPosts() {
-      renderChannels();
-      const feed = document.getElementById('topics-feed');
-      if (!feed) return;
-
-      const filtered = activeChannel === 'all'
-        ? appState.posts
-        : appState.posts.filter(p => p.channel === activeChannel);
-
-      if (filtered.length === 0) {
-        feed.innerHTML = `<div class="ios-glass rounded-3xl p-8 text-center text-xs text-slate-500">No posts in this channel yet. Be the first to share a reviewer note!</div>`;
-        return;
-      }
-
-      feed.innerHTML = filtered.map(post => {
-        const likes = Array.isArray(post.likes) ? post.likes : [];
-        const isLiked = currentUser && likes.some(l => l.id === currentUser.id);
-        const isAuthorOrDev = currentUser && (
-          (post.authorId && post.authorId === currentUser.id) ||
-          currentUser.role === 'superadmin' ||
-          (post.author && post.author.toLowerCase().includes(currentUser.fullName.toLowerCase()))
-        );
-        const canDelete = isAuthorOrDev || isAdminOrSuper();
-        const initials = (post.author || 'S').split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
-
-        const likedBySummary = likes.length === 0
-          ? 'Be the first to heart this post'
-          : likes.length === 1
-          ? `Liked by <strong>${escapeHtml(likes[0].name)}</strong>`
-          : `Liked by <strong>${escapeHtml(likes[0].name)}</strong> and <strong>${likes.length - 1} other${likes.length - 1 > 1 ? 's' : ''}</strong>`;
-
-        return `
-          <article ondblclick="doubleTapHeartPost('${post.id}', this)" class="relative ios-glass rounded-[28px] overflow-hidden border border-white/85 shadow-sm transition select-none">
-            <!-- Post Header -->
-            <div class="p-4 pb-3 flex items-center justify-between gap-3">
-              <div class="flex items-center gap-3 min-w-0">
-                <div class="w-10 h-10 rounded-full p-[2px] bg-gradient-to-tr from-amber-500 via-rose-500 to-blue-600 shrink-0">
-                  <div class="w-full h-full rounded-full bg-white flex items-center justify-center font-extrabold text-xs text-slate-900">
-                    ${escapeHtml(initials)}
-                  </div>
-                </div>
-                <div class="min-w-0">
-                  <p class="text-xs sm:text-sm font-extrabold text-slate-900 truncate">${escapeHtml(post.author)}</p>
-                  <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500">
-                    <span class="font-bold text-blue-600">${escapeHtml(post.channel)}</span>
-                    <span>•</span>
-                    <span>${escapeHtml(post.timestamp || 'Just now')}</span>
-                  </div>
-                </div>
-              </div>
-              <div class="flex items-center gap-1.5 shrink-0">
-                <span class="px-2.5 py-1 rounded-full bg-slate-100/90 border border-slate-200/80 text-slate-700 text-[10px] font-bold">
-                  ${escapeHtml(post.tag || 'Reviewer Note')}
-                </span>
-                ${canDelete ? `<button type="button" onclick="deletePost('${post.id}')" title="Delete post" class="w-7 h-7 rounded-full hover:bg-red-50 text-slate-400 hover:text-red-600 font-bold text-xs flex items-center justify-center">×</button>` : ''}
-              </div>
-            </div>
-
-            <!-- Optional Attached Photo -->
-            ${post.imageUrl ? `
-              <div class="relative bg-slate-900/5 border-y border-slate-200/60 max-h-[420px] overflow-hidden flex items-center justify-center">
-                <img src="${escapeHtml(post.imageUrl)}" alt="Post attachment" loading="lazy" onerror="this.onerror=null;this.src='https://placehold.co/800x500/e2e8f0/475569?text=Drive+Image+Unavailable';" class="w-full max-h-[420px] object-contain" />
-                ${post.driveViewUrl ? `
-                  <a href="${escapeHtml(post.driveViewUrl)}" target="_blank" rel="noopener" class="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-full bg-slate-900/75 hover:bg-slate-900 text-white text-[10px] font-bold backdrop-blur-md">
-                    Open Original ↗
-                  </a>
-                ` : ''}
-              </div>
-            ` : ''}
-
-            <!-- Post Body -->
-            ${post.content ? `
-              <div class="px-4 py-3 text-xs sm:text-sm text-slate-800 leading-relaxed whitespace-pre-line">
-                ${escapeHtml(post.content)}
-              </div>
-            ` : ''}
-
-            <!-- Instagram-Style Heart Action Bar -->
-            <div class="px-4 py-3 border-t border-slate-200/60 bg-white/45 space-y-2">
-              <div class="flex items-center justify-between gap-2">
-                <button type="button" onclick="togglePostHeart('${post.id}')" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-extrabold border transition ${isLiked ? 'bg-rose-50 text-rose-600 border-rose-200 ig-heart-pop' : 'bg-white/90 text-slate-700 border-slate-200 hover:border-rose-300 hover:text-rose-600'}">
-                  <svg class="w-4 h-4 ${isLiked ? 'fill-rose-500 text-rose-500' : 'fill-none text-current'}" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
-                  </svg>
-                  <span>${isLiked ? 'Hearted' : 'Heart'}</span>
-                </button>
-
-                ${isAuthorOrDev ? `
-                  <button type="button" onclick="toggleLikersDrawer('${post.id}')" class="px-3 py-1 rounded-full bg-rose-100/90 hover:bg-rose-200/80 text-rose-800 text-[11px] font-extrabold transition">
-                    ♥ ${likes.length} Heart${likes.length === 1 ? '' : 's'} • View
-                  </button>
-                ` : `
-                  <span class="text-[10px] font-semibold text-slate-400">Private count</span>
-                `}
-              </div>
-
-              ${isAuthorOrDev ? `
-                <p class="text-[11px] text-slate-600">${likedBySummary}</p>
-                <div id="likers-drawer-${post.id}" class="hidden p-2.5 rounded-2xl bg-white/85 border border-rose-100 text-[11px] text-slate-700 space-y-1">
-                  <p class="font-extrabold text-rose-700 uppercase text-[10px]">People who hearted this post (${likes.length}):</p>
-                  <p>${likes.length > 0 ? likes.map(l => escapeHtml(l.name)).join(', ') : 'No hearts yet.'}</p>
-                </div>
-              ` : ''}
-            </div>
-          </article>
-        `;
-      }).join('');
+      colNeeds.innerHTML = needsList.map(buildCard).join('') || '<p class="text-xs text-slate-400 italic">None</p>';
+      colProg.innerHTML = progList.map(buildCard).join('') || '<p class="text-xs text-slate-400 italic">None</p>';
+      colCleared.innerHTML = clearedList.map(buildCard).join('') || '<p class="text-xs text-slate-400 italic">None</p>';
     }
 
     window.cycleStudentStatus = function(id) {
       if (!isAdminOrSuper()) {
-        showToast('Only Acad Head, Admin (Teacher), or Developer can update PIP status.', 'error');
+        showToast('Acad Head, Admin (Teacher), or Developer role required to update PIP status.', 'error');
         return;
       }
-      const order = ['Needs Tutoring', 'In Progress', 'Cleared'];
       const student = appState.students.find(s => s.id === id);
       if (!student) return;
-      const nextIdx = (order.indexOf(student.status) + 1) % order.length;
-      student.status = order[nextIdx];
+      const order = ['Needs Tutoring', 'In Progress', 'Cleared'];
+      const next = order[(order.indexOf(student.status) + 1) % order.length];
+      student.status = next;
       saveState();
       renderPipBase();
-      showToast(`${student.name} → ${student.status}`);
+      showToast(`${student.name} → ${next}`);
     };
 
     window.editStudent = function(id) {
-      const s = appState.students.find(st => st.id === id);
+      if (!isAdminOrSuper()) {
+        showToast('Acad Head, Admin (Teacher), or Developer role required to edit PIP records.', 'error');
+        return;
+      }
+      const s = appState.students.find(item => item.id === id);
       if (!s) return;
-      document.getElementById('pip-form-title').textContent = 'Edit Student Record';
       document.getElementById('pip-edit-id').value = s.id;
       document.getElementById('pip-name').value = s.name;
       document.getElementById('pip-batch').value = s.batch;
@@ -3688,10 +3841,15 @@ self.addEventListener('fetch', (event) => {
       document.getElementById('pip-note').value = s.note;
       document.getElementById('pip-tutor').value = s.tutor;
       document.getElementById('pip-status').value = s.status;
+      document.getElementById('pip-form-title').textContent = 'Edit Student PIP Record';
       document.getElementById('pip-form-card').classList.remove('hidden');
     };
 
     window.deleteStudent = function(id) {
+      if (!isAdminOrSuper()) {
+        showToast('Acad Head, Admin (Teacher), or Developer role required to delete PIP records.', 'error');
+        return;
+      }
       appState.students = appState.students.filter(s => s.id !== id);
       saveState();
       renderPipBase();
@@ -3699,13 +3857,17 @@ self.addEventListener('fetch', (event) => {
     };
 
     document.getElementById('open-add-pip-btn').addEventListener('click', () => {
-      document.getElementById('pip-form-title').textContent = 'Add Student to PIP & Peer Tutoring Base';
+      if (!isAdminOrSuper()) {
+        showToast('Acad Head, Admin (Teacher), or Developer role required to add PIP records.', 'error');
+        return;
+      }
       document.getElementById('pip-edit-id').value = '';
       document.getElementById('pip-name').value = '';
       document.getElementById('pip-subject').value = '';
       document.getElementById('pip-note').value = '';
       document.getElementById('pip-tutor').value = '';
       document.getElementById('pip-status').value = 'Needs Tutoring';
+      document.getElementById('pip-form-title').textContent = 'Add Student to PIP & Peer Tutoring Base';
       document.getElementById('pip-form-card').classList.remove('hidden');
     });
 
@@ -3714,23 +3876,28 @@ self.addEventListener('fetch', (event) => {
     });
 
     document.getElementById('save-pip-btn').addEventListener('click', () => {
-      const id = document.getElementById('pip-edit-id').value;
+      if (!isAdminOrSuper()) {
+        showToast('Acad Head, Admin (Teacher), or Developer role required.', 'error');
+        return;
+      }
+      const editId = document.getElementById('pip-edit-id').value;
       const name = document.getElementById('pip-name').value.trim().toUpperCase();
       const batch = document.getElementById('pip-batch').value;
       const subject = document.getElementById('pip-subject').value.trim();
-      const note = document.getElementById('pip-note').value.trim();
-      const tutor = document.getElementById('pip-tutor').value.trim() || 'Unassigned';
+      const note = document.getElementById('pip-note').value.trim() || 'Scheduled for peer review';
+      const tutor = document.getElementById('pip-tutor').value.trim() || (batch === 'Batch 36' ? 'Egelbert Bello' : 'Marjorie Olayon');
       const status = document.getElementById('pip-status').value;
 
       if (!name || !subject) {
-        showToast('Please enter student name and subject.', 'error');
+        showToast('Please enter both Student Name and Subject.', 'error');
         return;
       }
 
-      if (id) {
-        const idx = appState.students.findIndex(s => s.id === id);
+      if (editId) {
+        const idx = appState.students.findIndex(s => s.id === editId);
         if (idx !== -1) {
-          appState.students[idx] = { id, name, batch, subject, note, tutor, status };
+          appState.students[idx] = { id: editId, name, batch, subject, note, tutor, status };
+          showToast('Student record updated.');
         }
       } else {
         appState.students.unshift({
@@ -3742,15 +3909,19 @@ self.addEventListener('fetch', (event) => {
           tutor,
           status
         });
+        showToast('Added student to PIP & Peer Tutoring Base.');
       }
 
       saveState();
       document.getElementById('pip-form-card').classList.add('hidden');
       renderPipBase();
-      showToast('Student record saved!');
     });
 
+    document.getElementById('filter-batch').addEventListener('change', renderPipBase);
+    document.getElementById('filter-status').addEventListener('change', renderPipBase);
+
     document.getElementById('view-table-btn').addEventListener('click', () => {
+      pipViewMode = 'table';
       document.getElementById('pip-table-container').classList.remove('hidden');
       document.getElementById('pip-kanban-container').classList.add('hidden');
       document.getElementById('view-table-btn').className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-900 shadow-xs';
@@ -3758,50 +3929,48 @@ self.addEventListener('fetch', (event) => {
     });
 
     document.getElementById('view-kanban-btn').addEventListener('click', () => {
+      pipViewMode = 'kanban';
       document.getElementById('pip-table-container').classList.add('hidden');
       document.getElementById('pip-kanban-container').classList.remove('hidden');
       document.getElementById('view-kanban-btn').className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-900 shadow-xs';
       document.getElementById('view-table-btn').className = 'px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900';
     });
 
-    document.getElementById('filter-batch').addEventListener('change', renderPipBase);
-    document.getElementById('filter-status').addEventListener('change', renderPipBase);
-
     // =========================================================
-    // MODULE 3: VAULT SUB-TABS & MOCK TEST DRILL
+    // RENDER MODULE 3: REVIEWER VAULT & THURSDAY MOCK DRILL
     // =========================================================
     document.querySelectorAll('.vault-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         const target = btn.dataset.vault;
-        document.querySelectorAll('.vault-panel').forEach(p => p.classList.add('hidden'));
-        document.getElementById(`vault-panel-${target}`).classList.remove('hidden');
-
         document.querySelectorAll('.vault-btn').forEach(b => {
           b.className = 'vault-btn px-4 py-2 rounded-full text-xs font-semibold bg-white/75 text-slate-700 hover:bg-white';
         });
         btn.className = 'vault-btn px-4 py-2 rounded-full text-xs font-bold bg-blue-600 text-white shadow-xs';
+        document.querySelectorAll('.vault-panel').forEach(p => p.classList.add('hidden'));
+        document.getElementById(`vault-panel-${target}`).classList.remove('hidden');
       });
     });
 
-    let quizIdx = 0;
+    let quizIndex = 0;
     let quizScore = 0;
     let quizAnswered = false;
 
     function renderQuiz() {
-      const q = QUIZ_BANK[quizIdx];
-      quizAnswered = false;
+      const q = QUIZ_BANK[quizIndex];
       document.getElementById('quiz-category').textContent = q.category;
-      document.getElementById('quiz-progress').textContent = `Question ${quizIdx + 1} of ${QUIZ_BANK.length}`;
-      document.getElementById('quiz-question').textContent = q.question;
+      document.getElementById('quiz-progress').textContent = `Question ${quizIndex + 1} of ${QUIZ_BANK.length}`;
       document.getElementById('quiz-score-badge').textContent = `Score: ${quizScore} / ${QUIZ_BANK.length}`;
+      document.getElementById('quiz-question').textContent = q.question;
 
-      const feedback = document.getElementById('quiz-feedback');
-      feedback.classList.add('hidden');
+      const fb = document.getElementById('quiz-feedback');
+      fb.classList.add('hidden');
+      fb.innerHTML = '';
+      quizAnswered = false;
 
       const optionsBox = document.getElementById('quiz-options');
       optionsBox.innerHTML = q.options.map((opt, idx) => `
-        <button onclick="selectQuizOption(${idx})" id="quiz-opt-${idx}" class="w-full text-left px-4 py-3 rounded-2xl border border-slate-200/90 bg-white/75 hover:border-blue-400 hover:bg-white text-xs sm:text-sm font-medium text-slate-800 transition">
-          <span class="font-bold mr-2 text-slate-400">${String.fromCharCode(65 + idx)}.</span> ${escapeHtml(opt)}
+        <button onclick="selectQuizOption(${idx})" id="quiz-opt-${idx}" class="w-full text-left px-4 py-3 rounded-2xl border border-slate-200/90 bg-white/75 hover:border-blue-400 hover:bg-blue-50/70 text-xs sm:text-sm font-medium text-slate-800 transition">
+          <span class="font-bold mr-2">${String.fromCharCode(65 + idx)}.</span> ${escapeHtml(opt)}
         </button>
       `).join('');
     }
@@ -3809,247 +3978,325 @@ self.addEventListener('fetch', (event) => {
     window.selectQuizOption = function(selectedIdx) {
       if (quizAnswered) return;
       quizAnswered = true;
-      const q = QUIZ_BANK[quizIdx];
-      const feedback = document.getElementById('quiz-feedback');
-      feedback.classList.remove('hidden');
+      const q = QUIZ_BANK[quizIndex];
+      const isCorrect = selectedIdx === q.answer;
+      if (isCorrect) quizScore++;
 
-      if (selectedIdx === q.answer) {
-        quizScore++;
-        document.getElementById(`quiz-opt-${selectedIdx}`).classList.add('bg-emerald-50', 'border-emerald-500', 'text-emerald-900');
-        feedback.className = 'p-3 rounded-xl text-xs font-medium bg-emerald-50 text-emerald-800 border border-emerald-200';
-        feedback.textContent = 'Correct! ' + q.explanation;
-      } else {
-        document.getElementById(`quiz-opt-${selectedIdx}`).classList.add('bg-red-50', 'border-red-400', 'text-red-900');
-        document.getElementById(`quiz-opt-${q.answer}`).classList.add('bg-emerald-50', 'border-emerald-500', 'text-emerald-900');
-        feedback.className = 'p-3 rounded-xl text-xs font-medium bg-amber-50 text-amber-900 border border-amber-200';
-        feedback.textContent = 'Review Note: ' + q.explanation;
-      }
       document.getElementById('quiz-score-badge').textContent = `Score: ${quizScore} / ${QUIZ_BANK.length}`;
+
+      q.options.forEach((_, idx) => {
+        const btn = document.getElementById(`quiz-opt-${idx}`);
+        btn.disabled = true;
+        if (idx === q.answer) {
+          btn.className = 'w-full text-left px-4 py-3 rounded-2xl border-2 border-emerald-500 bg-emerald-50/90 text-xs sm:text-sm font-bold text-emerald-900';
+        } else if (idx === selectedIdx && !isCorrect) {
+          btn.className = 'w-full text-left px-4 py-3 rounded-2xl border-2 border-red-400 bg-red-50/90 text-xs sm:text-sm font-semibold text-red-900';
+        }
+      });
+
+      const fb = document.getElementById('quiz-feedback');
+      fb.classList.remove('hidden');
+      fb.className = `p-3.5 rounded-2xl text-xs font-medium ${isCorrect ? 'bg-emerald-50/90 text-emerald-800 border border-emerald-200' : 'bg-slate-200/80 text-slate-800 border border-slate-300'}`;
+      fb.innerHTML = `<strong>${isCorrect ? 'Correct!' : 'Review Note:'}</strong> ${escapeHtml(q.explanation)}`;
     };
 
     document.getElementById('quiz-next-btn').addEventListener('click', () => {
-      quizIdx = (quizIdx + 1) % QUIZ_BANK.length;
-      renderQuiz();
+      if (quizIndex < QUIZ_BANK.length - 1) {
+        quizIndex++;
+        renderQuiz();
+      } else {
+        showToast(`Drill Completed! Final Score: ${quizScore} / ${QUIZ_BANK.length}`);
+        quizIndex = 0;
+        quizScore = 0;
+        renderQuiz();
+      }
     });
 
     document.getElementById('quiz-restart-btn').addEventListener('click', () => {
-      quizIdx = 0;
+      quizIndex = 0;
       quizScore = 0;
       renderQuiz();
-      showToast('Mock test reset!');
+      showToast('Thursday Mock Drill reset.');
     });
 
     // =========================================================
-    // MODULE 4: SCHEDULE, HUGAS, CALENDAR & PROGRESS REPORTS
+    // RENDER MODULE 4: DAILY HUGAS CALENDAR & LIVE DUTY BOARD
     // =========================================================
-    function normalizeEventDate(ev, index = 0) {
-      if (ev.date && /^\d{4}-\d{2}-\d{2}$/.test(ev.date)) return ev.date;
-      const fallbackDays = ['2027-01-08', '2027-01-15', '2027-01-22', '2027-01-29'];
-      return fallbackDays[index % fallbackDays.length];
-    }
+    const HUGAS_SHIFTS = ['Breakfast', 'Lunch', 'Dinner'];
+    const HUGAS_WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
-    function formatDisplayDate(isoDate) {
-      if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return isoDate || '';
-      const [y, m, d] = isoDate.split('-').map(Number);
-      const dt = new Date(y, m - 1, d);
-      return dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-    }
-
-    window.changeCalendarMonth = function(delta) {
-      calendarMonth += delta;
-      if (calendarMonth > 11) {
-        calendarMonth = 0;
-        calendarYear++;
-      } else if (calendarMonth < 0) {
-        calendarMonth = 11;
-        calendarYear--;
-      }
-      selectedCalendarDate = null;
-      renderCalendarAndEvents();
-    };
-
-    window.jumpCalendarToday = function() {
-      const now = new Date();
-      calendarYear = now.getFullYear();
-      calendarMonth = now.getMonth();
-      const mm = String(calendarMonth + 1).padStart(2, '0');
-      const dd = String(now.getDate()).padStart(2, '0');
-      selectedCalendarDate = `${calendarYear}-${mm}-${dd}`;
-      renderCalendarAndEvents();
-    };
-
-    window.selectCalendarDate = function(isoDate) {
-      selectedCalendarDate = selectedCalendarDate === isoDate ? null : isoDate;
-      renderCalendarAndEvents();
-    };
-
-    window.clearCalendarDateFilter = function() {
-      selectedCalendarDate = null;
-      renderCalendarAndEvents();
-    };
-
-    function renderCalendarAndEvents() {
-      const grid = document.getElementById('calendar-days-grid');
-      const monthLabel = document.getElementById('calendar-month-label');
-      const heading = document.getElementById('selected-date-heading');
-      const countBadge = document.getElementById('selected-events-count');
-      const showAllBtn = document.getElementById('calendar-show-all-btn');
-      const eventsBox = document.getElementById('events-checklist');
-      if (!grid || !eventsBox) return;
-
-      // Normalize legacy date strings if present
-      appState.events.forEach((ev, idx) => {
-        ev.date = normalizeEventDate(ev, idx);
-        if (typeof ev.progress !== 'number') ev.progress = ev.done ? 100 : 0;
-        if (!Array.isArray(ev.reports)) ev.reports = [];
-      });
-
-      const monthDate = new Date(calendarYear, calendarMonth, 1);
-      const monthTitle = monthDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
-      monthLabel.textContent = monthTitle;
-
-      const firstWeekday = monthDate.getDay();
-      const daysInMonth = new Date(calendarYear, calendarMonth + 1, 0).getDate();
-      const monthPrefix = `${calendarYear}-${String(calendarMonth + 1).padStart(2, '0')}`;
-
-      const todayObj = new Date();
-      const todayIso = `${todayObj.getFullYear()}-${String(todayObj.getMonth() + 1).padStart(2, '0')}-${String(todayObj.getDate()).padStart(2, '0')}`;
-
-      let cellsHtml = '';
-      for (let i = 0; i < firstWeekday; i++) {
-        cellsHtml += `<div class="h-10 sm:h-16 rounded-xl sm:rounded-2xl bg-slate-100/40"></div>`;
-      }
-
-      for (let day = 1; day <= daysInMonth; day++) {
-        const iso = `${monthPrefix}-${String(day).padStart(2, '0')}`;
-        const dayEvents = appState.events.filter(e => e.date === iso);
-        const isSelected = selectedCalendarDate === iso;
-        const isToday = todayIso === iso;
-
-        const dotsHtml = dayEvents.slice(0, 3).map(e => {
-          const dotColor = e.done ? 'bg-emerald-500' : (e.progress > 0 ? 'bg-amber-500' : 'bg-blue-600');
-          return `<span class="w-1 h-1 sm:w-1.5 sm:h-1.5 rounded-full ${dotColor}"></span>`;
-        }).join('');
-
-        const previewTitle = dayEvents[0]
-          ? `<span class="block text-[8px] sm:text-[10px] font-semibold truncate w-full text-left px-0.5 sm:px-1 rounded leading-tight ${dayEvents[0].done ? 'text-emerald-700 bg-emerald-100/70 line-through' : 'text-blue-800 bg-blue-100/75'}">${escapeHtml(dayEvents[0].title)}</span>`
-          : '';
-
-        cellsHtml += `
-          <button type="button" onclick="selectCalendarDate('${iso}')" class="h-10 sm:h-16 rounded-xl sm:rounded-2xl p-1 sm:p-1.5 border flex flex-col items-start justify-between transition ${
-            isSelected
-              ? 'bg-blue-600/12 border-blue-500 ring-1 sm:ring-2 ring-blue-500/30 shadow-xs'
-              : dayEvents.length > 0
-              ? 'bg-white border-blue-200/80 hover:border-blue-400 shadow-2xs'
-              : 'bg-white/60 border-slate-200/60 hover:bg-white'
-          }">
-            <div class="w-full flex items-center justify-between">
-              <span class="text-[10px] sm:text-xs font-extrabold leading-none ${isToday ? 'px-1 py-0.5 rounded-full bg-blue-600 text-white' : 'text-slate-800'}">${day}</span>
-              <div class="flex items-center gap-0.5">${dotsHtml}</div>
-            </div>
-            ${previewTitle}
-          </button>
-        `;
-      }
-      grid.innerHTML = cellsHtml;
-
-      let visibleEvents = [];
-      if (selectedCalendarDate) {
-        visibleEvents = appState.events.filter(e => e.date === selectedCalendarDate);
-        heading.textContent = `Events on ${formatDisplayDate(selectedCalendarDate)}`;
-        showAllBtn.classList.remove('hidden');
-      } else {
-        visibleEvents = appState.events.filter(e => e.date && e.date.startsWith(monthPrefix));
-        heading.textContent = `${monthTitle} Events & Progress`;
-        showAllBtn.classList.add('hidden');
-      }
-
-      visibleEvents.sort((a, b) => (a.date || '').localeCompare(b.date || ''));
-      countBadge.textContent = `${visibleEvents.length} Event${visibleEvents.length === 1 ? '' : 's'}`;
-
-      if (visibleEvents.length === 0) {
-        eventsBox.innerHTML = `
-          <div class="bg-white/75 rounded-3xl border border-white p-6 text-center space-y-2">
-            <p class="text-xs text-slate-600">No events or tasks scheduled for ${selectedCalendarDate ? formatDisplayDate(selectedCalendarDate) : monthTitle}.</p>
-            ${isAdminOrSuper() ? `<button type="button" onclick="openEventModal(null, '${selectedCalendarDate || monthPrefix + '-01'}')" class="px-3.5 py-1.5 rounded-full bg-blue-600 text-white text-xs font-bold">+ Schedule Event Here</button>` : ''}
-          </div>
-        `;
-      } else {
-        const canManage = isAdminOrSuper();
-        eventsBox.innerHTML = visibleEvents.map(ev => {
-          const pct = Math.min(100, Math.max(0, Number(ev.progress || 0)));
-          const reportsCount = Array.isArray(ev.reports) ? ev.reports.length : 0;
-          const latestReport = reportsCount > 0 ? ev.reports[reportsCount - 1] : null;
-          const barColor = ev.done || pct >= 100 ? 'bg-emerald-500' : (pct > 0 ? 'bg-blue-600' : 'bg-slate-300');
-
-          return `
-            <div class="p-3 sm:p-4 rounded-2xl border transition space-y-2.5 ${ev.done ? 'bg-emerald-50/85 border-emerald-200' : 'bg-white/85 border-white shadow-2xs'}">
-              <div class="flex items-start justify-between gap-2">
-                <div class="flex items-start gap-2.5 min-w-0">
-                  <input type="checkbox" ${ev.done ? 'checked' : ''} onchange="toggleEventDone('${ev.id}')" title="${canManage ? 'Mark completed' : 'Acad Head & above only'}" class="mt-0.5 w-4 h-4 rounded text-emerald-600 cursor-pointer shrink-0" />
-                  <div class="min-w-0">
-                    <p class="text-xs sm:text-sm font-extrabold leading-snug ${ev.done ? 'line-through text-slate-500' : 'text-slate-900'}">${escapeHtml(ev.title)}</p>
-                    <div class="flex flex-wrap items-center gap-1.5 mt-0.5">
-                      <span class="text-[11px] font-bold text-blue-600">${formatDisplayDate(ev.date)}</span>
-                      <span class="px-2 py-0.5 rounded-full bg-slate-200/80 text-slate-700 text-[10px] font-bold">${escapeHtml(ev.batch || 'Batch 36 & 37')}</span>
-                    </div>
-                  </div>
-                </div>
-                ${canManage ? `
-                  <div class="flex items-center gap-1 shrink-0">
-                    <button type="button" onclick="openEventModal('${ev.id}')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-blue-100 text-blue-700 text-[11px] font-bold">Edit</button>
-                    <button type="button" onclick="deleteCalendarEvent('${ev.id}')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-red-100 text-red-600 text-[11px] font-bold">×</button>
-                  </div>
-                ` : ''}
-              </div>
-
-              ${ev.desc ? `<p class="text-xs text-slate-600 leading-relaxed pl-6">${escapeHtml(ev.desc)}</p>` : ''}
-
-              <div class="pl-6 space-y-1.5">
-                <div class="flex items-center justify-between text-[11px]">
-                  <span class="font-bold text-slate-600">Preparation Progress</span>
-                  <span class="font-extrabold ${ev.done ? 'text-emerald-700' : 'text-blue-700'}">${pct}%</span>
-                </div>
-                <div class="w-full h-2 rounded-full bg-slate-200/90 overflow-hidden">
-                  <div class="h-full rounded-full transition-all duration-300 ${barColor}" style="width: ${pct}%"></div>
-                </div>
-                ${latestReport ? `
-                  <p class="text-[11px] text-slate-600 bg-slate-100/80 rounded-xl px-2.5 py-1.5">
-                    <strong class="text-slate-800">Latest (${escapeHtml(latestReport.author)}):</strong> ${escapeHtml(latestReport.note)}
-                  </p>
-                ` : ''}
-                <div class="pt-1 flex items-center justify-between gap-2">
-                  <button type="button" onclick="openProgressReportModal('${ev.id}')" class="px-3 py-1 rounded-full bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white text-[11px] font-bold transition">
-                    ${canManage ? '+ Progress Report' : 'View Progress'} (${reportsCount})
-                  </button>
-                  <span class="text-[10px] font-bold uppercase ${ev.done ? 'text-emerald-700' : 'text-slate-400'}">${ev.done ? 'Completed ✓' : 'Active'}</span>
-                </div>
-              </div>
-            </div>
-          `;
-        }).join('');
-      }
-
-      renderLiveDutyBoard();
-    }
-
-    function getTodayIsoString() {
+    function getLocalTodayIso() {
       const now = new Date();
       return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
     }
 
-    function getDayNameFromIso(isoDate) {
-      if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return 'Today';
-      const [y, m, d] = isoDate.split('-').map(Number);
-      const dt = new Date(y, m - 1, d);
-      return ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][dt.getDay()];
+    function normalizeHugasRecord(h, idx) {
+      if (h.date && /^\d{4}-\d{2}-\d{2}$/.test(h.date)) {
+        const dObj = new Date(h.date + 'T00:00:00');
+        return {
+          ...h,
+          date: h.date,
+          day: HUGAS_WEEKDAYS[dObj.getDay()] || h.day || 'Duty',
+          shift: HUGAS_SHIFTS.includes(h.shift) ? h.shift : HUGAS_SHIFTS[idx % 3],
+          batch: h.batch || 'Batch 36 & 37',
+          members: h.members || 'Unassigned',
+          done: !!h.done
+        };
+      }
+      const base = new Date();
+      const targetDayIdx = HUGAS_WEEKDAYS.findIndex(d => d.toLowerCase() === String(h.day || '').toLowerCase());
+      const diff = targetDayIdx >= 0 ? targetDayIdx - base.getDay() : idx % 7;
+      const mapped = new Date(base.getFullYear(), base.getMonth(), base.getDate() + diff);
+      const iso = `${mapped.getFullYear()}-${String(mapped.getMonth() + 1).padStart(2, '0')}-${String(mapped.getDate()).padStart(2, '0')}`;
+      return {
+        ...h,
+        date: iso,
+        day: HUGAS_WEEKDAYS[mapped.getDay()],
+        shift: HUGAS_SHIFTS.includes(h.shift) ? h.shift : HUGAS_SHIFTS[idx % 3],
+        batch: h.batch || 'Batch 36 & 37',
+        members: h.members || 'Unassigned',
+        done: !!h.done
+      };
     }
 
-    function getCurrentMealShift() {
-      const hr = new Date().getHours();
-      if (hr < 10) return 'Breakfast';
-      if (hr < 15) return 'Lunch';
+    function ensureNormalizedHugas() {
+      if (!Array.isArray(appState.hugas)) appState.hugas = [];
+      appState.hugas = appState.hugas.map((h, i) => normalizeHugasRecord(h, i));
+    }
+
+    function getCurrentMealShiftName() {
+      const hour = new Date().getHours();
+      if (hour < 10) return 'Breakfast';
+      if (hour < 15) return 'Lunch';
       return 'Dinner';
+    }
+
+    function renderLiveDutyBoard() {
+      ensureNormalizedHugas();
+      const todayIso = getLocalTodayIso();
+      const todayDateObj = new Date(todayIso + 'T00:00:00');
+      const weekdayName = HUGAS_WEEKDAYS[todayDateObj.getDay()];
+      const prettyToday = todayDateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+      const activeShift = getCurrentMealShiftName();
+
+      const dayBadge = document.getElementById('live-duty-day-badge');
+      if (dayBadge) dayBadge.textContent = `${weekdayName} • ${prettyToday}`;
+
+      const shiftBadge = document.getElementById('live-meal-shift-badge');
+      if (shiftBadge) shiftBadge.textContent = `Now: ${activeShift} Shift`;
+
+      const hugasBox = document.getElementById('live-hugas-summary');
+      if (hugasBox) {
+        const todaysHugas = appState.hugas.filter(h => h.date === todayIso);
+        if (todaysHugas.length === 0) {
+          hugasBox.innerHTML = `<p class="text-[11px] text-slate-500 italic">No Hugas persons assigned for today (${prettyToday}).</p>`;
+        } else {
+          hugasBox.innerHTML = HUGAS_SHIFTS.map(shift => {
+            const entry = todaysHugas.find(h => h.shift === shift);
+            const isNow = shift === activeShift;
+            if (!entry) {
+              return `
+                <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-slate-100/70 text-[11px]">
+                  <span class="font-bold text-slate-500">${shift}</span>
+                  <span class="text-slate-400 italic">Unassigned</span>
+                </div>
+              `;
+            }
+            return `
+              <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl border ${isNow ? 'bg-amber-50/90 border-amber-300/80' : 'bg-slate-50/80 border-slate-200/70'}">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-[11px] font-extrabold ${isNow ? 'text-amber-800' : 'text-slate-700'}">${shift}</span>
+                    <span class="px-1.5 py-0.5 rounded-full bg-white text-[9px] font-bold text-slate-600 border border-slate-200">${escapeHtml(entry.batch)}</span>
+                  </div>
+                  <p class="text-xs font-bold text-slate-900 truncate mt-0.5">${escapeHtml(entry.members)}</p>
+                </div>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold shrink-0 ${entry.done ? 'bg-emerald-100 text-emerald-800' : 'bg-blue-100 text-blue-700'}">
+                  ${entry.done ? 'Done' : 'On Duty'}
+                </span>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      const ongoingBox = document.getElementById('live-ongoing-events');
+      if (ongoingBox) {
+        const upcomingOrOngoing = (appState.events || [])
+          .filter(ev => !ev.done)
+          .sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')))
+          .slice(0, 3);
+
+        if (upcomingOrOngoing.length === 0) {
+          ongoingBox.innerHTML = `<p class="text-[11px] text-emerald-700 font-semibold">All scheduled events are 100% completed!</p>`;
+        } else {
+          ongoingBox.innerHTML = upcomingOrOngoing.map(ev => {
+            const pct = Number(ev.progress || 0);
+            const latestNote = Array.isArray(ev.reports) && ev.reports.length > 0 ? ev.reports[0].note : ev.desc;
+            return `
+              <div class="p-2.5 rounded-xl bg-slate-50/90 border border-slate-200/80 space-y-1.5">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0">
+                    <h5 class="text-xs font-extrabold text-slate-900 truncate">${escapeHtml(ev.title)}</h5>
+                    <p class="text-[10px] font-semibold text-blue-700">${formatCalendarDate(ev.date)} • ${escapeHtml(ev.batch)}</p>
+                  </div>
+                  <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold shrink-0">${pct}% Prep</span>
+                </div>
+                <div class="w-full h-1.5 rounded-full bg-slate-200 overflow-hidden">
+                  <div class="h-full rounded-full bg-gradient-to-r from-blue-600 to-emerald-500" style="width: ${pct}%"></div>
+                </div>
+                <p class="text-[11px] text-slate-600 line-clamp-2 leading-snug">${escapeHtml(latestNote || '')}</p>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+    }
+
+    function renderHugas() {
+      ensureNormalizedHugas();
+      const monthNames = [
+        'January', 'February', 'March', 'April', 'May', 'June',
+        'July', 'August', 'September', 'October', 'November', 'December'
+      ];
+      const monthLabel = document.getElementById('hugas-month-label');
+      if (monthLabel) monthLabel.textContent = `${monthNames[hugasMonth]} ${hugasYear}`;
+
+      const grid = document.getElementById('hugas-days-grid');
+      if (!grid) return;
+
+      const firstDayWeekday = new Date(hugasYear, hugasMonth, 1).getDay();
+      const daysInMonth = new Date(hugasYear, hugasMonth + 1, 0).getDate();
+      const todayIso = getLocalTodayIso();
+
+      const hugasByDate = {};
+      appState.hugas.forEach(item => {
+        if (!item.date) return;
+        if (!hugasByDate[item.date]) hugasByDate[item.date] = [];
+        hugasByDate[item.date].push(item);
+      });
+
+      let cellsHtml = '';
+      for (let i = 0; i < firstDayWeekday; i++) {
+        cellsHtml += `<div class="min-h-[44px] sm:min-h-[60px] rounded-xl sm:rounded-2xl bg-slate-100/40 border border-transparent"></div>`;
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const isoDate = `${hugasYear}-${String(hugasMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const dayItems = hugasByDate[isoDate] || [];
+        const isSelected = selectedHugasDate === isoDate;
+        const isToday = todayIso === isoDate;
+
+        const baseCellClass = isSelected
+          ? 'bg-emerald-600 text-white border-emerald-600 shadow-md ring-2 ring-emerald-300'
+          : dayItems.length > 0
+          ? 'bg-white/95 hover:bg-emerald-50/80 text-slate-900 border-emerald-200/80 shadow-2xs'
+          : 'bg-white/60 hover:bg-white text-slate-700 border-slate-200/60';
+
+        const bfast = dayItems.find(x => x.shift === 'Breakfast');
+        const lunch = dayItems.find(x => x.shift === 'Lunch');
+        const dinner = dayItems.find(x => x.shift === 'Dinner');
+
+        const dotsHtml = dayItems.length > 0 ? `
+          <div class="flex items-center gap-1 mt-0.5">
+            ${bfast ? `<span class="w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-white' : (bfast.done ? 'bg-emerald-500' : 'bg-amber-500')}"></span>` : ''}
+            ${lunch ? `<span class="w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-white' : (lunch.done ? 'bg-emerald-500' : 'bg-blue-600')}"></span>` : ''}
+            ${dinner ? `<span class="w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-white' : (dinner.done ? 'bg-emerald-500' : 'bg-indigo-600')}"></span>` : ''}
+          </div>
+        ` : '';
+
+        const shiftTagsHtml = dayItems.slice(0, 2).map(it => `
+          <div class="hidden sm:block truncate text-[9px] font-bold px-1.5 py-0.5 rounded-md ${isSelected ? 'bg-white/20 text-white' : 'bg-emerald-100/80 text-emerald-900'}">
+            ${it.shift.slice(0, 1)}: ${escapeHtml(it.members)}
+          </div>
+        `).join('');
+
+        cellsHtml += `
+          <button type="button" onclick="selectHugasDate('${isoDate}')" class="min-h-[44px] sm:min-h-[64px] p-1 sm:p-1.5 rounded-xl sm:rounded-2xl border text-left flex flex-col justify-between transition ${baseCellClass}">
+            <div class="flex items-center justify-between w-full">
+              <span class="text-[11px] sm:text-xs font-extrabold ${isToday && !isSelected ? 'px-1 sm:px-1.5 py-0.5 rounded-full bg-emerald-600 text-white' : ''}">${day}</span>
+              ${dayItems.length > 0 ? `<span class="text-[9px] sm:text-[10px] font-bold ${isSelected ? 'text-emerald-100' : 'text-emerald-700'}">${dayItems.length}</span>` : ''}
+            </div>
+            ${dotsHtml}
+            <div class="space-y-0.5 w-full mt-0.5">
+              ${shiftTagsHtml}
+            </div>
+          </button>
+        `;
+      }
+
+      grid.innerHTML = cellsHtml;
+      renderSelectedHugasDayRoster();
+      renderLiveDutyBoard();
+    }
+
+    function renderSelectedHugasDayRoster() {
+      const dateLabel = document.getElementById('hugas-selected-date-label');
+      const titleEl = document.getElementById('hugas-day-roster-title');
+      const countEl = document.getElementById('hugas-day-roster-count');
+      const listEl = document.getElementById('hugas-day-roster-list');
+      if (!listEl) return;
+
+      const dObj = new Date(selectedHugasDate + 'T00:00:00');
+      const weekdayName = HUGAS_WEEKDAYS[dObj.getDay()] || '';
+      const prettyDate = formatCalendarDate(selectedHugasDate);
+
+      if (dateLabel) dateLabel.textContent = `${prettyDate} (${weekdayName})`;
+      if (titleEl) titleEl.textContent = `Hugas Ferson • ${prettyDate} (${weekdayName})`;
+
+      const dayEntries = appState.hugas.filter(h => h.date === selectedHugasDate);
+      if (countEl) countEl.textContent = `${dayEntries.length} / 3 Shifts`;
+
+      const editable = canEditHugas();
+
+      listEl.innerHTML = HUGAS_SHIFTS.map(shift => {
+        const entry = dayEntries.find(h => h.shift === shift);
+        const shiftAccent = shift === 'Breakfast'
+          ? 'border-t-amber-500 bg-amber-50/40'
+          : shift === 'Lunch'
+          ? 'border-t-blue-600 bg-blue-50/40'
+          : 'border-t-indigo-600 bg-indigo-50/40';
+
+        if (!entry) {
+          return `
+            <div class="ios-glass rounded-xl sm:rounded-2xl p-2 sm:p-3.5 border-t-4 ${shiftAccent} flex flex-col justify-between space-y-1.5 min-w-0">
+              <div>
+                <span class="text-[10px] sm:text-xs font-extrabold uppercase tracking-wider text-slate-700 block truncate">${shift}</span>
+                <p class="text-[10px] sm:text-xs text-slate-400 italic mt-0.5 leading-tight">Unassigned</p>
+              </div>
+              ${editable ? `
+                <button type="button" onclick="openHugasModal(null, '${selectedHugasDate}', '${shift}')" class="w-full py-1 sm:py-1.5 rounded-lg sm:rounded-xl bg-white/90 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200 text-[10px] sm:text-[11px] font-bold transition truncate px-1">
+                  + Assign
+                </button>
+              ` : `<span class="text-[9px] sm:text-[10px] text-slate-400">View Only</span>`}
+            </div>
+          `;
+        }
+
+        return `
+          <div class="ios-glass rounded-xl sm:rounded-2xl p-2 sm:p-3.5 border-t-4 ${shiftAccent} flex flex-col justify-between space-y-1.5 min-w-0">
+            <div class="space-y-1 min-w-0">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[10px] sm:text-xs font-extrabold uppercase tracking-wider text-slate-800 truncate">${shift}</span>
+                <span class="px-1.5 py-0.5 rounded-full bg-white text-[9px] sm:text-[10px] font-bold text-slate-600 border border-slate-200 shrink-0">${escapeHtml(entry.batch.replace('Batch ', 'B'))}</span>
+              </div>
+              <p class="text-[11px] sm:text-sm font-extrabold leading-snug break-words ${entry.done ? 'line-through text-slate-400' : 'text-slate-900'}">${escapeHtml(entry.members)}</p>
+            </div>
+            <div class="pt-1.5 border-t border-slate-200/60 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+              <label class="flex items-center gap-1 text-[10px] sm:text-[11px] font-bold cursor-pointer ${entry.done ? 'text-emerald-700' : 'text-slate-600'}">
+                <input type="checkbox" ${entry.done ? 'checked' : ''} ${editable ? '' : 'disabled'} onchange="toggleHugas('${entry.id}')" class="rounded text-emerald-600 w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
+                <span>${entry.done ? 'Done' : 'Pending'}</span>
+              </label>
+              ${editable ? `
+                <div class="flex items-center gap-1.5">
+                  <button type="button" onclick="openHugasModal('${entry.id}')" class="text-[10px] sm:text-[11px] font-bold text-blue-600 hover:underline">Edit</button>
+                  <button type="button" onclick="deleteHugas('${entry.id}')" class="text-[10px] sm:text-[11px] font-bold text-red-500 hover:underline">Del</button>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
     window.changeHugasMonth = function(delta) {
@@ -4061,221 +4308,40 @@ self.addEventListener('fetch', (event) => {
         hugasMonth = 11;
         hugasYear--;
       }
-      selectedHugasDate = `${hugasYear}-${String(hugasMonth + 1).padStart(2, '0')}-01`;
-      renderHugasAndEvents();
+      renderHugas();
     };
 
     window.jumpHugasToday = function() {
       const now = new Date();
       hugasYear = now.getFullYear();
       hugasMonth = now.getMonth();
-      selectedHugasDate = getTodayIsoString();
-      renderHugasAndEvents();
+      selectedHugasDate = getLocalTodayIso();
+      renderHugas();
     };
 
     window.selectHugasDate = function(isoDate) {
       selectedHugasDate = isoDate;
-      renderHugasAndEvents();
+      renderHugas();
     };
 
-    function renderLiveDutyBoard() {
-      const dayBadge = document.getElementById('live-duty-day-badge');
-      const shiftBadge = document.getElementById('live-meal-shift-badge');
-      const hugasSummary = document.getElementById('live-hugas-summary');
-      const ongoingBox = document.getElementById('live-ongoing-events');
-      if (!hugasSummary || !ongoingBox) return;
-
-      const todayIso = getTodayIsoString();
-      const todayName = getDayNameFromIso(todayIso);
-      const activeShift = getCurrentMealShift();
-
-      if (dayBadge) dayBadge.textContent = `${todayName} • ${formatDisplayDate(todayIso)}`;
-      if (shiftBadge) shiftBadge.textContent = `Current: ${activeShift}`;
-
-      const shiftOrder = { Breakfast: 1, Lunch: 2, Dinner: 3 };
-      const todaysDuties = appState.hugas
-        .filter(h => h.date === todayIso)
-        .sort((a, b) => (shiftOrder[a.shift] || 9) - (shiftOrder[b.shift] || 9));
-
-      if (todaysDuties.length === 0) {
-        hugasSummary.innerHTML = `<p class="text-slate-500 italic">No Hugas duty assigned yet for today (${formatDisplayDate(todayIso)}).</p>`;
-      } else {
-        hugasSummary.innerHTML = todaysDuties.map(h => {
-          const isCurrentShift = h.shift === activeShift;
-          return `
-            <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl ${isCurrentShift ? 'bg-amber-50 border border-amber-200 font-bold text-slate-900' : 'bg-slate-50/80 text-slate-700'}">
-              <div class="flex items-center gap-1.5 min-w-0">
-                <span class="text-[10px] uppercase font-extrabold ${isCurrentShift ? 'text-amber-700' : 'text-slate-500'}">${escapeHtml(h.shift)}:</span>
-                <span class="truncate">${escapeHtml(h.members)}</span>
-              </div>
-              <span class="text-[10px] font-bold shrink-0 ${h.done ? 'text-emerald-600' : 'text-blue-600'}">${h.done ? 'Done ✓' : escapeHtml(h.batch)}</span>
-            </div>
-          `;
-        }).join('');
-      }
-
-      const ongoingEvents = appState.events
-        .filter(ev => !ev.done)
-        .sort((a, b) => (b.progress || 0) - (a.progress || 0) || (a.date || '').localeCompare(b.date || ''))
-        .slice(0, 2);
-
-      if (ongoingEvents.length === 0) {
-        ongoingBox.innerHTML = `<p class="text-emerald-700 font-semibold">All scheduled events are completed! ✓</p>`;
-      } else {
-        ongoingBox.innerHTML = ongoingEvents.map(ev => {
-          const pct = Math.min(100, Math.max(0, Number(ev.progress || 0)));
-          return `
-            <div class="p-2.5 rounded-xl bg-slate-50/90 border border-slate-200/70 space-y-1">
-              <div class="flex items-center justify-between gap-2">
-                <span class="font-bold text-slate-900 truncate">${escapeHtml(ev.title)}</span>
-                <span class="text-[10px] font-extrabold text-blue-700 shrink-0">${pct}%</span>
-              </div>
-              <div class="flex items-center justify-between text-[10px] text-slate-500">
-                <span>${formatDisplayDate(ev.date)}</span>
-                <span>${escapeHtml(ev.batch || 'Batch 36 & 37')}</span>
-              </div>
-              <div class="w-full h-1.5 rounded-full bg-slate-200 overflow-hidden">
-                <div class="h-full rounded-full bg-blue-600" style="width: ${pct}%"></div>
-              </div>
-            </div>
-          `;
-        }).join('');
-      }
-    }
-
-    function renderHugasAndEvents() {
-      const grid = document.getElementById('hugas-days-grid');
-      const monthLabel = document.getElementById('hugas-month-label');
-      const selDateLabel = document.getElementById('hugas-selected-date-label');
-      const rosterTitle = document.getElementById('hugas-day-roster-title');
-      const rosterCount = document.getElementById('hugas-day-roster-count');
-      const rosterList = document.getElementById('hugas-day-roster-list');
-
-      // Normalize legacy Hugas records without ISO date
-      const todayIso = getTodayIsoString();
-      appState.hugas.forEach((h, idx) => {
-        if (!h.date || !/^\d{4}-\d{2}-\d{2}$/.test(h.date)) {
-          const d = new Date();
-          d.setDate(d.getDate() + Math.floor(idx / 3));
-          h.date = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-        }
-        h.day = getDayNameFromIso(h.date);
-      });
-
-      if (grid && monthLabel && rosterList) {
-        const monthDate = new Date(hugasYear, hugasMonth, 1);
-        monthLabel.textContent = monthDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
-
-        const firstWeekday = monthDate.getDay();
-        const daysInMonth = new Date(hugasYear, hugasMonth + 1, 0).getDate();
-        const monthPrefix = `${hugasYear}-${String(hugasMonth + 1).padStart(2, '0')}`;
-
-        let cellsHtml = '';
-        for (let i = 0; i < firstWeekday; i++) {
-          cellsHtml += `<div class="h-10 sm:h-16 rounded-xl sm:rounded-2xl bg-slate-100/40"></div>`;
-        }
-
-        const shiftOrder = { Breakfast: 1, Lunch: 2, Dinner: 3 };
-        for (let day = 1; day <= daysInMonth; day++) {
-          const iso = `${monthPrefix}-${String(day).padStart(2, '0')}`;
-          const dayDuties = appState.hugas
-            .filter(h => h.date === iso)
-            .sort((a, b) => (shiftOrder[a.shift] || 9) - (shiftOrder[b.shift] || 9));
-          const isSelected = selectedHugasDate === iso;
-          const isToday = todayIso === iso;
-
-          const dotsHtml = dayDuties.slice(0, 3).map(d => {
-            const dotColor = d.done
-              ? 'bg-emerald-500'
-              : d.shift === 'Breakfast'
-              ? 'bg-amber-500'
-              : d.shift === 'Lunch'
-              ? 'bg-blue-600'
-              : 'bg-indigo-600';
-            return `<span class="w-1 h-1 sm:w-1.5 sm:h-1.5 rounded-full ${dotColor}"></span>`;
-          }).join('');
-
-          const miniPreview = dayDuties[0]
-            ? `<span class="block text-[8px] sm:text-[9px] font-semibold truncate w-full text-left px-0.5 sm:px-1 rounded leading-tight ${dayDuties[0].done ? 'text-emerald-700 bg-emerald-100/70' : 'text-slate-700 bg-slate-200/70'}">${escapeHtml(dayDuties[0].shift[0])}: ${escapeHtml(dayDuties[0].members)}</span>`
-            : '';
-
-          cellsHtml += `
-            <button type="button" onclick="selectHugasDate('${iso}')" class="h-10 sm:h-16 rounded-xl sm:rounded-2xl p-1 sm:p-1.5 border flex flex-col items-start justify-between transition ${
-              isSelected
-                ? 'bg-emerald-600/12 border-emerald-500 ring-1 sm:ring-2 ring-emerald-500/30 shadow-xs'
-                : dayDuties.length > 0
-                ? 'bg-white border-emerald-200/80 hover:border-emerald-400 shadow-2xs'
-                : 'bg-white/60 border-slate-200/60 hover:bg-white'
-            }">
-              <div class="w-full flex items-center justify-between">
-                <span class="text-[10px] sm:text-xs font-extrabold leading-none ${isToday ? 'px-1 py-0.5 rounded-full bg-emerald-600 text-white' : 'text-slate-800'}">${day}</span>
-                <div class="flex items-center gap-0.5">${dotsHtml}</div>
-              </div>
-              ${miniPreview}
-            </button>
-          `;
-        }
-        grid.innerHTML = cellsHtml;
-
-        const formattedSelDate = `${getDayNameFromIso(selectedHugasDate)}, ${formatDisplayDate(selectedHugasDate)}`;
-        if (selDateLabel) selDateLabel.textContent = formatDisplayDate(selectedHugasDate);
-        if (rosterTitle) rosterTitle.textContent = `${formattedSelDate} • Hugas Ferson`;
-
-        const selectedDuties = appState.hugas
-          .filter(h => h.date === selectedHugasDate)
-          .sort((a, b) => (shiftOrder[a.shift] || 9) - (shiftOrder[b.shift] || 9));
-        if (rosterCount) rosterCount.textContent = `${selectedDuties.length} Shift${selectedDuties.length === 1 ? '' : 's'}`;
-
-        const editable = canEditHugas();
-        if (selectedDuties.length === 0) {
-          rosterList.innerHTML = `
-            <div class="sm:col-span-3 p-4 rounded-2xl bg-white/75 border border-white text-center space-y-2">
-              <p class="text-xs text-slate-600">No Hugas duty assigned yet for <strong>${formattedSelDate}</strong>.</p>
-              ${editable ? `<button type="button" onclick="openHugasModal(null, '${selectedHugasDate}')" class="px-3.5 py-1.5 rounded-full bg-emerald-600 text-white text-xs font-bold">+ Assign Hugas for This Date</button>` : ''}
-            </div>
-          `;
-        } else {
-          rosterList.innerHTML = selectedDuties.map(h => {
-            const shiftBadgeColor =
-              h.shift === 'Breakfast'
-                ? 'bg-amber-100 text-amber-800'
-                : h.shift === 'Lunch'
-                ? 'bg-blue-100 text-blue-800'
-                : 'bg-indigo-100 text-indigo-800';
-
-            return `
-              <div class="p-2 sm:p-3.5 rounded-xl sm:rounded-2xl border transition space-y-1.5 sm:space-y-2 min-w-0 ${h.done ? 'bg-emerald-50/90 border-emerald-200' : 'bg-white/85 border-white shadow-2xs'}">
-                <div class="flex flex-wrap items-center justify-between gap-1">
-                  <span class="px-1.5 sm:px-2.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-extrabold uppercase ${shiftBadgeColor}">${escapeHtml(h.shift)}</span>
-                  <span class="px-1.5 sm:px-2 py-0.5 rounded-full bg-slate-200/80 text-slate-700 text-[9px] sm:text-[10px] font-bold truncate max-w-full">${escapeHtml(h.batch)}</span>
-                </div>
-                <div class="min-w-0">
-                  <p class="hidden sm:block text-[10px] font-bold uppercase text-slate-400">Assigned Scholars</p>
-                  <p class="text-[11px] sm:text-xs font-extrabold text-slate-900 mt-0.5 break-words leading-snug">${escapeHtml(h.members)}</p>
-                </div>
-                <div class="pt-1 sm:pt-1.5 border-t border-slate-200/60 flex flex-wrap items-center justify-between gap-1">
-                  <button type="button" onclick="toggleHugasDone('${h.id}')" class="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-[9px] sm:text-[11px] font-bold border transition ${h.done ? 'bg-emerald-100 text-emerald-800 border-emerald-300' : 'bg-slate-100 text-slate-700 border-slate-300'}">
-                    ${h.done ? 'Done ✓' : 'Done'}
-                  </button>
-                  ${editable ? `
-                    <div class="flex items-center gap-0.5 sm:gap-1">
-                      <button type="button" onclick="openHugasModal('${h.id}')" class="px-1.5 py-0.5 sm:px-2 sm:py-1 rounded-lg bg-slate-100 hover:bg-blue-100 text-blue-700 text-[10px] sm:text-[11px] font-bold">Edit</button>
-                      <button type="button" onclick="deleteHugasRecord('${h.id}')" class="px-1.5 py-0.5 sm:px-2 sm:py-1 rounded-lg bg-slate-100 hover:bg-red-100 text-red-600 text-[10px] sm:text-[11px] font-bold">×</button>
-                    </div>
-                  ` : ''}
-                </div>
-              </div>
-            `;
-          }).join('');
-        }
-      }
-
-      renderCalendarAndEvents();
-    }
-
-    window.openHugasModal = function(hugasId = null, defaultDate = null) {
+    window.toggleHugas = function(id) {
       if (!canEditHugas()) {
-        showToast('Only Committee Head (FCC), Admin (Teacher), or Developer can assign or edit Hugas.', 'error');
+        showToast('Only Committee Head (FCC), Admin (Teacher), or Developer can edit Hugas schedules.', 'error');
+        renderHugas();
+        return;
+      }
+      const item = appState.hugas.find(h => h.id === id);
+      if (item) {
+        item.done = !item.done;
+        saveState();
+        renderHugas();
+        showToast(`${item.shift} Hugas (${item.members}) marked ${item.done ? 'Done' : 'Pending'}.`);
+      }
+    };
+
+    window.openHugasModal = function(hugasId = null, prefillDate = null, prefillShift = null) {
+      if (!canEditHugas()) {
+        showToast('Only Committee Head (FCC), Admin (Teacher), or Developer can edit Hugas schedules.', 'error');
         return;
       }
       const modal = document.getElementById('hugas-editor-modal');
@@ -4288,21 +4354,21 @@ self.addEventListener('fetch', (event) => {
       const doneInput = document.getElementById('hugas-input-done');
 
       if (hugasId) {
-        const item = appState.hugas.find(h => h.id === hugasId);
-        if (!item) return;
+        const entry = appState.hugas.find(h => h.id === hugasId);
+        if (!entry) return;
         titleEl.textContent = 'Edit Daily Hugas Assignment';
-        idInput.value = item.id;
-        dateInput.value = item.date || getTodayIsoString();
-        shiftInput.value = item.shift || 'Breakfast';
-        batchInput.value = item.batch || 'Batch 36';
-        membersInput.value = item.members || '';
-        doneInput.checked = !!item.done;
+        idInput.value = entry.id;
+        dateInput.value = entry.date || selectedHugasDate;
+        shiftInput.value = entry.shift || 'Breakfast';
+        batchInput.value = entry.batch || 'Batch 37';
+        membersInput.value = entry.members || '';
+        doneInput.checked = !!entry.done;
       } else {
         titleEl.textContent = 'Assign Daily Hugas Duty';
         idInput.value = '';
-        dateInput.value = defaultDate || selectedHugasDate || getTodayIsoString();
-        shiftInput.value = 'Breakfast';
-        batchInput.value = 'Batch 36';
+        dateInput.value = prefillDate || selectedHugasDate || getLocalTodayIso();
+        shiftInput.value = prefillShift || 'Breakfast';
+        batchInput.value = 'Batch 37';
         membersInput.value = '';
         doneInput.checked = false;
       }
@@ -4316,132 +4382,356 @@ self.addEventListener('fetch', (event) => {
 
     document.getElementById('hugas-editor-form').addEventListener('submit', (e) => {
       e.preventDefault();
-      if (!canEditHugas()) return;
+      if (!canEditHugas()) {
+        showToast('Only Committee Head (FCC), Admin (Teacher), or Developer can edit Hugas schedules.', 'error');
+        return;
+      }
+      const editId = document.getElementById('hugas-edit-id').value;
+      const dateVal = document.getElementById('hugas-input-date').value;
+      const shiftVal = document.getElementById('hugas-input-shift').value;
+      const batchVal = document.getElementById('hugas-input-batch').value;
+      const membersVal = document.getElementById('hugas-input-members').value.trim();
+      const doneVal = document.getElementById('hugas-input-done').checked;
 
-      const id = document.getElementById('hugas-edit-id').value;
-      const date = document.getElementById('hugas-input-date').value;
-      const shift = document.getElementById('hugas-input-shift').value;
-      const batch = document.getElementById('hugas-input-batch').value;
-      const members = document.getElementById('hugas-input-members').value.trim();
-      const done = document.getElementById('hugas-input-done').checked;
-
-      if (!date || !members) {
+      if (!dateVal || !membersVal) {
         showToast('Please select a date and enter the assigned Hugas persons.', 'error');
         return;
       }
 
-      const day = getDayNameFromIso(date);
+      const dObj = new Date(dateVal + 'T00:00:00');
+      const weekdayName = HUGAS_WEEKDAYS[dObj.getDay()] || 'Duty';
 
-      if (id) {
-        const existing = appState.hugas.find(h => h.id === id);
-        if (existing) {
-          existing.date = date;
-          existing.day = day;
-          existing.shift = shift;
-          existing.batch = batch;
-          existing.members = members;
-          existing.done = done;
+      if (editId) {
+        const idx = appState.hugas.findIndex(h => h.id === editId);
+        if (idx !== -1) {
+          appState.hugas[idx] = {
+            ...appState.hugas[idx],
+            date: dateVal,
+            day: weekdayName,
+            shift: shiftVal,
+            batch: batchVal,
+            members: membersVal,
+            done: doneVal
+          };
+          showToast(`Updated ${shiftVal} Hugas for ${formatCalendarDate(dateVal)}.`);
         }
-        showToast('Hugas assignment updated!');
       } else {
-        appState.hugas.push({
-          id: 'h_' + Date.now(),
-          date,
-          day,
-          shift,
-          batch,
-          members,
-          done
-        });
-        showToast(`Assigned ${members} to ${shift} Hugas!`);
+        const existingShiftIdx = appState.hugas.findIndex(h => h.date === dateVal && h.shift === shiftVal);
+        if (existingShiftIdx !== -1) {
+          appState.hugas[existingShiftIdx] = {
+            ...appState.hugas[existingShiftIdx],
+            day: weekdayName,
+            batch: batchVal,
+            members: membersVal,
+            done: doneVal
+          };
+          showToast(`Updated ${shiftVal} Hugas for ${formatCalendarDate(dateVal)}.`);
+        } else {
+          appState.hugas.push({
+            id: 'h_' + Date.now(),
+            date: dateVal,
+            day: weekdayName,
+            shift: shiftVal,
+            batch: batchVal,
+            members: membersVal,
+            done: doneVal
+          });
+          showToast(`Assigned ${membersVal} to ${shiftVal} Hugas!`);
+        }
       }
 
-      const [yr, mo] = date.split('-').map(Number);
-      if (yr && mo) {
-        hugasYear = yr;
-        hugasMonth = mo - 1;
-      }
-      selectedHugasDate = date;
-
-      saveState();
+      selectedHugasDate = dateVal;
+      hugasYear = dObj.getFullYear();
+      hugasMonth = dObj.getMonth();
+      saveState(true);
       closeHugasModal();
-      renderHugasAndEvents();
+      renderHugas();
     });
 
-    window.deleteHugasRecord = function(id) {
+    window.deleteHugas = function(id) {
       if (!canEditHugas()) {
-        showToast('Only Committee Head (FCC), Admin (Teacher), or Developer can remove Hugas assignments.', 'error');
+        showToast('Only Committee Head (FCC), Admin (Teacher), or Developer can delete Hugas assignments.', 'error');
         return;
       }
       appState.hugas = appState.hugas.filter(h => h.id !== id);
-      saveState();
-      renderHugasAndEvents();
+      saveState(true);
+      renderHugas();
       showToast('Hugas assignment removed.');
     };
 
-    window.toggleHugasDone = function(id) {
-      if (!canEditHugas()) {
-        showToast('Only Committee Head (FCC), Admin (Teacher), or Developer can update Hugas status.', 'error');
+    // =========================================================
+    // INTERACTIVE COHORT CALENDAR & EVENT PROGRESS REPORTS
+    // =========================================================
+    function formatCalendarDate(isoDate) {
+      if (!isoDate) return 'No Date';
+      const parts = isoDate.split('-');
+      if (parts.length !== 3) return isoDate;
+      const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    }
+
+    function renderEvents() {
+      const monthNames = [
+        'January', 'February', 'March', 'April', 'May', 'June',
+        'July', 'August', 'September', 'October', 'November', 'December'
+      ];
+      const monthLabel = document.getElementById('calendar-month-label');
+      if (monthLabel) {
+        monthLabel.textContent = `${monthNames[calendarMonth]} ${calendarYear}`;
+      }
+
+      const grid = document.getElementById('calendar-days-grid');
+      if (grid) {
+        const firstDayWeekday = new Date(calendarYear, calendarMonth, 1).getDay();
+        const daysInMonth = new Date(calendarYear, calendarMonth + 1, 0).getDate();
+        const today = new Date();
+        const todayIso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+
+        const eventsByDate = {};
+        appState.events.forEach(ev => {
+          if (!ev.date) return;
+          if (!eventsByDate[ev.date]) eventsByDate[ev.date] = [];
+          eventsByDate[ev.date].push(ev);
+        });
+
+        let cellsHtml = '';
+        for (let i = 0; i < firstDayWeekday; i++) {
+          cellsHtml += `<div class="min-h-[46px] sm:min-h-[68px] rounded-xl sm:rounded-2xl bg-slate-100/40 border border-transparent"></div>`;
+        }
+
+        for (let day = 1; day <= daysInMonth; day++) {
+          const isoDate = `${calendarYear}-${String(calendarMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+          const dayEvents = eventsByDate[isoDate] || [];
+          const isSelected = selectedCalendarDate === isoDate;
+          const isToday = todayIso === isoDate;
+
+          const baseCellClass = isSelected
+            ? 'bg-blue-600 text-white border-blue-600 shadow-md ring-2 ring-blue-300'
+            : dayEvents.length > 0
+            ? 'bg-white/95 hover:bg-blue-50/80 text-slate-900 border-blue-200/80 shadow-2xs'
+            : 'bg-white/60 hover:bg-white text-slate-700 border-slate-200/60';
+
+          const eventBadges = dayEvents.slice(0, 2).map(ev => {
+            const dotColor = ev.done ? 'bg-emerald-500' : (Number(ev.progress || 0) > 0 ? 'bg-amber-500' : 'bg-blue-600');
+            const pillText = isSelected ? 'bg-white/20 text-white' : 'bg-blue-50 text-blue-800';
+            return `
+              <div class="hidden sm:flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-bold truncate ${pillText}">
+                <span class="w-1.5 h-1.5 rounded-full shrink-0 ${isSelected ? 'bg-white' : dotColor}"></span>
+                <span class="truncate">${escapeHtml(ev.title)}</span>
+              </div>
+            `;
+          }).join('');
+
+          const mobileDots = dayEvents.length > 0 ? `
+            <div class="flex sm:hidden items-center gap-1 mt-0.5">
+              ${dayEvents.slice(0, 3).map(ev => {
+                const dotColor = ev.done ? 'bg-emerald-500' : (Number(ev.progress || 0) > 0 ? 'bg-amber-500' : 'bg-blue-600');
+                return `<span class="w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-white' : dotColor}"></span>`;
+              }).join('')}
+            </div>
+          ` : '';
+
+          cellsHtml += `
+            <button type="button" onclick="selectCalendarDate('${isoDate}')" class="min-h-[46px] sm:min-h-[68px] p-1 sm:p-2 rounded-xl sm:rounded-2xl border text-left flex flex-col justify-between transition ${baseCellClass}">
+              <div class="flex items-center justify-between w-full">
+                <span class="text-[11px] sm:text-xs font-extrabold ${isToday && !isSelected ? 'px-1 sm:px-1.5 py-0.5 rounded-full bg-emerald-600 text-white' : ''}">${day}</span>
+                ${dayEvents.length > 0 ? `<span class="text-[9px] sm:text-[10px] font-bold ${isSelected ? 'text-blue-100' : 'text-blue-600'}">${dayEvents.length}</span>` : ''}
+              </div>
+              ${mobileDots}
+              <div class="space-y-0.5 w-full mt-0.5">
+                ${eventBadges}
+              </div>
+            </button>
+          `;
+        }
+
+        grid.innerHTML = cellsHtml;
+      }
+
+      const monthPrefix = `${calendarYear}-${String(calendarMonth + 1).padStart(2, '0')}`;
+      const showAllBtn = document.getElementById('calendar-show-all-btn');
+      const headingEl = document.getElementById('selected-date-heading');
+
+      let visibleEvents = [];
+      if (selectedCalendarDate) {
+        visibleEvents = appState.events.filter(ev => ev.date === selectedCalendarDate);
+        if (headingEl) headingEl.textContent = `Events on ${formatCalendarDate(selectedCalendarDate)}`;
+        if (showAllBtn) showAllBtn.classList.remove('hidden');
+      } else {
+        visibleEvents = appState.events
+          .filter(ev => (ev.date || '').startsWith(monthPrefix))
+          .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+        if (headingEl) headingEl.textContent = `${monthNames[calendarMonth]} ${calendarYear} Events & Progress`;
+        if (showAllBtn) showAllBtn.classList.add('hidden');
+      }
+
+      const countBadge = document.getElementById('selected-events-count');
+      if (countBadge) countBadge.textContent = `${visibleEvents.length} Event${visibleEvents.length === 1 ? '' : 's'}`;
+
+      const list = document.getElementById('events-checklist');
+      if (!list) return;
+
+      if (visibleEvents.length === 0) {
+        list.innerHTML = `
+          <div class="ios-glass-subtle rounded-3xl p-6 text-center space-y-2">
+            <p class="text-xs font-bold text-slate-600">No events scheduled for this selection.</p>
+            ${isAdminOrSuper() ? `<button type="button" onclick="openEventModal(null, '${selectedCalendarDate || `${monthPrefix}-15`}')" class="px-4 py-1.5 rounded-full bg-blue-600 text-white text-xs font-bold">+ Schedule Event Here</button>` : ''}
+          </div>
+        `;
         return;
       }
-      const item = appState.hugas.find(h => h.id === id);
-      if (item) {
-        item.done = !item.done;
-        saveState();
-        renderHugasAndEvents();
+
+      const canManage = isAdminOrSuper();
+      list.innerHTML = visibleEvents.map(ev => {
+        const pct = ev.done ? 100 : Math.min(100, Math.max(0, Number(ev.progress || 0)));
+        const reportsCount = Array.isArray(ev.reports) ? ev.reports.length : 0;
+        const latestReport = reportsCount > 0 ? ev.reports[0] : null;
+        const statusBadge = ev.done
+          ? 'bg-emerald-100/90 text-emerald-800 border-emerald-200'
+          : pct > 0
+          ? 'bg-amber-100/90 text-amber-800 border-amber-200'
+          : 'bg-blue-100/90 text-blue-800 border-blue-200';
+        const statusText = ev.done ? 'Completed (100%)' : (pct > 0 ? `In Progress (${pct}%)` : 'Scheduled');
+
+        return `
+          <div class="ios-glass rounded-3xl p-4 space-y-3 border border-white/80">
+            <div class="flex items-start justify-between gap-2">
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold border ${statusBadge}">${statusText}</span>
+                  <span class="px-2 py-0.5 rounded-full bg-slate-200/80 text-slate-700 text-[10px] font-bold">${escapeHtml(ev.batch)}</span>
+                  <span class="text-[11px] font-bold text-blue-700">${formatCalendarDate(ev.date)}</span>
+                </div>
+                <h5 class="text-sm font-extrabold text-slate-900 ${ev.done ? 'line-through text-slate-500' : ''}">${escapeHtml(ev.title)}</h5>
+                <p class="text-xs text-slate-600 leading-relaxed">${escapeHtml(ev.desc)}</p>
+              </div>
+              ${canManage ? `
+                <div class="flex items-center gap-1 shrink-0">
+                  <button type="button" onclick="openEventModal('${ev.id}')" title="Edit Event" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-blue-100 text-slate-700 hover:text-blue-700 text-[11px] font-bold">Edit</button>
+                  <button type="button" onclick="deleteEventItem('${ev.id}')" title="Delete Event" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-red-100 text-slate-600 hover:text-red-700 text-[11px] font-bold">×</button>
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-[11px] font-bold text-slate-600">
+                <span>Completion Progress</span>
+                <span class="text-slate-900">${pct}%</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-slate-200/80 overflow-hidden">
+                <div class="h-full rounded-full transition-all duration-300 ${ev.done ? 'bg-emerald-500' : 'bg-gradient-to-r from-blue-600 to-emerald-500'}" style="width: ${pct}%"></div>
+              </div>
+            </div>
+
+            ${latestReport ? `
+              <div class="p-2.5 rounded-2xl bg-white/75 border border-slate-200/70 text-[11px] space-y-0.5">
+                <div class="flex items-center justify-between text-slate-500 font-semibold">
+                  <span>Latest Update • ${escapeHtml(latestReport.author)}</span>
+                  <span>${escapeHtml(latestReport.timestamp)}</span>
+                </div>
+                <p class="text-slate-800 font-medium">${escapeHtml(latestReport.note)}</p>
+              </div>
+            ` : ''}
+
+            <div class="pt-1 flex items-center justify-between gap-2 border-t border-slate-200/60">
+              <label class="flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer">
+                <input type="checkbox" ${ev.done ? 'checked' : ''} ${canManage ? '' : 'disabled'} onchange="toggleEvent('${ev.id}')" class="rounded text-emerald-600" />
+                <span>${ev.done ? 'Done' : 'Mark Done'}</span>
+              </label>
+              <button type="button" onclick="openProgressReportModal('${ev.id}')" class="px-3 py-1.5 rounded-full bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold transition">
+                ${canManage ? `+ Progress Report (${reportsCount})` : `View Reports (${reportsCount})`}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      renderLiveDutyBoard();
+    }
+
+    window.changeCalendarMonth = function(delta) {
+      calendarMonth += delta;
+      if (calendarMonth > 11) {
+        calendarMonth = 0;
+        calendarYear++;
+      } else if (calendarMonth < 0) {
+        calendarMonth = 11;
+        calendarYear--;
       }
+      selectedCalendarDate = null;
+      renderEvents();
     };
 
-    window.toggleEventDone = function(id) {
+    window.jumpCalendarToday = function() {
+      const now = new Date();
+      calendarYear = now.getFullYear();
+      calendarMonth = now.getMonth();
+      selectedCalendarDate = null;
+      renderEvents();
+    };
+
+    window.selectCalendarDate = function(isoDate) {
+      selectedCalendarDate = selectedCalendarDate === isoDate ? null : isoDate;
+      renderEvents();
+    };
+
+    window.clearCalendarDateFilter = function() {
+      selectedCalendarDate = null;
+      renderEvents();
+    };
+
+    window.toggleEvent = function(id) {
       if (!isAdminOrSuper()) {
-        showToast('Only Acad Head, Admin (Teacher), or Developer can check off calendar events.', 'error');
+        showToast('Acad Head, Admin (Teacher), or Developer role required to update event status.', 'error');
+        renderEvents();
         return;
       }
       const ev = appState.events.find(e => e.id === id);
       if (ev) {
         ev.done = !ev.done;
-        ev.progress = ev.done ? 100 : (ev.progress === 100 ? 0 : ev.progress);
+        if (ev.done) ev.progress = 100;
+        else if (ev.progress === 100) ev.progress = 50;
         saveState();
-        renderCalendarAndEvents();
+        renderEvents();
+        showToast(`${ev.title} marked ${ev.done ? '100% Completed' : 'In Progress'}.`);
       }
     };
 
-    // Calendar Event Add / Edit / Delete Modals (Acad Head & Above)
     window.openEventModal = function(eventId = null, defaultDate = null) {
       if (!isAdminOrSuper()) {
-        showToast('Only Acad Head, Admin (Teacher), or Developer can add or edit calendar events.', 'error');
+        showToast('Acad Head, Admin (Teacher), or Developer role required to manage calendar events.', 'error');
         return;
       }
       const modal = document.getElementById('event-editor-modal');
-      const titleEl = document.getElementById('event-modal-title');
-      const idInput = document.getElementById('event-edit-id');
-      const nameInput = document.getElementById('event-input-title');
+      const titleHeader = document.getElementById('event-modal-title');
+      const editIdInput = document.getElementById('event-edit-id');
+      const titleInput = document.getElementById('event-input-title');
       const dateInput = document.getElementById('event-input-date');
       const batchInput = document.getElementById('event-input-batch');
       const descInput = document.getElementById('event-input-desc');
-      const progInput = document.getElementById('event-input-progress');
+      const progressInput = document.getElementById('event-input-progress');
       const doneInput = document.getElementById('event-input-done');
 
       if (eventId) {
-        const ev = appState.events.find(e => e.id === eventId);
+        const ev = appState.events.find(item => item.id === eventId);
         if (!ev) return;
-        titleEl.textContent = 'Edit Calendar Event / Task';
-        idInput.value = ev.id;
-        nameInput.value = ev.title;
-        dateInput.value = normalizeEventDate(ev);
+        titleHeader.textContent = 'Edit Calendar Event / Task';
+        editIdInput.value = ev.id;
+        titleInput.value = ev.title;
+        dateInput.value = ev.date || '';
         batchInput.value = ev.batch || 'Batch 36 & 37';
         descInput.value = ev.desc || '';
-        progInput.value = ev.progress || 0;
+        progressInput.value = ev.done ? 100 : Number(ev.progress || 0);
         doneInput.checked = !!ev.done;
       } else {
-        titleEl.textContent = 'Add Calendar Event / Task';
-        idInput.value = '';
-        nameInput.value = '';
-        const fallbackDate = defaultDate || selectedCalendarDate || `${calendarYear}-${String(calendarMonth + 1).padStart(2, '0')}-01`;
+        titleHeader.textContent = 'Add Calendar Event / Task';
+        editIdInput.value = '';
+        titleInput.value = '';
+        const fallbackDate = defaultDate || selectedCalendarDate || `${calendarYear}-${String(calendarMonth + 1).padStart(2, '0')}-15`;
         dateInput.value = fallbackDate;
         batchInput.value = 'Batch 36 & 37';
         descInput.value = '';
-        progInput.value = 0;
+        progressInput.value = 0;
         doneInput.checked = false;
       }
 
@@ -4454,33 +4744,38 @@ self.addEventListener('fetch', (event) => {
 
     document.getElementById('event-editor-form').addEventListener('submit', (e) => {
       e.preventDefault();
-      if (!isAdminOrSuper()) return;
-
-      const id = document.getElementById('event-edit-id').value;
+      if (!isAdminOrSuper()) {
+        showToast('Acad Head, Admin (Teacher), or Developer role required.', 'error');
+        return;
+      }
+      const editId = document.getElementById('event-edit-id').value;
       const title = document.getElementById('event-input-title').value.trim();
       const date = document.getElementById('event-input-date').value;
       const batch = document.getElementById('event-input-batch').value;
       const desc = document.getElementById('event-input-desc').value.trim();
       const done = document.getElementById('event-input-done').checked;
-      let progress = Math.min(100, Math.max(0, parseInt(document.getElementById('event-input-progress').value || '0', 10)));
+      let progress = Math.min(100, Math.max(0, Number(document.getElementById('event-input-progress').value || 0)));
       if (done) progress = 100;
 
       if (!title || !date) {
-        showToast('Please enter both an event title and date.', 'error');
+        showToast('Please enter Event Title and Calendar Date.', 'error');
         return;
       }
 
-      if (id) {
-        const existing = appState.events.find(ev => ev.id === id);
-        if (existing) {
-          existing.title = title;
-          existing.date = date;
-          existing.batch = batch;
-          existing.desc = desc;
-          existing.progress = progress;
-          existing.done = done;
+      if (editId) {
+        const idx = appState.events.findIndex(item => item.id === editId);
+        if (idx !== -1) {
+          appState.events[idx] = {
+            ...appState.events[idx],
+            title,
+            date,
+            batch,
+            desc,
+            progress,
+            done
+          };
+          showToast('Calendar event updated!');
         }
-        showToast('Calendar event updated!');
       } else {
         appState.events.push({
           id: 'ev_' + Date.now(),
@@ -4492,62 +4787,50 @@ self.addEventListener('fetch', (event) => {
           done,
           reports: []
         });
-        showToast('New event added to calendar!');
+        showToast('Event added to Cohort Calendar!');
       }
 
-      const [yr, mo] = date.split('-').map(Number);
-      if (yr && mo) {
-        calendarYear = yr;
-        calendarMonth = mo - 1;
+      const parts = date.split('-');
+      if (parts.length === 3) {
+        calendarYear = Number(parts[0]);
+        calendarMonth = Number(parts[1]) - 1;
+        selectedCalendarDate = date;
       }
 
       saveState();
       closeEventModal();
-      renderCalendarAndEvents();
+      renderEvents();
     });
 
-    window.deleteCalendarEvent = function(id) {
-      if (!isAdminOrSuper()) return;
-      appState.events = appState.events.filter(e => e.id !== id);
+    window.deleteEventItem = function(eventId) {
+      if (!isAdminOrSuper()) {
+        showToast('Acad Head, Admin (Teacher), or Developer role required.', 'error');
+        return;
+      }
+      appState.events = appState.events.filter(item => item.id !== eventId);
       saveState();
-      renderCalendarAndEvents();
-      showToast('Calendar event removed.');
+      renderEvents();
+      showToast('Event removed from calendar.');
     };
 
-    // Event Progress Report Modal (Acad Head & Above)
     window.openProgressReportModal = function(eventId) {
-      const ev = appState.events.find(e => e.id === eventId);
+      const ev = appState.events.find(item => item.id === eventId);
       if (!ev) return;
-
       document.getElementById('progress-event-id').value = ev.id;
       document.getElementById('progress-modal-event-title').textContent = ev.title;
-      document.getElementById('progress-modal-event-meta').textContent = `${formatDisplayDate(ev.date)} • ${ev.batch || 'Batch 36 & 37'} • Current Progress: ${ev.progress || 0}%`;
+      document.getElementById('progress-modal-event-meta').textContent = `${formatCalendarDate(ev.date)} • ${ev.batch} • Current Progress: ${ev.done ? 100 : Number(ev.progress || 0)}%`;
 
+      const pct = ev.done ? 100 : Number(ev.progress || 0);
       const rangeInput = document.getElementById('progress-percent-range');
       const rangeLabel = document.getElementById('progress-percent-label');
+      if (rangeInput && rangeLabel) {
+        rangeInput.value = pct;
+        rangeLabel.textContent = `${pct}%`;
+      }
       const completeCheck = document.getElementById('progress-mark-complete');
-      if (rangeInput && rangeLabel && completeCheck) {
-        rangeInput.value = ev.progress || 0;
-        rangeLabel.textContent = `${ev.progress || 0}%`;
-        completeCheck.checked = !!ev.done;
-      }
+      if (completeCheck) completeCheck.checked = !!ev.done;
 
-      const listEl = document.getElementById('progress-reports-list');
-      const reports = Array.isArray(ev.reports) ? ev.reports : [];
-      if (reports.length === 0) {
-        listEl.innerHTML = `<div class="p-4 rounded-2xl bg-slate-100/80 text-center text-xs text-slate-500">No progress reports posted yet for this event.</div>`;
-      } else {
-        listEl.innerHTML = reports.slice().reverse().map(rep => `
-          <div class="p-3 rounded-2xl bg-white/85 border border-slate-200/80 space-y-1">
-            <div class="flex items-center justify-between gap-2 text-[11px]">
-              <span class="font-extrabold text-slate-900">${escapeHtml(rep.author)}</span>
-              <span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 font-bold">${rep.progress}% • ${escapeHtml(rep.timestamp)}</span>
-            </div>
-            <p class="text-xs text-slate-700 leading-relaxed">${escapeHtml(rep.note)}</p>
-          </div>
-        `).join('');
-      }
-
+      renderProgressReportsList(ev);
       document.getElementById('event-progress-modal').classList.remove('hidden');
     };
 
@@ -4555,170 +4838,173 @@ self.addEventListener('fetch', (event) => {
       document.getElementById('event-progress-modal').classList.add('hidden');
     };
 
+    function renderProgressReportsList(ev) {
+      const listEl = document.getElementById('progress-reports-list');
+      if (!listEl) return;
+      const reports = Array.isArray(ev.reports) ? ev.reports : [];
+      if (reports.length === 0) {
+        listEl.innerHTML = `<p class="text-xs text-slate-400 italic text-center py-6">No progress reports logged yet for this event.</p>`;
+        return;
+      }
+      listEl.innerHTML = reports.map(rep => `
+        <div class="p-3 rounded-2xl bg-white/85 border border-slate-200/80 space-y-1">
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="font-extrabold text-slate-900">${escapeHtml(rep.author)}</span>
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 font-bold">${rep.progress}%</span>
+              <span class="text-slate-500">${escapeHtml(rep.timestamp)}</span>
+            </div>
+          </div>
+          <p class="text-xs text-slate-700 leading-relaxed">${escapeHtml(rep.note)}</p>
+        </div>
+      `).join('');
+    }
+
     document.getElementById('progress-report-form').addEventListener('submit', (e) => {
       e.preventDefault();
       if (!isAdminOrSuper()) {
-        showToast('Only Acad Head, Admin (Teacher), or Developer can submit progress reports.', 'error');
+        showToast('Acad Head, Admin (Teacher), or Developer role required to post progress reports.', 'error');
         return;
       }
-
       const eventId = document.getElementById('progress-event-id').value;
       const note = document.getElementById('progress-report-note').value.trim();
-      const markComplete = document.getElementById('progress-mark-complete').checked;
-      let progress = parseInt(document.getElementById('progress-percent-range').value || '0', 10);
-      if (markComplete) progress = 100;
+      const markDone = document.getElementById('progress-mark-complete').checked;
+      let progress = Number(document.getElementById('progress-percent-range').value || 0);
+      if (markDone) progress = 100;
+
+      if (!note) return;
 
       const ev = appState.events.find(item => item.id === eventId);
-      if (!ev || !note) return;
+      if (!ev) return;
 
       if (!Array.isArray(ev.reports)) ev.reports = [];
-      ev.reports.push({
+      ev.reports.unshift({
         id: 'rep_' + Date.now(),
         author: currentUser ? `${currentUser.fullName} (${formatRoleLabel(currentUser.role)})` : 'Acad Head',
         note,
         progress,
-        timestamp: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+        timestamp: new Date().toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
       });
       ev.progress = progress;
-      ev.done = markComplete || progress >= 100;
+      ev.done = markDone || progress >= 100;
 
       document.getElementById('progress-report-note').value = '';
       saveState();
-      renderCalendarAndEvents();
-      openProgressReportModal(eventId);
-      showToast('Progress report posted & synced!');
+      renderProgressReportsList(ev);
+      document.getElementById('progress-modal-event-meta').textContent = `${formatCalendarDate(ev.date)} • ${ev.batch} • Current Progress: ${ev.progress}%`;
+      renderEvents();
+      showToast('Progress report logged & synced!');
     });
 
     // =========================================================
-    // MODULE 4.5: USER & ROLE MANAGEMENT (ACAD HEAD / ADMIN / SUPER ADMIN)
+    // RENDER MODULE 4.5: USERS & ROLE MANAGEMENT (ADMIN / SUPER)
     // =========================================================
-    window.updateOwnPassword = async function() {
-      if (!currentUser) return;
-      const input = document.getElementById('self-new-password-input');
-      const newPass = (input ? input.value : '').trim();
-      if (!newPass || newPass.length < 4) {
-        showToast('Please enter a new password/PIN (at least 4 characters).', 'error');
-        return;
-      }
-      const target = (usersState.users || []).find(u => u.id === currentUser.id);
-      if (!target) {
-        showToast('Active user record not found.', 'error');
-        return;
-      }
-      target.password = newPass;
-      input.value = '';
-      await saveUsersState(true);
-      renderUsersTable();
-    };
-
-    window.editUserPassword = async function(userId) {
-      const target = (usersState.users || []).find(u => u.id === userId);
-      if (!target) return;
-      const canManageRow =
-        isSuperAdmin() ||
-        (isTeacherOrSuper() && ['acadhead', 'coreleader', ...COMMITTEE_ROLES, 'user'].includes(target.role)) ||
-        (canManageUsersAndCredentials() && ['coreleader', ...COMMITTEE_ROLES, 'user'].includes(target.role));
-      if (!canManageRow) {
-        showToast('You do not have permission to edit this password.', 'error');
-        return;
-      }
-      const input = document.getElementById(`pwd-input-${userId}`);
-      const newPass = (input ? input.value : '').trim();
-      if (!newPass || newPass.length < 4) {
-        showToast('Password/PIN must be at least 4 characters.', 'error');
-        return;
-      }
-      target.password = newPass;
-      await saveUsersState(true);
-      renderUsersTable();
-    };
-
     function renderUsersTable() {
       const tbody = document.getElementById('users-table-body');
       if (!tbody) return;
-      const users = usersState.users || [];
+      if (!canManageUsersAndCredentials()) {
+        tbody.innerHTML = '';
+        return;
+      }
 
-      tbody.innerHTML = users.map(u => {
-        const badgeStyle =
-          u.role === 'superadmin'
-            ? 'bg-slate-200/90 text-slate-800 border-slate-300'
-            : u.role === 'admin'
-            ? 'bg-indigo-100/90 text-indigo-800 border-indigo-200'
-            : u.role === 'coreleader'
-            ? 'bg-purple-100/90 text-purple-800 border-purple-200'
-            : COMMITTEE_ROLES.includes(u.role)
-            ? 'bg-teal-100/90 text-teal-800 border-teal-200'
-            : u.role === 'acadhead'
-            ? 'bg-blue-100/90 text-blue-800 border-blue-200'
-            : 'bg-emerald-100/90 text-emerald-800 border-emerald-200';
+      const viewerIsSuper = isSuperAdmin();
+      const viewerIsTeacher = currentUser && currentUser.role === 'admin';
+      const viewerIsAcadHead = currentUser && currentUser.role === 'acadhead';
 
-        const canManageRow =
-          isSuperAdmin() ||
-          (isTeacherOrSuper() && ['acadhead', 'coreleader', ...COMMITTEE_ROLES, 'user'].includes(u.role)) ||
-          (canManageUsersAndCredentials() && ['coreleader', ...COMMITTEE_ROLES, 'user'].includes(u.role));
+      tbody.innerHTML = (usersState.users || []).map(u => {
+        const isRowSuper = u.role === 'superadmin';
+        const isRowTeacher = u.role === 'admin';
+        const isRowCoreLeader = u.role === 'coreleader';
+        const isRowCommitteeHead = COMMITTEE_ROLES.includes(u.role);
+        const isRowAcadHead = u.role === 'acadhead';
         const isSelf = currentUser && currentUser.id === u.id;
-        const canCycleRole =
+
+        const roleBadge = isRowSuper
+          ? 'bg-slate-700 text-white'
+          : isRowTeacher
+          ? 'bg-indigo-100 text-indigo-800 border border-indigo-200'
+          : isRowCoreLeader
+          ? 'bg-purple-100 text-purple-800 border border-purple-200'
+          : isRowCommitteeHead
+          ? 'bg-teal-100 text-teal-800 border border-teal-200'
+          : isRowAcadHead
+          ? 'bg-blue-100 text-blue-800 border border-blue-200'
+          : 'bg-emerald-100 text-emerald-800 border border-emerald-200';
+
+        // Hierarchy permissions:
+        // - Developer (superadmin): can manage all accounts & roles
+        // - Admin (Teacher): can manage Scholars, Committee Heads, Core Leaders, and Acad Heads (cannot edit/delete Developer or other Teachers unless self)
+        // - Acad Head: can only manage Scholars (user) and self
+        const canEditRow =
+          viewerIsSuper ||
+          isSelf ||
+          (viewerIsTeacher && !isRowSuper && !isRowTeacher) ||
+          (viewerIsAcadHead && !isRowSuper && !isRowTeacher && !isRowCoreLeader && !isRowCommitteeHead && !isRowAcadHead);
+
+        const canDeleteRow =
           !isSelf &&
-          (isSuperAdmin() || (isTeacherOrSuper() && ['acadhead', 'coreleader', ...COMMITTEE_ROLES, 'user'].includes(u.role)));
+          (viewerIsSuper ||
+            (viewerIsTeacher && !isRowSuper && !isRowTeacher) ||
+            (viewerIsAcadHead && !isRowSuper && !isRowTeacher && !isRowCoreLeader && !isRowCommitteeHead && !isRowAcadHead));
 
         return `
           <tr class="hover:bg-white/60 transition">
-            <td class="py-3 px-4 font-bold text-slate-900">${escapeHtml(u.fullName)} ${isSelf ? '<span class="text-[10px] text-blue-600">(You)</span>' : ''}</td>
+            <td class="py-3 px-4 font-bold text-slate-900">
+              ${escapeHtml(u.fullName)}
+              ${isSelf ? '<span class="ml-1.5 px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 text-[10px]">You</span>' : ''}
+            </td>
             <td class="py-3 px-4 font-mono text-xs text-slate-700">${escapeHtml(u.username)}</td>
-            <td class="py-3 px-4 text-xs text-slate-600">${escapeHtml(u.batch)}</td>
+            <td class="py-3 px-4 text-xs font-semibold text-slate-700">${escapeHtml(u.batch)}</td>
             <td class="py-3 px-4">
-              ${canCycleRole ? `
-                <button onclick="cycleUserRole('${u.id}')" title="Tap to change role" class="px-3 py-1 rounded-full border text-xs font-bold ${badgeStyle}">
-                  ${formatRoleLabel(u.role)} ↻
-                </button>
-              ` : `
-                <span class="px-3 py-1 rounded-full border text-xs font-bold ${badgeStyle}">
-                  ${formatRoleLabel(u.role)}
-                </span>
-              `}
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${roleBadge}">${formatRoleLabel(u.role)}</span>
             </td>
-            <td class="py-3 px-4 font-mono text-xs text-slate-500">
-              ${canManageRow ? `
-                <div class="flex items-center gap-1.5">
-                  <input id="pwd-input-${u.id}" type="text" value="${escapeHtml(u.password)}" class="w-28 rounded-xl border border-slate-300/90 px-2.5 py-1 text-xs font-mono text-slate-900 bg-white focus:outline-none focus:border-blue-500" />
-                  <button type="button" onclick="editUserPassword('${u.id}')" class="px-2.5 py-1 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold">Save</button>
-                </div>
-              ` : '••••••'}
-            </td>
-            <td class="py-3 px-4 text-right">
-              ${canManageRow && !isSelf ? `
-                <button onclick="deleteUserAccount('${u.id}')" class="text-xs font-bold text-red-600 hover:underline">Remove</button>
-              ` : `<span class="text-[11px] text-slate-400">Protected</span>`}
+            <td class="py-3 px-4 font-mono text-xs text-slate-600">${canEditRow ? escapeHtml(u.password) : '••••••'}</td>
+            <td class="py-3 px-4 text-right whitespace-nowrap space-x-2">
+              ${canEditRow ? `
+                <button onclick="resetUserPassword('${u.id}')" class="text-xs font-semibold text-slate-700 hover:underline">Change PIN</button>
+              ` : ''}
+              ${canEditRow && !isSelf && !(viewerIsAcadHead && !viewerIsTeacher && !viewerIsSuper) ? `
+                <button onclick="toggleUserRole('${u.id}')" class="text-xs font-semibold text-blue-600 hover:underline">Change Role</button>
+              ` : ''}
+              ${canDeleteRow ? `
+                <button onclick="deleteUserAccount('${u.id}')" class="text-xs font-semibold text-red-500 hover:underline">Remove</button>
+              ` : ''}
+              ${!canEditRow ? '<span class="text-[11px] text-slate-400">Protected</span>' : ''}
             </td>
           </tr>
         `;
       }).join('');
     }
 
-    document.getElementById('create-user-btn').addEventListener('click', () => {
-      if (!canManageUsersAndCredentials()) return;
+    document.getElementById('create-user-btn').addEventListener('click', async () => {
+      if (!canManageUsersAndCredentials()) {
+        showToast('Acad Head, Admin (Teacher), or Developer role required.', 'error');
+        return;
+      }
       const fullName = document.getElementById('new-user-fullname').value.trim();
       const username = document.getElementById('new-user-username').value.trim().toLowerCase();
       const password = document.getElementById('new-user-password').value.trim();
       const batch = document.getElementById('new-user-batch').value;
-      const requestedRole = document.getElementById('new-user-role').value;
-      const allowedTeacherRoles = ['acadhead', 'coreleader', ...COMMITTEE_ROLES, 'user'];
-      const allowedAcadRoles = ['coreleader', ...COMMITTEE_ROLES, 'user'];
-      const role = isSuperAdmin()
-        ? requestedRole
-        : isTeacherOrSuper() && allowedTeacherRoles.includes(requestedRole)
-        ? requestedRole
-        : allowedAcadRoles.includes(requestedRole)
-        ? requestedRole
-        : 'user';
+      const role = document.getElementById('new-user-role').value;
 
       if (!fullName || !username || !password) {
-        showToast('Please complete Full Name, Username, and PIN/Password.', 'error');
+        showToast('Please enter Full Name, Username, and PIN/Password.', 'error');
         return;
       }
-
+      if (!isSuperAdmin() && role === 'superadmin') {
+        showToast('Only a Developer can create another Developer.', 'error');
+        return;
+      }
+      if (!isTeacherOrSuper() && role === 'admin') {
+        showToast('Only a Developer can assign the Admin (Teacher) role.', 'error');
+        return;
+      }
+      if (!isTeacherOrSuper() && (role === 'acadhead' || role === 'coreleader' || COMMITTEE_ROLES.includes(role))) {
+        showToast('Only Admin (Teacher) or Developer can assign Acad Head, Core Leader, or Committee Head roles.', 'error');
+        return;
+      }
       if ((usersState.users || []).some(u => u.username.toLowerCase() === username)) {
-        showToast('That username already exists.', 'error');
+        showToast('Username already exists. Choose a unique username.', 'error');
         return;
       }
 
@@ -4730,71 +5016,127 @@ self.addEventListener('fetch', (event) => {
         batch,
         role
       });
-      saveUsersState(true);
+
       document.getElementById('new-user-fullname').value = '';
       document.getElementById('new-user-username').value = '';
       document.getElementById('new-user-password').value = '';
+
+      await saveUsersState(true);
       renderUsersTable();
     });
 
-    window.cycleUserRole = function(userId) {
-      if (!isTeacherOrSuper()) {
-        showToast('Only Admin (Teacher) or Developer can change roles.', 'error');
-        return;
-      }
-      const target = (usersState.users || []).find(u => u.id === userId);
+    window.toggleUserRole = async function(id) {
+      if (!canManageUsersAndCredentials()) return;
+      const target = (usersState.users || []).find(u => u.id === id);
       if (!target) return;
-      if (!isSuperAdmin() && (target.role === 'admin' || target.role === 'superadmin')) {
-        showToast('Only Developer can modify Admin or Developer accounts.', 'error');
+      if (target.role === 'superadmin' && !isSuperAdmin()) {
+        showToast('Developer account cannot be modified.', 'error');
         return;
       }
-      const roles = isSuperAdmin()
-        ? ['user', ...COMMITTEE_ROLES, 'coreleader', 'acadhead', 'admin', 'superadmin']
-        : ['user', ...COMMITTEE_ROLES, 'coreleader', 'acadhead'];
-      target.role = roles[(roles.indexOf(target.role) + 1) % roles.length];
-      saveUsersState(true);
+      if (target.role === 'admin' && !isSuperAdmin()) {
+        showToast('Only a Developer can change an Admin (Teacher) role.', 'error');
+        return;
+      }
+      if ((target.role === 'acadhead' || target.role === 'coreleader' || COMMITTEE_ROLES.includes(target.role)) && !isTeacherOrSuper()) {
+        showToast('Only Admin (Teacher) or Developer can change this role.', 'error');
+        return;
+      }
+
+      // Role promotion cycle per permission tier
+      let cycleOrder = ['user'];
+      if (isSuperAdmin()) {
+        cycleOrder = ['user', 'committeehead', 'committee_ddc', 'committee_mec', 'committee_shc', 'committee_ppc', 'coreleader', 'acadhead', 'admin', 'superadmin'];
+      } else if (isTeacherOrSuper()) {
+        cycleOrder = ['user', 'committeehead', 'committee_ddc', 'committee_mec', 'committee_shc', 'committee_ppc', 'coreleader', 'acadhead'];
+      }
+
+      const nextIdx = (cycleOrder.indexOf(target.role) + 1) % cycleOrder.length;
+      target.role = cycleOrder[nextIdx];
+      await saveUsersState(true);
       renderUsersTable();
+      showToast(`${target.fullName} is now ${formatRoleLabel(target.role)}.`);
     };
 
-    window.deleteUserAccount = function(userId) {
+    window.resetUserPassword = async function(id) {
       if (!canManageUsersAndCredentials()) return;
-      const target = (usersState.users || []).find(u => u.id === userId);
+      const target = (usersState.users || []).find(u => u.id === id);
       if (!target) return;
-      if (!isSuperAdmin()) {
-        if (isTeacherOrSuper() && !['acadhead', 'coreleader', ...COMMITTEE_ROLES, 'user'].includes(target.role)) {
-          showToast('Only Developer can remove Admin or Developer accounts.', 'error');
-          return;
-        }
-        if (!isTeacherOrSuper() && !['coreleader', ...COMMITTEE_ROLES, 'user'].includes(target.role)) {
-          showToast('Acad Heads can only remove Scholar, Committee Head, or Core Leader accounts.', 'error');
-          return;
-        }
+      const isSelf = currentUser && currentUser.id === target.id;
+      if (target.role === 'superadmin' && !isSuperAdmin()) {
+        showToast('Developer PIN is protected.', 'error');
+        return;
       }
-      usersState.users = usersState.users.filter(u => u.id !== userId);
-      saveUsersState(true);
+      if (target.role === 'admin' && !isSuperAdmin() && !isSelf) {
+        showToast('Only a Developer can change another Teacher PIN.', 'error');
+        return;
+      }
+      if ((target.role === 'acadhead' || target.role === 'coreleader' || COMMITTEE_ROLES.includes(target.role)) && !isTeacherOrSuper() && !isSelf) {
+        showToast('Only Admin (Teacher) or Developer can reset this PIN.', 'error');
+        return;
+      }
+
+      const newPass = window.prompt(`Enter new PIN / Password for ${target.fullName} (${target.username}):`, target.password);
+      if (!newPass || !newPass.trim()) return;
+      target.password = newPass.trim();
+      await saveUsersState(true);
+      renderUsersTable();
+      showToast(`Password updated & saved to gbf-ttc/users.json!`);
+    };
+
+    window.updateOwnPassword = async function() {
+      if (!currentUser) return;
+      const input = document.getElementById('self-new-password-input');
+      const newPass = (input ? input.value : '').trim();
+      if (!newPass) {
+        showToast('Please enter your new password / PIN first.', 'error');
+        return;
+      }
+      const target = (usersState.users || []).find(u => u.id === currentUser.id);
+      if (!target) {
+        showToast('Active user record not found.', 'error');
+        return;
+      }
+      target.password = newPass;
+      if (input) input.value = '';
+      await saveUsersState(true);
+      renderUsersTable();
+      showToast('Your password was updated & synced to gbf-ttc/users.json!');
+    };
+
+    window.deleteUserAccount = async function(id) {
+      if (!canManageUsersAndCredentials()) return;
+      const target = (usersState.users || []).find(u => u.id === id);
+      if (!target) return;
+      if (target.role === 'superadmin' && !isSuperAdmin()) {
+        showToast('Developer account cannot be removed.', 'error');
+        return;
+      }
+      if (target.role === 'admin' && !isSuperAdmin()) {
+        showToast('Only a Developer can remove an Admin (Teacher) account.', 'error');
+        return;
+      }
+      if ((target.role === 'acadhead' || target.role === 'coreleader' || COMMITTEE_ROLES.includes(target.role)) && !isTeacherOrSuper()) {
+        showToast('Only Admin (Teacher) or Developer can remove this account.', 'error');
+        return;
+      }
+      if (currentUser && target.id === currentUser.id) {
+        showToast('You cannot delete your currently signed-in account.', 'error');
+        return;
+      }
+      usersState.users = usersState.users.filter(u => u.id !== id);
+      await saveUsersState(true);
       renderUsersTable();
       showToast(`Removed account ${target.username}.`);
     };
 
     // =========================================================
-    // SYNC / BACKUP JSON MODAL & CLIPBOARD HELPERS
+    // JSON BACKUP / SYNC MODAL & DEVELOPER CODE COPY
     // =========================================================
     const syncModal = document.getElementById('sync-modal');
     const syncTextarea = document.getElementById('sync-json-textarea');
 
-    function buildFullBackupPayload() {
-      const payload = {
-        ...appState
-      };
-      if (canManageUsersAndCredentials()) {
-        payload.users = usersState.users || [];
-        payload.usersUpdatedAt = usersState.updatedAt || Date.now();
-      }
-      return payload;
-    }
-
     document.getElementById('open-sync-btn').addEventListener('click', () => {
-      syncTextarea.value = JSON.stringify(buildFullBackupPayload(), null, 2);
+      syncTextarea.value = JSON.stringify({ workspace: appState, accounts: usersState }, null, 2);
       syncModal.classList.remove('hidden');
     });
 
@@ -4804,184 +5146,77 @@ self.addEventListener('fetch', (event) => {
 
     document.getElementById('copy-json-btn').addEventListener('click', () => {
       syncTextarea.select();
-      document.execCommand('copy');
-      showToast('Workspace & Users JSON copied to clipboard!');
+      navigator.clipboard?.writeText(syncTextarea.value);
+      showToast('Workspace & Accounts JSON copied to clipboard.');
     });
 
     document.getElementById('download-json-btn').addEventListener('click', () => {
-      const blob = new Blob([JSON.stringify(buildFullBackupPayload(), null, 2)], { type: 'application/json' });
+      const blob = new Blob([syncTextarea.value], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'gbfttc-batch36-37-full-backup.json';
+      a.download = `gbfttc-batch36-37-hub-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       URL.revokeObjectURL(url);
-      showToast('Backup file downloaded!');
+      showToast('JSON backup file downloaded.');
     });
 
     document.getElementById('import-json-btn').addEventListener('click', async () => {
+      if (!isAdminOrSuper()) {
+        showToast('Acad Head, Admin (Teacher), or Developer role required to import JSON snapshots.', 'error');
+        return;
+      }
       try {
         const parsed = JSON.parse(syncTextarea.value);
-        if (!parsed.students || !parsed.posts) {
-          throw new Error('Invalid format');
+        if (parsed && parsed.workspace && parsed.workspace.students && parsed.workspace.posts) {
+          appState = parsed.workspace;
+          saveState();
+          if (parsed.accounts && Array.isArray(parsed.accounts.users) && isSuperAdmin()) {
+            usersState = parsed.accounts;
+            await saveUsersState(false);
+          }
+          renderAll();
+          syncModal.classList.add('hidden');
+          showToast('Snapshot loaded and synced!');
+        } else if (parsed && parsed.students && parsed.posts) {
+          appState = parsed;
+          saveState();
+          renderAll();
+          syncModal.classList.add('hidden');
+          showToast('Workspace JSON loaded and synced!');
+        } else {
+          showToast('Invalid JSON structure.', 'error');
         }
-        const importedUsers = Array.isArray(parsed.users) ? parsed.users : null;
-        delete parsed.users;
-        delete parsed.usersUpdatedAt;
-
-        appState = parsed;
-        saveState();
-
-        if (importedUsers && canManageUsersAndCredentials()) {
-          usersState.users = importedUsers;
-          await saveUsersState(false);
-        }
-
-        renderAll();
-        syncModal.classList.add('hidden');
-        showToast(importedUsers && canManageUsersAndCredentials() ? 'Workspace & Users synced from JSON!' : 'Workspace synced from JSON!');
       } catch (e) {
-        showToast('Invalid JSON format. Please check and try again.', 'error');
+        showToast('Invalid JSON format. Please check syntax.', 'error');
       }
     });
 
     document.getElementById('reset-default-btn').addEventListener('click', () => {
+      if (!isSuperAdmin()) {
+        showToast('Developer access required to reset default data.', 'error');
+        return;
+      }
       appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
       saveState();
       renderAll();
       syncModal.classList.add('hidden');
-      showToast('Reset to original Batch 36 & 37 report data.');
+      showToast('Reset to default Batch 36 & 37 dataset.');
     });
 
-    // Copy buttons for Vercel PWA setup files
     document.querySelectorAll('.copy-code-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        const codeEl = document.getElementById(btn.dataset.copyTarget);
-        const tempInput = document.createElement('textarea');
-        tempInput.value = codeEl.textContent;
-        document.body.appendChild(tempInput);
-        tempInput.select();
-        document.execCommand('copy');
-        document.body.removeChild(tempInput);
-        showToast(`Copied ${btn.textContent.replace('Copy ', '')} to clipboard!`);
+        const target = document.getElementById(btn.dataset.copyTarget);
+        if (target) {
+          navigator.clipboard?.writeText(target.textContent);
+          showToast(`Copied ${btn.dataset.copyTarget.replace('code-', '')} template!`);
+        }
       });
     });
 
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    let editingViolationId = null;
-    const isCommitteeHead = () => !!currentUser && COMMITTEE_ROLES.includes(currentUser.role);
-    const val = id => document.getElementById(id).value.trim();
-
-    function choreCard(text, onEdit, onDelete) {
-      const card = document.createElement('div');
-      card.className = 'ios-glass rounded-2xl p-4 text-xs text-slate-800';
-      const body = document.createElement('p');
-      body.className = 'whitespace-pre-line';
-      body.textContent = text;
-      const row = document.createElement('div');
-      row.className = 'flex gap-2 mt-2';
-      const add = (label, fn) => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'px-3 py-1 rounded-full bg-slate-200 font-bold';
-        b.textContent = label;
-        b.onclick = fn;
-        row.append(b);
-      };
-      add('Copy', () => navigator.clipboard.writeText(text).then(() => showToast('Copied.'), () => showToast('Could not copy.', 'error')));
-      if (onEdit) add('Edit', onEdit);
-      if (onDelete) add('Delete', onDelete);
-      card.append(body, row);
-      return card;
-    }
-
-    function fillList(id, cards, empty) {
-      const box = document.getElementById(id);
-      if (cards.length) box.replaceChildren(...cards);
-      else box.replaceChildren(Object.assign(document.createElement('p'), { className: 'text-xs text-slate-500', textContent: empty }));
-    }
-
-    function removeRecord(key, id) {
-      if (!isCommitteeHead() || !confirm('Delete this record?')) return;
-      appState[key] = (appState[key] || []).filter(r => r.id !== id);
-      saveState();
-      renderChores();
-    }
-
-    function renderChores() {
-      const head = isCommitteeHead();
-      document.getElementById('violation-form').classList.toggle('hidden', !head);
-      const byDate = list => [...(list || [])].sort((a, b) => b.date.localeCompare(a.date));
-      fillList('cleaning-list', byDate(appState.cleaningReports).map(r => choreCard(
-        `DAILY CLEANING REPORT\nDate: ${r.date}\nAssignment: ${r.area}\nTime: ${r.start} - ${r.end}\nSaturday class: ${r.sat ? 'Yes' : 'No'}\nChecked by: ${r.checker}`,
-        null, head ? () => removeRecord('cleaningReports', r.id) : null)), 'No cleaning reports yet.');
-      fillList('violation-list', byDate(appState.violations).map(v => choreCard(
-        `${v.committee} VIOLATION REPORT\nDate: ${v.date}\nName: ${v.name}\nRemarks: ${v.remarks}\nAction taken: ${v.action}`,
-        head ? () => {
-          editingViolationId = v.id;
-          ['committee', 'date', 'name', 'remarks', 'action'].forEach(k => document.getElementById('vio-' + k).value = v[k]);
-          document.getElementById('violation-form').scrollIntoView({ behavior: 'smooth' });
-        } : null,
-        head ? () => removeRecord('violations', v.id) : null)), 'No violations recorded.');
-    }
-
-    window.saveCleaning = function(event) {
-      event.preventDefault();
-      (appState.cleaningReports ||= []).push({ id: 'c' + Date.now(), date: val('clean-date'), area: val('clean-area'), start: val('clean-start'), end: val('clean-end'), checker: val('clean-checker'), sat: document.getElementById('clean-sat').checked });
-      appState.cleaningReports = appState.cleaningReports.slice(-60);
-      saveState();
-      event.target.reset();
-      renderChores();
-      showToast('Cleaning report saved.');
-    };
-
-    window.resetViolationForm = function() {
-      editingViolationId = null;
-      document.getElementById('violation-form').reset();
-    };
-
-    window.saveViolation = function(event) {
-      event.preventDefault();
-      if (!isCommitteeHead()) return showToast('Committee Heads only.', 'error');
-      const record = { id: editingViolationId || 'v' + Date.now() };
-      ['committee', 'date', 'name', 'remarks', 'action'].forEach(k => record[k] = val('vio-' + k));
-      const list = (appState.violations ||= []);
-      const i = list.findIndex(v => v.id === record.id);
-      if (i < 0) list.push(record); else list[i] = record;
-      saveState();
-      resetViolationForm();
-      renderChores();
-      showToast('Violation saved.');
-    };
-
-    function renderAll() {
-      renderChores();
-      renderPosts();
-      renderPipBase();
-      renderVaultFiles();
-      renderQuiz();
-      renderHugasAndEvents();
-      renderUsersTable();
-      updateGoogleDriveBadge();
-    }
-
-    // Initial Auth & Render + Cloud Sync Check
-    applyAuthUI();
-    if (!navigator.onLine) {
-      setSyncBadge('offline');
-    } else {
-      pullUsersFromBlob(false);
-      pullFromCloudBlob(false);
-    }
-
-    // Global Tactile Ripple Effect on Every Button Click
+    // =========================================================
+    // GLOBAL BUTTON RIPPLE & MASTER RENDER
+    // =========================================================
     document.addEventListener('pointerdown', (e) => {
       const btn = e.target.closest('button');
       if (!btn || btn.disabled) return;
@@ -4993,8 +5228,478 @@ self.addEventListener('fetch', (event) => {
       ripple.style.left = `${e.clientX - rect.left - size / 2}px`;
       ripple.style.top = `${e.clientY - rect.top - size / 2}px`;
       btn.appendChild(ripple);
-      setTimeout(() => ripple.remove(), 560);
+      setTimeout(() => ripple.remove(), 600);
     });
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&')
+        .replace(/</g, '<')
+        .replace(/>/g, '>')
+        .replace(/"/g, '"');
+    }
+
+    function renderAll() {
+      updateGoogleDriveBadge();
+      renderPosts();
+      renderPipBase();
+      renderVaultFiles();
+      renderHugas();
+      renderEvents();
+      renderUsersTable();
+      renderChores();
+      renderViolations();
+    }
+
+    function canManageReportsAndViolations() {
+      // Committee Heads and above: committee_*, coreleader, acadhead, admin, superadmin
+      return currentUser && (
+        COMMITTEE_ROLES.includes(currentUser.role) ||
+        currentUser.role === 'coreleader' ||
+        isAdminOrSuper()
+      );
+    }
+
+    const COMMITTEE_CLEANING_AREAS = [
+      { code: 'DDC', name: 'Dorm & Discipline Committee', area: 'Area A (Shower and CR Cleaning)' },
+      { code: 'FCC', name: 'Food & Canteen Committee', area: 'Area B (Lobby, Front Lobby, VFR, Front TTC)' },
+      { code: 'PPC', name: 'Program & Planning Committee', area: 'Area C (Court, Garden, Segregation, Compost Pit)' },
+      { code: 'SHC', name: 'Safety & Health Committee', area: 'Area D (Snacks, Laundry, Pump Area, Garbage Bin Segregation)' },
+      { code: 'MEC', name: 'Maintenance & Equipment Committee', area: 'Area E (Canteen, Water Refill, Back Side Canteen)' }
+    ];
+
+    window.openCommitteeAreasModal = function() {
+      const list = document.getElementById('committee-areas-list');
+      const selectEl = document.getElementById('clean-area');
+      const currentVal = selectEl ? selectEl.value : '';
+      if (list) {
+        list.innerHTML = COMMITTEE_CLEANING_AREAS.map(item => {
+          const isSelected = currentVal === item.area;
+          return `
+            <button type="button" onclick="selectCommitteeArea('${escapeHtml(item.area)}')" class="w-full text-left p-3 rounded-2xl border transition flex items-start justify-between gap-3 ${isSelected ? 'bg-blue-50/95 border-blue-400 shadow-2xs' : 'bg-white/80 hover:bg-blue-50/60 border-slate-200/80'}">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded-full bg-slate-800 text-white text-[10px] font-extrabold">${escapeHtml(item.code)}</span>
+                  <span class="text-xs font-extrabold text-slate-900 truncate">${escapeHtml(item.name)}</span>
+                </div>
+                <p class="text-xs font-semibold text-blue-700 mt-1">${escapeHtml(item.area)}</p>
+              </div>
+              <span class="text-[10px] font-bold ${isSelected ? 'text-blue-700' : 'text-slate-400'} shrink-0 mt-1">${isSelected ? 'Selected' : 'Select'}</span>
+            </button>
+          `;
+        }).join('');
+      }
+      document.getElementById('committee-areas-modal').classList.remove('hidden');
+    };
+
+    window.closeCommitteeAreasModal = function() {
+      document.getElementById('committee-areas-modal').classList.add('hidden');
+    };
+
+    window.selectCommitteeArea = function(areaText) {
+      const selectEl = document.getElementById('clean-area');
+      if (selectEl) selectEl.value = areaText;
+      closeCommitteeAreasModal();
+      showToast(`Selected ${areaText}`);
+    };
+
+    function format12HourTime(time24) {
+      if (!time24 || !time24.includes(':')) return time24 || '';
+      const [hStr, mStr] = time24.split(':');
+      let h = parseInt(hStr, 10);
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      return `${String(h).padStart(2, '0')}:${mStr} ${ampm}`;
+    }
+
+    function formatLongDate(isoDate) {
+      if (!isoDate) return '';
+      const d = new Date(isoDate + 'T00:00:00');
+      if (isNaN(d.getTime())) return isoDate;
+      return d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+    }
+
+    function buildCleaningReportText(r) {
+      const prettyDate = formatLongDate(r.date);
+      const startDisp = r.startFormatted || format12HourTime(r.start);
+      const endDisp = r.endFormatted || format12HourTime(r.end);
+      const remarksDisp = r.remarks || 'Task Done (Day 5 of 5)';
+      return `📝Re: Daily Cleaning\nDate: ${prettyDate}\nTime Started: ${startDisp}\nTime Ended: ${endDisp}\nCleaning Assignment: ${r.area}\nRemarks: ${remarksDisp}\nChecked by: ✅ ${r.checker}`;
+    }
+
+    function renderChores() {
+      const canDelete = canManageReportsAndViolations();
+      const reports = appState.cleaningReports || [];
+      document.getElementById('cleaning-list').innerHTML = reports.length === 0
+        ? `<div class="ios-glass rounded-3xl p-8 text-center text-xs text-slate-500">No daily cleaning reports generated yet. Fill out the form above to generate one.</div>`
+        : reports.map(r => {
+            const prettyDate = formatLongDate(r.date);
+            const startDisp = r.startFormatted || format12HourTime(r.start);
+            const endDisp = r.endFormatted || format12HourTime(r.end);
+            const remarksDisp = r.remarks || 'Task Done (Day 5 of 5)';
+            return `
+              <div class="bg-white rounded-[28px] border-2 border-dashed border-blue-600 p-6 sm:p-8 shadow-sm space-y-5 relative">
+                <div class="flex items-center justify-end gap-2">
+                  <button type="button" onclick="copyReport('${r.id}')" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-bold shadow-md transition">
+                    <span>📋</span>
+                    <span>Copy</span>
+                  </button>
+                  ${canDelete ? `
+                    <button type="button" onclick="deleteReport('${r.id}')" title="Delete Report (Committee Head & Above)" class="inline-flex items-center gap-1 px-3.5 py-2.5 rounded-xl bg-red-50 hover:bg-red-600 text-red-600 hover:text-white border border-red-200 text-xs font-bold transition">
+                      <span>Delete</span>
+                    </button>
+                  ` : ''}
+                </div>
+                <div class="space-y-2.5 text-slate-900 text-base sm:text-lg leading-relaxed font-normal px-1 sm:px-3 pb-2">
+                  <p>📝Re: Daily Cleaning</p>
+                  <p>Date: ${escapeHtml(prettyDate)}</p>
+                  <p>Time Started: ${escapeHtml(startDisp)}</p>
+                  <p>Time Ended: ${escapeHtml(endDisp)}</p>
+                  <p>Cleaning Assignment: ${escapeHtml(r.area)}</p>
+                  <p>Remarks: ${escapeHtml(remarksDisp)}</p>
+                  <p>Checked by: ✅ ${escapeHtml(r.checker)}</p>
+                </div>
+              </div>
+            `;
+          }).join('');
+    }
+
+    window.saveCleaning = function(event) {
+      event.preventDefault();
+      if (!currentUser) return;
+      const date = document.getElementById('clean-date').value;
+      const area = document.getElementById('clean-area').value;
+      const start = document.getElementById('clean-start').value;
+      const end = document.getElementById('clean-end').value;
+      const remarks = document.getElementById('clean-remarks').value.trim() || 'Task Done (Day 5 of 5)';
+      const checker = document.getElementById('clean-checker').value.trim();
+
+      const startFormatted = format12HourTime(start);
+      const endFormatted = format12HourTime(end);
+      const draftObj = {
+        id: 'c_' + Date.now(),
+        byId: currentUser.id,
+        date,
+        start,
+        end,
+        startFormatted,
+        endFormatted,
+        area,
+        remarks,
+        checker
+      };
+      draftObj.text = buildCleaningReportText(draftObj);
+
+      (appState.cleaningReports ||= []).unshift(draftObj);
+      saveState();
+      queueDriveSpreadsheetLogSync();
+      renderChores();
+      showToast('Daily cleaning report generated & synced to Drive Spreadsheet!');
+    };
+
+    window.copyReport = function(id) {
+      // Ability to copy by all roles
+      const r = (appState.cleaningReports || []).find(item => item.id === id);
+      if (!r) return;
+      const textToCopy = buildCleaningReportText(r);
+      navigator.clipboard.writeText(textToCopy).then(
+        () => showToast('Report copied to clipboard!'),
+        () => showToast('Could not copy automatically.', 'error')
+      );
+    };
+
+    window.deleteReport = function(id) {
+      // Deleting requires Committee Heads and above
+      if (!canManageReportsAndViolations()) {
+        showToast('Committee Head or higher access is required to delete cleaning reports.', 'error');
+        return;
+      }
+      const list = appState.cleaningReports || [];
+      const at = list.findIndex(r => r.id === id);
+      if (at < 0) return;
+      list.splice(at, 1);
+      saveState();
+      queueDriveSpreadsheetLogSync();
+      renderChores();
+      showToast('Report deleted & Drive Spreadsheet updated.');
+    };
+
+    let editingViolationId = null;
+
+    function resetViolationForm() {
+      editingViolationId = null;
+      const form = document.getElementById('violation-form');
+      if (form) form.reset();
+      const titleEl = document.getElementById('violation-form-title');
+      const badgeEl = document.getElementById('violation-edit-indicator');
+      const submitBtn = document.getElementById('violation-submit-btn');
+      if (titleEl) titleEl.textContent = 'Log New Violation';
+      if (badgeEl) badgeEl.classList.add('hidden');
+      if (submitBtn) submitBtn.textContent = 'Add Violation';
+    }
+
+    function renderViolations() {
+      const canLog = canManageReportsAndViolations();
+      const canEditOrDelete = isTeacherOrSuper();
+
+      const formEl = document.getElementById('violation-form');
+      const permBadge = document.getElementById('vio-permission-badge');
+      const countBadge = document.getElementById('violation-total-count');
+      const tbody = document.getElementById('violation-table-body');
+      const actionsHeader = document.getElementById('vio-actions-col-header');
+
+      if (formEl) formEl.classList.toggle('hidden', !canLog);
+      if (actionsHeader) actionsHeader.classList.toggle('hidden', !canEditOrDelete);
+      if (permBadge) {
+        if (canEditOrDelete) {
+          permBadge.textContent = 'Log, Edit & Delete Enabled';
+          permBadge.className = 'px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-[10px] font-bold';
+        } else if (canLog) {
+          permBadge.textContent = 'Can Log New Violations';
+          permBadge.className = 'px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold';
+        } else {
+          permBadge.textContent = 'View Only (Transparency)';
+          permBadge.className = 'px-2.5 py-0.5 rounded-full bg-slate-200/90 text-slate-800 text-[10px] font-bold';
+        }
+      }
+
+      const records = appState.violations || [];
+      if (countBadge) countBadge.textContent = `${records.length} Record${records.length === 1 ? '' : 's'}`;
+
+      if (!tbody) return;
+      tbody.innerHTML = records.length === 0
+        ? `<tr><td colspan="${canEditOrDelete ? 7 : 6}" class="py-8 px-4 text-center text-xs text-slate-500">No violation records logged yet.</td></tr>`
+        : records.map(v => `
+            <tr class="hover:bg-white/60 transition align-top">
+              <td class="py-3.5 px-4 font-bold text-slate-800 whitespace-nowrap">${escapeHtml(v.date)}</td>
+              <td class="py-3.5 px-4 whitespace-nowrap">
+                <span class="px-2.5 py-0.5 rounded-full bg-slate-800 text-white text-[10px] font-extrabold">${escapeHtml(v.committee)}</span>
+              </td>
+              <td class="py-3.5 px-4 font-extrabold text-slate-900 whitespace-nowrap">${escapeHtml(v.name)}</td>
+              <td class="py-3.5 px-4 text-slate-700 leading-relaxed min-w-[180px]">${escapeHtml(v.remarks)}</td>
+              <td class="py-3.5 px-4 font-semibold text-blue-800 leading-relaxed min-w-[160px]">${escapeHtml(v.action)}</td>
+              <td class="py-3.5 px-4 text-[11px] text-slate-500 whitespace-nowrap">
+                <div>By <strong class="text-slate-700">${escapeHtml(v.loggedBy || 'Committee Head')}</strong></div>
+                ${v.editedBy ? `<div class="text-indigo-700 font-semibold">Edited: ${escapeHtml(v.editedBy)}</div>` : ''}
+              </td>
+              ${canEditOrDelete ? `
+                <td class="py-3.5 px-4 text-right whitespace-nowrap space-x-1.5">
+                  <button type="button" onclick="editViolation('${v.id}')" class="px-2.5 py-1 rounded-xl bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white text-xs font-bold transition">Edit</button>
+                  <button type="button" onclick="deleteViolation('${v.id}')" class="px-2.5 py-1 rounded-xl bg-red-50 hover:bg-red-600 text-red-700 hover:text-white text-xs font-bold transition">Delete</button>
+                </td>
+              ` : ''}
+            </tr>
+          `).join('');
+    }
+
+    window.saveViolation = function(event) {
+      event.preventDefault();
+      if (!canManageReportsAndViolations()) {
+        showToast('Only Committee Heads and above can log violations.', 'error');
+        return;
+      }
+
+      const committee = document.getElementById('vio-committee').value;
+      const date = document.getElementById('vio-date').value;
+      const name = document.getElementById('vio-name').value.trim();
+      const remarks = document.getElementById('vio-remarks').value.trim();
+      const action = document.getElementById('vio-action').value.trim();
+      const actorLabel = currentUser ? `${currentUser.fullName} (${formatRoleLabel(currentUser.role)})` : 'Leader';
+
+      if (editingViolationId) {
+        if (!isTeacherOrSuper()) {
+          showToast('Only Admin (Teacher) or Developer can edit violations.', 'error');
+          resetViolationForm();
+          return;
+        }
+        const existing = (appState.violations || []).find(v => v.id === editingViolationId);
+        if (existing) {
+          existing.committee = committee;
+          existing.date = date;
+          existing.name = name;
+          existing.remarks = remarks;
+          existing.action = action;
+          existing.editedBy = actorLabel;
+        }
+        saveState();
+        queueDriveSpreadsheetLogSync();
+        resetViolationForm();
+        renderViolations();
+        showToast('Violation record updated in place inside Drive Spreadsheet.');
+        return;
+      }
+
+      (appState.violations ||= []).unshift({
+        id: 'v_' + Date.now(),
+        committee,
+        date,
+        name,
+        remarks,
+        action,
+        loggedBy: actorLabel
+      });
+      saveState();
+      queueDriveSpreadsheetLogSync();
+      resetViolationForm();
+      renderViolations();
+      showToast('Violation logged & updated inside Drive Spreadsheet.');
+    };
+
+    window.editViolation = function(id) {
+      if (!isTeacherOrSuper()) {
+        showToast('Only Admin (Teacher) or Developer can edit violations.', 'error');
+        return;
+      }
+      const v = (appState.violations || []).find(item => item.id === id);
+      if (!v) return;
+      editingViolationId = v.id;
+      document.getElementById('vio-committee').value = v.committee;
+      document.getElementById('vio-date').value = v.date;
+      document.getElementById('vio-name').value = v.name;
+      document.getElementById('vio-remarks').value = v.remarks;
+      document.getElementById('vio-action').value = v.action;
+
+      document.getElementById('violation-form-title').textContent = `Editing Violation: ${v.name}`;
+      document.getElementById('violation-edit-indicator').classList.remove('hidden');
+      document.getElementById('violation-submit-btn').textContent = 'Save Changes';
+      document.getElementById('violation-form').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    };
+
+    window.deleteViolation = function(id) {
+      if (!isTeacherOrSuper()) {
+        showToast('Only Admin (Teacher) or Developer can delete violations.', 'error');
+        return;
+      }
+      const list = appState.violations || [];
+      const at = list.findIndex(v => v.id === id);
+      if (at < 0) return;
+      if (editingViolationId === id) resetViolationForm();
+      list.splice(at, 1);
+      saveState();
+      queueDriveSpreadsheetLogSync();
+      renderViolations();
+      showToast('Violation deleted & removed inside Drive Spreadsheet.');
+    };
+
+    function userAvatar(authorId, authorText) {
+      const u = (usersState.users || []).find(u => u.id === authorId) || (usersState.users || []).find(u => authorText.startsWith(u.fullName));
+      return avatarSrc(u && u.avatar);
+    }
+
+    function renderPosts() {
+      renderChannels();
+      const feed = document.getElementById('topics-feed');
+      const filtered = activeChannel === 'all' ? appState.posts : appState.posts.filter(p => p.channel === activeChannel);
+
+      if (filtered.length === 0) {
+        feed.innerHTML = `<div class="ios-glass rounded-3xl p-8 text-center text-sm text-slate-500">No posts in ${activeChannel} yet. Share a study tip or photo above!</div>`;
+        return;
+      }
+
+      feed.innerHTML = filtered.map(post => {
+        const likes = Array.isArray(post.likes) ? post.likes : [];
+        const hasLiked = currentUser && likes.some(l => l.id === currentUser.id);
+        const canDelete = isSuperAdmin() || (post.authorId && currentUser && post.authorId === currentUser.id);
+        const tagColor =
+          post.tag === 'Practical Reminder'
+            ? 'bg-emerald-100/85 text-emerald-800 border-emerald-200/70'
+            : post.tag === 'Instructor Clarification'
+            ? 'bg-blue-100/85 text-blue-800 border-blue-200/70'
+            : 'bg-slate-200/80 text-slate-800 border-slate-300/70';
+
+        const likeSummaryText = likes.length === 0
+          ? 'Be the first to heart this'
+          : likes.length === 1
+          ? `Hearted by ${escapeHtml(likes[0].name)}`
+          : `Hearted by ${escapeHtml(likes[0].name)} and ${likes.length - 1} other${likes.length - 1 > 1 ? 's' : ''}`;
+
+        return `
+          <article ondblclick="doubleTapHeartPost('${post.id}', this)" class="relative ios-glass rounded-3xl overflow-hidden transition hover:shadow-md select-none sm:select-auto">
+            <div class="p-4 sm:p-5 space-y-3">
+              <!-- Instagram-style Post Header -->
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <img src="${userAvatar(post.authorId, post.author)}" alt="" class="w-9 h-9 rounded-full object-cover shrink-0 shadow-2xs" />
+                  <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="text-xs sm:text-sm font-extrabold text-slate-900 truncate">${escapeHtml(post.author)}</span>
+                      <span class="px-2 py-0.5 rounded-full bg-blue-100/80 text-blue-700 text-[10px] font-bold">${escapeHtml(post.channel)}</span>
+                    </div>
+                    <div class="flex items-center gap-1.5 text-[11px] text-slate-500">
+                      <span>${escapeHtml(post.timestamp)}</span>
+                      <span>•</span>
+                      <span class="px-2 py-0.2 rounded-full border text-[10px] font-semibold ${tagColor}">${escapeHtml(post.tag)}</span>
+                    </div>
+                  </div>
+                </div>
+                ${canDelete ? `<button onclick="deletePost('${post.id}')" title="Delete post" class="w-7 h-7 rounded-full hover:bg-red-50 text-slate-400 hover:text-red-600 font-bold text-sm flex items-center justify-center shrink-0">×</button>` : ''}
+              </div>
+
+              ${post.content ? `<p class="text-xs sm:text-sm text-slate-800 leading-relaxed whitespace-pre-line">${escapeHtml(post.content)}</p>` : ''}
+            </div>
+
+            ${post.imageUrl ? `
+              <div class="relative bg-slate-900/5 border-y border-slate-200/60 flex items-center justify-center max-h-[420px] overflow-hidden">
+                <img src="${escapeHtml(post.imageUrl)}" alt="Post attachment" loading="lazy" onerror="this.onerror=null;this.src='https://placehold.co/800x500/e2e8f0/475569?text=Image+Stored+in+Google+Drive';" class="w-full max-h-[420px] object-contain" />
+                ${post.driveViewUrl ? `
+                  <a href="${escapeHtml(post.driveViewUrl)}" target="_blank" rel="noopener" class="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-full bg-slate-900/75 hover:bg-slate-900 text-white text-[10px] font-bold backdrop-blur-md transition">
+                    Open in Drive ↗
+                  </a>
+                ` : ''}
+              </div>
+            ` : ''}
+
+            <!-- Instagram-Style Heart Reaction & Liked-By Bar -->
+            <div class="px-4 sm:px-5 py-3 bg-white/40 flex flex-col gap-2">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-3">
+                  <button type="button" onclick="togglePostHeart('${post.id}')" aria-label="Heart post" class="group flex items-center gap-1.5 text-xs font-bold transition ${hasLiked ? 'text-rose-600' : 'text-slate-600 hover:text-rose-500'}">
+                    <svg class="w-6 h-6 transition-transform ${hasLiked ? 'fill-rose-500 text-rose-500 ig-heart-pop' : 'fill-none stroke-current group-hover:scale-110'}" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                    </svg>
+                    <span>${likes.length}</span>
+                  </button>
+
+                  <button type="button" onclick="toggleLikersDrawer('${post.id}')" class="text-left text-xs font-semibold text-slate-700 hover:text-blue-600 transition">
+                    ${likeSummaryText}
+                  </button>
+                </div>
+
+                ${likes.length > 0 ? `
+                  <button type="button" onclick="toggleLikersDrawer('${post.id}')" class="text-[11px] font-bold text-blue-600 hover:underline shrink-0">
+                    View Hearts
+                  </button>
+                ` : ''}
+              </div>
+
+              <!-- Expandable Who Hearted List -->
+              <div id="likers-drawer-${post.id}" class="hidden pt-2 border-t border-slate-200/70">
+                ${likes.length === 0 ? `
+                  <p class="text-[11px] text-slate-500 italic">No hearts yet. Tap the heart icon or double-tap this post!</p>
+                ` : `
+                  <div class="flex flex-wrap gap-1.5">
+                    ${likes.map(l => `
+                      <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-rose-50 border border-rose-200/80 text-rose-800 text-[11px] font-semibold">
+                        <span class="text-rose-500">♥</span> ${escapeHtml(l.name)}
+                      </span>
+                    `).join('')}
+                  </div>
+                `}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // Initial Render & Vercel Blob Cloud Sync Handshake
+    renderQuiz();
+    applyAuthUI();
+    (async () => {
+      await pullUsersFromBlob(false);
+      await pullFromCloudBlob(false);
+      applyAuthUI();
+    })();
   </script>
 </body>
 </html>
