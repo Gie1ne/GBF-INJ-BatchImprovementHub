@@ -1944,18 +1944,23 @@ self.addEventListener('fetch', (event) => {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(usersState)
         });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const result = await res.json();
+        const result = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(result.error || `HTTP ${res.status}`);
+        }
         if (result && result.updatedAt) {
           usersState.updatedAt = result.updatedAt;
           localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(usersState));
         }
         setPendingUsersSync(false);
         setSyncBadge('synced');
-        if (showSuccessToast) showToast('Accounts saved to gbf-ttc/users.json in Vercel Blob!');
+        if (showSuccessToast) showToast('Accounts synced to cloud database!');
         return true;
       } catch (err) {
         setSyncBadge(navigator.onLine ? 'local' : 'offline');
+        if (showSuccessToast) {
+          showToast(`Cloud sync failed (${err.message}). Check Vercel Blob connection.`, 'error');
+        }
         return false;
       }
     }
@@ -1967,25 +1972,36 @@ self.addEventListener('fetch', (event) => {
         return;
       }
       try {
-        const res = await fetch(USERS_SYNC_ENDPOINT, { method: 'GET' });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const payload = await res.json();
+        const res = await fetch(`${USERS_SYNC_ENDPOINT}&_t=${Date.now()}`, {
+          method: 'GET',
+          cache: 'no-store'
+        });
+        const payload = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(payload.error || `HTTP ${res.status}`);
+        }
         if (payload && !payload.empty && payload.data && Array.isArray(payload.data.users)) {
           const cloudTime = Number(payload.data.updatedAt || 0);
           const localTime = Number(usersState.updatedAt || 0);
-          if (cloudTime > localTime) {
-            usersState = payload.data;
-            localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(usersState));
-            renderUsersTable();
-          } else if (localTime > cloudTime) {
-            await pushUsersToBlob(false);
+          if (cloudTime !== localTime) {
+            if (cloudTime > localTime) {
+              usersState = payload.data;
+              localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(usersState));
+              applyAuthUI();
+              if (showFeedback) showToast('User accounts updated from cloud!');
+            } else {
+              await pushUsersToBlob(showFeedback);
+            }
           }
+          setSyncBadge('synced');
         } else {
           // Initialize gbf-ttc/users.json on Vercel Blob on first run
           await pushUsersToBlob(false);
         }
       } catch (err) {
-        // Silent fallback to local cache when offline or un-deployed
+        if (showFeedback) {
+          showToast(`Could not reach /api/sync (${err.message}).`, 'error');
+        }
       }
     }
 
@@ -2031,11 +2047,11 @@ self.addEventListener('fetch', (event) => {
           body: JSON.stringify(appState)
         });
 
+        const result = await res.json().catch(() => ({}));
         if (!res.ok) {
-          throw new Error(`HTTP ${res.status}`);
+          throw new Error(result.error || `HTTP ${res.status}`);
         }
 
-        const result = await res.json();
         if (result && result.updatedAt) {
           appState.updatedAt = result.updatedAt;
           localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
@@ -2055,7 +2071,7 @@ self.addEventListener('fetch', (event) => {
           setSyncBadge('local');
         }
         if (showSuccessToast) {
-          showToast('Saved locally. Deploy /api/sync on Vercel to sync with batchImprovment_Database.', 'error');
+          showToast(`Sync failed (${err.message}). Verify Vercel Blob env vars.`, 'error');
         }
         return false;
       } finally {
@@ -2082,12 +2098,15 @@ self.addEventListener('fetch', (event) => {
       setSyncBadge('syncing');
 
       try {
-        const res = await fetch(SYNC_ENDPOINT, { method: 'GET' });
+        const res = await fetch(`${SYNC_ENDPOINT}?_t=${Date.now()}`, {
+          method: 'GET',
+          cache: 'no-store'
+        });
+        const payload = await res.json().catch(() => ({}));
         if (!res.ok) {
-          throw new Error(`HTTP ${res.status}`);
+          throw new Error(payload.error || `HTTP ${res.status}`);
         }
 
-        const payload = await res.json();
         if (payload && !payload.empty && payload.data) {
           const cloudData = payload.data;
           const cloudTime = Number(cloudData.updatedAt || 0);
@@ -2121,7 +2140,7 @@ self.addEventListener('fetch', (event) => {
           setSyncBadge('local');
         }
         if (showFeedback) {
-          showToast('Saved locally. Connect batchImprovment_Database & deploy /api/sync for cloud sync.');
+          showToast(`Cloud sync error (${err.message}).`, 'error');
         }
       } finally {
         isSyncing = false;
@@ -2135,7 +2154,7 @@ self.addEventListener('fetch', (event) => {
         showToast('Offline • Local Saved. Will auto-sync when internet returns.');
         return;
       }
-      await pullUsersFromBlob(false);
+      await pullUsersFromBlob(true);
       if (hasPendingSync()) {
         pushToCloudBlob(true);
       } else {
@@ -2143,7 +2162,7 @@ self.addEventListener('fetch', (event) => {
       }
     });
 
-    // Listen to browser online/offline events
+    // Listen to browser online/offline events & tab visibility focus for multi-device sync
     window.addEventListener('online', async () => {
       await pullUsersFromBlob(false);
       if (hasPendingSync()) {
@@ -2156,22 +2175,18 @@ self.addEventListener('fetch', (event) => {
       setSyncBadge('offline');
       showToast('You are offline. Edits will save locally and sync automatically when online.');
     });
-
-    // Non-blocking Toast Banner
-    function showToast(message, type = 'success') {
-      const container = document.getElementById('toast-container');
-      const toast = document.createElement('div');
-      const bgClass = type === 'error'
-        ? 'bg-red-600/95 text-white border border-red-400'
-        : 'ios-glass text-slate-900 border-l-4 border-l-emerald-500';
-      toast.className = `${bgClass} text-xs font-bold px-4 py-3 rounded-2xl shadow-lg flex items-center justify-between gap-3 transition-all`;
-      toast.innerHTML = `<span>${message}</span>`;
-      container.appendChild(toast);
-      setTimeout(() => {
-        toast.style.opacity = '0';
-        setTimeout(() => toast.remove(), 250);
-      }, 3000);
-    }
+    document.addEventListener('visibilitychange', async () => {
+      if (document.visibilityState === 'visible' && navigator.onLine) {
+        await pullUsersFromBlob(false);
+        await pullFromCloudBlob(false);
+      }
+    });
+    setInterval(async () => {
+      if (document.visibilityState === 'visible' && navigator.onLine && !isSyncing) {
+        await pullUsersFromBlob(false);
+        await pullFromCloudBlob(false);
+      }
+    }, 20000);
 
     // Navigation Tab Switching
     const TAB_TITLES = {
@@ -2185,15 +2200,11 @@ self.addEventListener('fetch', (event) => {
 
     function switchTab(tabId) {
       if (tabId === 'users' && !canManageUsersAndCredentials()) {
-        showToast('Access denied: Only Acad Head, Admin (Teacher), or Developer can manage users & credentials.', 'error');
+        showToast('Acad Head, Admin (Teacher), or Developer access required.', 'error');
         return;
       }
       if (tabId === 'deploy' && !isSuperAdmin()) {
         showToast('Developer access required for deployment config.', 'error');
-        return;
-      }
-      if (tabId === 'deploy' && !isSuperAdmin()) {
-        showToast('Super Admin access required for deployment config.', 'error');
         return;
       }
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
