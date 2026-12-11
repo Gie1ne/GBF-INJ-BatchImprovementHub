@@ -864,7 +864,7 @@
           <!-- File 1: api/sync.js -->
           <div class="space-y-2">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-bold font-mono text-slate-800">1. api/sync.js (Private Vercel Blob Serverless Endpoint)</span>
+              <span class="text-xs font-bold font-mono text-slate-800">1. api/sync.js (Vercel Blob Serverless Endpoint — Auto Public/Private)</span>
               <button data-copy-target="code-api" class="copy-code-btn px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">Copy api/sync.js</button>
             </div>
             <pre id="code-api" class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs overflow-x-auto font-mono leading-relaxed">import { put, list } from '@vercel/blob';
@@ -872,17 +872,39 @@
 const WORKSPACE_BLOB_PATH = 'gbf-ttc/batch36-37-hub-state.json';
 const USERS_BLOB_PATH = 'gbf-ttc/users.json';
 
-async function readPrivateBlob(pathname) {
+async function readBlob(pathname) {
   const { blobs } = await list({ prefix: pathname, limit: 1 });
   if (!blobs || blobs.length === 0) return null;
 
-  const response = await fetch(blobs[0].url, {
+  let response = await fetch(blobs[0].url, {
     headers: {
       Authorization: `Bearer ${process.env.BLOB_READ_WRITE_TOKEN}`,
     },
   });
+  if (!response.ok) {
+    response = await fetch(blobs[0].url);
+  }
   if (!response.ok) return null;
   return await response.json();
+}
+
+async function writeBlob(pathname, jsonString) {
+  try {
+    return await put(pathname, jsonString, {
+      access: 'private',
+      addRandomSuffix: false,
+      contentType: 'application/json',
+    });
+  } catch (err) {
+    if (String(err.message || '').toLowerCase().includes('public')) {
+      return await put(pathname, jsonString, {
+        access: 'public',
+        addRandomSuffix: false,
+        contentType: 'application/json',
+      });
+    }
+    throw err;
+  }
 }
 
 export default async function handler(req, res) {
@@ -890,8 +912,12 @@ export default async function handler(req, res) {
   const target = req.query?.target === 'users' ? USERS_BLOB_PATH : WORKSPACE_BLOB_PATH;
 
   try {
+    if (!process.env.BLOB_READ_WRITE_TOKEN) {
+      return res.status(500).json({ error: 'Missing BLOB_READ_WRITE_TOKEN. Connect batchImprovment_Database in Vercel Storage and Redeploy.' });
+    }
+
     if (req.method === 'GET') {
-      const data = await readPrivateBlob(target);
+      const data = await readBlob(target);
       if (!data) {
         return res.status(200).json({ empty: true, data: null });
       }
@@ -912,11 +938,7 @@ export default async function handler(req, res) {
           users: payload.users,
           updatedAt: payload.updatedAt || Date.now(),
         };
-        const blob = await put(USERS_BLOB_PATH, JSON.stringify(userRecord), {
-          access: 'private',
-          addRandomSuffix: false,
-          contentType: 'application/json',
-        });
+        const blob = await writeBlob(USERS_BLOB_PATH, JSON.stringify(userRecord));
         return res.status(200).json({ ok: true, pathname: blob.pathname, updatedAt: userRecord.updatedAt });
       }
 
@@ -929,11 +951,7 @@ export default async function handler(req, res) {
         updatedAt: payload.updatedAt || Date.now(),
       };
 
-      const blob = await put(WORKSPACE_BLOB_PATH, JSON.stringify(record), {
-        access: 'private',
-        addRandomSuffix: false,
-        contentType: 'application/json',
-      });
+      const blob = await writeBlob(WORKSPACE_BLOB_PATH, JSON.stringify(record));
 
       return res.status(200).json({
         ok: true,
@@ -1099,10 +1117,10 @@ self.addEventListener('fetch', (event) => {
   <div id="sync-modal" class="hidden fixed inset-0 z-50 bg-slate-900/35 backdrop-blur-lg flex items-center justify-center p-4">
     <div class="ios-glass rounded-[28px] max-w-lg w-full p-5 sm:p-6 space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="text-sm font-bold text-slate-900">Workspace Backup & Manual JSON Sync</h3>
+        <h3 class="text-sm font-bold text-slate-900">Workspace & Users JSON Snapshot</h3>
         <button id="close-sync-btn" class="w-7 h-7 rounded-full bg-slate-200/70 text-slate-600 hover:text-slate-900 font-bold">×</button>
       </div>
-      <p class="text-xs text-slate-600">Export or paste workspace JSON to share offline snapshots across devices, or reset back to the default Batch 36 & 37 report data.</p>
+      <p class="text-xs text-slate-600">View, copy, download, or restore your stored workspace data and user accounts JSON snapshot.</p>
       <textarea id="sync-json-textarea" rows="8" class="w-full rounded-2xl border border-slate-200/90 p-3 font-mono text-xs bg-white/80 focus:outline-none focus:border-blue-500"></textarea>
       <div class="flex flex-wrap items-center justify-between gap-2">
         <button id="reset-default-btn" class="px-3.5 py-2 rounded-full bg-red-50/90 text-red-700 hover:bg-red-100 text-xs font-semibold">Reset Default</button>
@@ -1303,6 +1321,7 @@ self.addEventListener('fetch', (event) => {
     const PENDING_SYNC_KEY = 'gbf_ttc_pending_sync_v2';
     const PENDING_USERS_SYNC_KEY = 'gbf_ttc_pending_users_sync_v2';
     const SESSION_KEY = 'gbf_ttc_session_v2';
+    const IS_HTTP_ORIGIN = window.location.protocol === 'http:' || window.location.protocol === 'https:';
     const SYNC_ENDPOINT = '/api/sync';
     const USERS_SYNC_ENDPOINT = '/api/sync?target=users';
 
@@ -1936,6 +1955,11 @@ self.addEventListener('fetch', (event) => {
     }
 
     async function pushUsersToBlob(showSuccessToast = false) {
+      if (!IS_HTTP_ORIGIN) {
+        setSyncBadge('local');
+        if (showSuccessToast) showToast('Preview Mode: Deploy to batchimprovementhub.vercel.app to sync with Vercel Blob.');
+        return false;
+      }
       if (!navigator.onLine) return false;
       setSyncBadge('syncing');
       try {
@@ -1966,6 +1990,10 @@ self.addEventListener('fetch', (event) => {
     }
 
     async function pullUsersFromBlob(showFeedback = false) {
+      if (!IS_HTTP_ORIGIN) {
+        setSyncBadge('local');
+        return;
+      }
       if (!navigator.onLine) return;
       if (hasPendingUsersSync()) {
         await pushUsersToBlob(showFeedback);
@@ -2031,6 +2059,11 @@ self.addEventListener('fetch', (event) => {
 
     // Push local state to Private Vercel Blob via POST /api/sync
     async function pushToCloudBlob(showSuccessToast = false) {
+      if (!IS_HTTP_ORIGIN) {
+        setSyncBadge('local');
+        if (showSuccessToast) showToast('Preview Mode: Open batchimprovementhub.vercel.app to sync with Vercel Blob.');
+        return false;
+      }
       if (!navigator.onLine) {
         setSyncBadge('offline');
         return false;
@@ -2081,6 +2114,11 @@ self.addEventListener('fetch', (event) => {
 
     // Pull latest state from Private Vercel Blob via GET /api/sync
     async function pullFromCloudBlob(showFeedback = false) {
+      if (!IS_HTTP_ORIGIN) {
+        setSyncBadge('local');
+        if (showFeedback) showToast('Preview Mode: Saved locally. Open batchimprovementhub.vercel.app for live Blob sync.');
+        return;
+      }
       if (!navigator.onLine) {
         setSyncBadge('offline');
         if (showFeedback) showToast('You are offline. Changes are saved locally.');
@@ -2187,6 +2225,23 @@ self.addEventListener('fetch', (event) => {
         await pullFromCloudBlob(false);
       }
     }, 20000);
+
+    // Non-blocking Toast Banner
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const toast = document.createElement('div');
+      const bgClass = type === 'error'
+        ? 'bg-red-600/95 text-white border border-red-400'
+        : 'ios-glass text-slate-900 border-l-4 border-l-emerald-500';
+      toast.className = `${bgClass} text-xs font-bold px-4 py-3 rounded-2xl shadow-lg flex items-center justify-between gap-3 transition-all`;
+      toast.innerHTML = `<span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 250);
+      }, 3000);
+    }
 
     // Navigation Tab Switching
     const TAB_TITLES = {
@@ -3481,8 +3536,19 @@ self.addEventListener('fetch', (event) => {
     const syncModal = document.getElementById('sync-modal');
     const syncTextarea = document.getElementById('sync-json-textarea');
 
+    function buildFullBackupPayload() {
+      const payload = {
+        ...appState
+      };
+      if (canManageUsersAndCredentials()) {
+        payload.users = usersState.users || [];
+        payload.usersUpdatedAt = usersState.updatedAt || Date.now();
+      }
+      return payload;
+    }
+
     document.getElementById('open-sync-btn').addEventListener('click', () => {
-      syncTextarea.value = JSON.stringify(appState, null, 2);
+      syncTextarea.value = JSON.stringify(buildFullBackupPayload(), null, 2);
       syncModal.classList.remove('hidden');
     });
 
@@ -3493,31 +3559,41 @@ self.addEventListener('fetch', (event) => {
     document.getElementById('copy-json-btn').addEventListener('click', () => {
       syncTextarea.select();
       document.execCommand('copy');
-      showToast('Workspace JSON copied to clipboard!');
+      showToast('Workspace & Users JSON copied to clipboard!');
     });
 
     document.getElementById('download-json-btn').addEventListener('click', () => {
-      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify(buildFullBackupPayload(), null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'gbfttc-batch36-37-backup.json';
+      a.download = 'gbfttc-batch36-37-full-backup.json';
       a.click();
       URL.revokeObjectURL(url);
       showToast('Backup file downloaded!');
     });
 
-    document.getElementById('import-json-btn').addEventListener('click', () => {
+    document.getElementById('import-json-btn').addEventListener('click', async () => {
       try {
         const parsed = JSON.parse(syncTextarea.value);
         if (!parsed.students || !parsed.posts) {
           throw new Error('Invalid format');
         }
+        const importedUsers = Array.isArray(parsed.users) ? parsed.users : null;
+        delete parsed.users;
+        delete parsed.usersUpdatedAt;
+
         appState = parsed;
         saveState();
+
+        if (importedUsers && canManageUsersAndCredentials()) {
+          usersState.users = importedUsers;
+          await saveUsersState(false);
+        }
+
         renderAll();
         syncModal.classList.add('hidden');
-        showToast('Workspace synced from JSON!');
+        showToast(importedUsers && canManageUsersAndCredentials() ? 'Workspace & Users synced from JSON!' : 'Workspace synced from JSON!');
       } catch (e) {
         showToast('Invalid JSON format. Please check and try again.', 'error');
       }
