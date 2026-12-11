@@ -436,12 +436,18 @@
           </div>
         </div>
 
-        <div class="flex items-center gap-2 overflow-x-auto pb-1">
+        <div id="channel-bar" class="flex items-center gap-2 overflow-x-auto pb-1">
           <button data-channel="all" class="channel-btn px-4 py-2 rounded-full text-xs font-bold bg-blue-600 text-white shadow-xs shrink-0 transition">All Topics</button>
           <button data-channel="#announcements" class="channel-btn px-4 py-2 rounded-full text-xs font-semibold ios-glass-subtle text-slate-700 hover:bg-white shrink-0 transition">#announcements</button>
           <button data-channel="#industrial-math" class="channel-btn px-4 py-2 rounded-full text-xs font-semibold ios-glass-subtle text-slate-700 hover:bg-white shrink-0 transition">#industrial-math</button>
           <button data-channel="#pneumatics-hydraulics" class="channel-btn px-4 py-2 rounded-full text-xs font-semibold ios-glass-subtle text-slate-700 hover:bg-white shrink-0 transition">#pneumatics-hydraulics</button>
           <button data-channel="#sensors-wiring" class="channel-btn px-4 py-2 rounded-full text-xs font-semibold ios-glass-subtle text-slate-700 hover:bg-white shrink-0 transition">#sensors-wiring</button>
+        </div>
+        <div id="channel-editor" class="hidden flex flex-wrap items-center gap-2">
+          <input id="channel-name-input" type="text" maxlength="30" placeholder="New hashtag (e.g., plc-review)" class="rounded-2xl border border-slate-200 px-3 py-1.5 text-xs bg-white text-slate-900" />
+          <button type="button" onclick="editChannel('add')" class="px-3 py-1.5 rounded-full bg-emerald-600 text-white text-xs font-bold">Add #</button>
+          <button type="button" onclick="editChannel('rename')" class="px-3 py-1.5 rounded-full bg-blue-600 text-white text-xs font-bold">Rename selected</button>
+          <button type="button" onclick="editChannel('delete')" class="px-3 py-1.5 rounded-full bg-red-600 text-white text-xs font-bold">Delete selected</button>
         </div>
 
         <div class="ios-glass rounded-3xl p-4 sm:p-5 space-y-3">
@@ -616,9 +622,9 @@
       <section id="tab-vault" class="tab-panel hidden space-y-5">
         <div class="ios-glass rounded-3xl p-4 flex flex-wrap items-center justify-between gap-3">
           <div class="flex flex-wrap gap-2">
-            <button data-vault="symbols" class="vault-btn px-4 py-2 rounded-full text-xs font-bold bg-blue-600 text-white shadow-xs">Symbols & Wiring</button>
+            <button data-vault="files" class="vault-btn px-4 py-2 rounded-full text-xs font-bold bg-blue-600 text-white shadow-xs">Uploaded Reviewers (PDF / Word / Img)</button>
+            <button data-vault="symbols" class="vault-btn px-4 py-2 rounded-full text-xs font-semibold bg-white/75 text-slate-700 hover:bg-white">Symbols & Wiring</button>
             <button data-vault="math" class="vault-btn px-4 py-2 rounded-full text-xs font-semibold bg-white/75 text-slate-700 hover:bg-white">Industrial Math & Plate Format</button>
-            <button data-vault="files" class="vault-btn px-4 py-2 rounded-full text-xs font-semibold bg-white/75 text-slate-700 hover:bg-white">Uploaded Reviewers (PDF / Word / Img)</button>
             <button data-vault="quiz" class="vault-btn px-4 py-2 rounded-full text-xs font-semibold bg-white/75 text-slate-700 hover:bg-white">Thursday Mock Test</button>
           </div>
           <button onclick="window.print()" class="no-print px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold shadow-xs">
@@ -649,6 +655,12 @@
               <input id="vault-file-input" type="file" accept="image/*,.pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" class="hidden" onchange="handleVaultFileSelect(event)" />
             </label>
           </div>
+          <div id="category-editor" class="hidden flex flex-wrap items-center gap-2">
+            <input id="category-name-input" type="text" maxlength="60" placeholder="Option name" class="rounded-2xl border border-slate-200 px-3 py-1.5 text-xs bg-white text-slate-900" />
+            <button type="button" onclick="editCategory('add')" class="px-3 py-1.5 rounded-full bg-emerald-600 text-white text-xs font-bold">Add</button>
+            <button type="button" onclick="editCategory('rename')" class="px-3 py-1.5 rounded-full bg-blue-600 text-white text-xs font-bold">Rename selected</button>
+            <button type="button" onclick="editCategory('delete')" class="px-3 py-1.5 rounded-full bg-red-600 text-white text-xs font-bold">Delete selected</button>
+          </div>
           <div class="flex flex-wrap items-center justify-between gap-2">
             <p id="vault-file-meta-hint" class="text-[11px] text-slate-500">Supported: JPG, PNG, PDF, DOC, DOCX (stored directly in Drive folder <code>1YhUWFHHl2aBPJucztETfBHviaep2ueNx</code>)</p>
             <button type="button" id="upload-vault-file-btn" onclick="submitVaultFileUpload()" class="px-5 py-2 rounded-2xl bg-gradient-to-r from-blue-600 to-emerald-600 hover:opacity-95 text-white text-xs font-bold shadow-xs">
@@ -657,7 +669,7 @@
           </div>
         </div>
 
-        <div id="vault-panel-symbols" class="vault-panel grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div id="vault-panel-symbols" class="vault-panel hidden grid grid-cols-1 md:grid-cols-2 gap-4">
           <div class="ios-glass rounded-3xl p-5 space-y-3">
             <span class="px-3 py-1 rounded-full bg-blue-100/80 text-blue-700 text-xs font-bold">Pneumatics & Hydraulics ISO Ports</span>
             <h3 class="text-base font-bold text-slate-900">Directional Control Valve (DCV) Quick Guide</h3>
@@ -709,7 +721,7 @@
           </div>
         </div>
 
-        <div id="vault-panel-files" class="vault-panel hidden space-y-4">
+        <div id="vault-panel-files" class="vault-panel space-y-4">
           <div class="flex items-center justify-between px-1">
             <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-slate-700">Shared Cohort Reviewers & Documents (Google Drive)</h3>
             <span id="vault-files-count" class="px-2.5 py-0.5 rounded-full bg-blue-100/85 text-blue-800 text-xs font-bold">0 Files</span>
@@ -2081,6 +2093,10 @@ self.addEventListener('fetch', (event) => {
 
       if (enforceSession()) return;
       document.getElementById('force-logout-box').classList.toggle('hidden', !isSuperAdmin());
+      renderCategories();
+      renderChannels();
+      (usersState.users || []).forEach(u => { if (u.fullName === 'Cohort Super Admin') u.fullName = 'Cohort Developer'; });
+      if (currentUser.fullName === 'Cohort Super Admin') currentUser.fullName = 'Cohort Developer';
 
       // Re-verify user still exists in usersState.users
       const latestRecord = (usersState.users || []).find(u => u.id === currentUser.id);
@@ -2888,7 +2904,52 @@ self.addEventListener('fetch', (event) => {
       showToast('Reviewer file removed from list.');
     };
 
+    const DEFAULT_CATEGORIES = ['Symbols & Wiring', 'Pneumatics & Hydraulics', 'Industrial Math & Plate Format', 'Sensors & PLC'];
+
+    function getCategories() {
+      const list = appState.reviewerCategories;
+      return Array.isArray(list) && list.length ? list : DEFAULT_CATEGORIES;
+    }
+
+    function renderCategories(selected) {
+      const select = document.getElementById('vault-file-category');
+      const keep = selected || select.value;
+      select.replaceChildren(...getCategories().map(name => new Option(name, name)));
+      if (getCategories().includes(keep)) select.value = keep;
+      document.getElementById('category-editor').classList.toggle('hidden', !isSuperAdmin());
+    }
+
+    window.editCategory = function(action) {
+      if (!isSuperAdmin()) return;
+      const select = document.getElementById('vault-file-category');
+      const input = document.getElementById('category-name-input');
+      const current = select.value;
+      const name = input.value.trim();
+      let list = [...getCategories()];
+
+      if (action === 'delete') {
+        if (list.length === 1) return showToast('Keep at least one option.', 'error');
+        if (!confirm(`Delete "${current}"? Uploaded files keep this label.`)) return;
+        list = list.filter(c => c !== current);
+      } else {
+        if (!name) return showToast('Type an option name first.', 'error');
+        if (list.some(c => c.toLowerCase() === name.toLowerCase())) return showToast('That option already exists.', 'error');
+        if (action === 'add') list.push(name);
+        else {
+          list[list.indexOf(current)] = name;
+          (appState.reviewerFiles || []).forEach(f => { if (f.category === current) f.category = name; });
+        }
+      }
+      appState.reviewerCategories = list;
+      input.value = '';
+      saveState();
+      renderVaultFiles();
+      renderCategories(action === 'delete' ? '' : name);
+      showToast('Dropdown options updated.');
+    };
+
     function renderVaultFiles() {
+      renderCategories();
       const grid = document.getElementById('vault-files-grid');
       const countBadge = document.getElementById('vault-files-count');
       if (!grid) return;
@@ -3020,16 +3081,62 @@ self.addEventListener('fetch', (event) => {
       if (drawer) drawer.classList.toggle('hidden');
     };
 
-    document.querySelectorAll('.channel-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        activeChannel = btn.dataset.channel;
-        document.querySelectorAll('.channel-btn').forEach(b => {
-          b.className = 'channel-btn px-4 py-2 rounded-full text-xs font-semibold ios-glass-subtle text-slate-700 hover:bg-white shrink-0 transition';
-        });
-        btn.className = 'channel-btn px-4 py-2 rounded-full text-xs font-bold bg-blue-600 text-white shadow-xs shrink-0 transition';
-        renderPosts();
-      });
-    });
+    const DEFAULT_CHANNELS = ['#announcements', '#industrial-math', '#pneumatics-hydraulics', '#sensors-wiring'];
+
+    function getChannels() {
+      const list = appState.channels;
+      return Array.isArray(list) && list.length ? list : DEFAULT_CHANNELS;
+    }
+
+    function renderChannels() {
+      const list = getChannels();
+      if (activeChannel !== 'all' && !list.includes(activeChannel)) activeChannel = 'all';
+      const base = 'channel-btn px-4 py-2 rounded-full text-xs shrink-0 transition ';
+      document.getElementById('channel-bar').replaceChildren(...['all', ...list].map(name => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.dataset.channel = name;
+        b.textContent = name === 'all' ? 'All Topics' : name;
+        b.className = base + (name === activeChannel ? 'font-bold bg-blue-600 text-white shadow-xs' : 'font-semibold ios-glass-subtle text-slate-700 hover:bg-white');
+        b.onclick = () => { activeChannel = name; renderPosts(); };
+        return b;
+      }));
+      const select = document.getElementById('post-channel');
+      const keep = select.value;
+      select.replaceChildren(...list.map(name => new Option(name, name)));
+      if (list.includes(keep)) select.value = keep;
+      document.getElementById('channel-editor').classList.toggle('hidden', !isAdminOrSuper());
+    }
+
+    window.editChannel = function(action) {
+      if (!isAdminOrSuper()) return;
+      const input = document.getElementById('channel-name-input');
+      const slug = input.value.trim().toLowerCase().replace(/^#+/, '').replace(/[^a-z0-9ñ_-]+/g, '-').replace(/^-+|-+$/g, '');
+      const name = '#' + slug;
+      let list = [...getChannels()];
+
+      if (action !== 'add' && activeChannel === 'all') return showToast('Tap the hashtag you want to change first.', 'error');
+      if (action === 'delete') {
+        if (list.length === 1) return showToast('Keep at least one hashtag.', 'error');
+        if (!confirm(`Delete ${activeChannel}? Its posts stay under All Topics.`)) return;
+        list = list.filter(c => c !== activeChannel);
+        activeChannel = 'all';
+      } else {
+        if (!slug) return showToast('Type a hashtag name first.', 'error');
+        if (list.includes(name)) return showToast('That hashtag already exists.', 'error');
+        if (action === 'add') list.push(name);
+        else {
+          list[list.indexOf(activeChannel)] = name;
+          appState.posts.forEach(post => { if (post.channel === activeChannel) post.channel = name; });
+        }
+        activeChannel = name;
+      }
+      appState.channels = list;
+      input.value = '';
+      saveState();
+      renderPosts();
+      showToast('Hashtags updated.');
+    };
 
     document.getElementById('submit-post-btn').addEventListener('click', async () => {
       const btn = document.getElementById('submit-post-btn');
@@ -3233,6 +3340,7 @@ self.addEventListener('fetch', (event) => {
     }
 
     function renderPosts() {
+      renderChannels();
       const feed = document.getElementById('topics-feed');
       if (!feed) return;
 
