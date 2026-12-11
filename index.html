@@ -993,6 +993,14 @@
             </div>
             <pre id="code-gas" class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs overflow-x-auto font-mono leading-relaxed">const DRIVE_FOLDER_ID = '1YhUWFHHl2aBPJucztETfBHviaep2ueNx';
 
+// Run this once in the Apps Script editor, then click Allow.
+function testAccess() {
+  const folder = DriveApp.getFolderById(DRIVE_FOLDER_ID);
+  const file = folder.createFile('test.txt', 'ok');
+  Logger.log('Upload OK in folder: ' + folder.getName());
+  file.setTrashed(true);
+}
+
 function doPost(e) {
   try {
     const payload = JSON.parse(e.postData.contents);
@@ -1002,8 +1010,13 @@ function doPost(e) {
     const blob = Utilities.newBlob(decoded, mimeType, payload.fileName || ('hub_' + Date.now()));
     const file = folder.createFile(blob);
 
-    // Allow direct viewing/downloading across all cohort roles
-    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    // Some accounts block public sharing. Keep the upload even if this fails.
+    let shared = true;
+    try {
+      file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    } catch (shareErr) {
+      shared = false;
+    }
     const fileId = file.getId();
     const isImage = mimeType.indexOf('image/') === 0;
     const directUrl = isImage
@@ -1013,6 +1026,7 @@ function doPost(e) {
     return ContentService
       .createTextOutput(JSON.stringify({
         ok: true,
+        shared: shared,
         fileId: fileId,
         imageUrl: directUrl,
         fileUrl: directUrl,
@@ -2731,6 +2745,7 @@ self.addEventListener('fetch', (event) => {
       let driveViewUrl = '';
       let driveFileId = '';
       let storedInDrive = false;
+      let notShared = false;
 
       try {
         const webhookUrl = (appState.googleDriveWebhookUrl || '').trim();
@@ -2754,6 +2769,7 @@ self.addEventListener('fetch', (event) => {
             ? (result.imageUrl || (driveFileId ? `https://lh3.googleusercontent.com/d/${driveFileId}` : ''))
             : (result.fileUrl || (driveFileId ? `https://drive.google.com/uc?export=download&id=${driveFileId}` : driveViewUrl));
           storedInDrive = true;
+          notShared = result.shared === false;
         } else {
           // Local fallback if Google Drive Web App URL isn't configured yet
           fileUrl = pendingVaultFile.dataUrl;
@@ -2792,7 +2808,8 @@ self.addEventListener('fetch', (event) => {
         if (filesTabBtn) filesTabBtn.click();
         renderVaultFiles();
 
-        showToast(storedInDrive
+        if (notShared) showToast('Uploaded, but Drive blocked public sharing. Share the folder manually.', 'error');
+        else showToast(storedInDrive
           ? 'Reviewer uploaded to Google Drive & shared with all roles!'
           : 'Reviewer saved locally! Connect Google Drive in Vercel Setup for Drive cloud storage.');
       } catch (err) {
