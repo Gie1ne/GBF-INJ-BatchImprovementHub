@@ -3325,11 +3325,58 @@ self.addEventListener('fetch', (event) => {
     });
 
     window.deletePost = function(id) {
-      appState.posts = appState.posts.filter(p => p.id !== id);
+      const index = appState.posts.findIndex(p => p.id === id);
+      if (index < 0) return;
+      const developer = isSuperAdmin();
+      if (developer && !confirm('Delete this post?')) return;
+
+      // Look it up again in case a sync changed the list while confirming
+      const at = appState.posts.findIndex(p => p.id === id);
+      if (at < 0) return;
+      const [post] = appState.posts.splice(at, 1);
       saveState();
       renderPosts();
-      showToast('Post removed.');
+      if (developer) offerUndo(post, at);
+      else showToast('Post removed.');
     };
+
+    function offerUndo(post, index) {
+      let stack = document.getElementById('undo-stack');
+      if (!stack) {
+        stack = document.createElement('div');
+        stack.id = 'undo-stack';
+        stack.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom, 0px));z-index:9999;display:flex;flex-direction:column;gap:8px';
+        document.body.append(stack);
+      }
+      const bar = document.createElement('div');
+      bar.className = 'flex items-center gap-3 px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-semibold shadow-lg whitespace-nowrap';
+      const label = document.createElement('span');
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'px-3 py-1 rounded-full bg-blue-600 font-bold';
+      button.textContent = 'Undo';
+      bar.append(label, button);
+      stack.append(bar);
+
+      const deadline = Date.now() + 10000;
+      const tick = () => {
+        const left = Math.ceil((deadline - Date.now()) / 1000);
+        if (left <= 0) return close();
+        label.textContent = `Post deleted (${left}s)`;
+      };
+      const timer = setInterval(tick, 250);
+      const close = () => { clearInterval(timer); bar.remove(); };
+      tick();
+
+      button.onclick = () => {
+        close();
+        if (!isSuperAdmin() || Date.now() > deadline) return;
+        if (!appState.posts.some(p => p.id === post.id)) appState.posts.splice(index, 0, post);
+        saveState();
+        renderPosts();
+        showToast('Post restored.');
+      };
+    }
 
     // =========================================================
     // RENDER MODULE 2: PIP & PEER TUTORING BASE
