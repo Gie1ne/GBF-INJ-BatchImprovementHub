@@ -348,6 +348,11 @@ body:not(.is-developer) #sync-status-badge, body:not(.is-developer) #sync-now-bt
           <span>Calendar & Schedules</span>
         </button>
 
+        <button data-tab="chores" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium transition-all text-slate-700 hover:bg-white/70 hover:text-slate-900">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>
+          <span>Chores Viewer / Generator</span>
+        </button>
+
         <button id="desktop-users-nav" data-tab="users" class="nav-btn hidden w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium transition-all text-slate-700 hover:bg-white/70 hover:text-slate-900">
           <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
           <span>Users & Roles</span>
@@ -914,6 +919,31 @@ body:not(.is-developer) #sync-status-badge, body:not(.is-developer) #sync-now-bt
         </div>
       </section>
 
+      <section id="tab-chores" class="tab-panel hidden space-y-5">
+        <form onsubmit="saveCleaning(event)" class="ios-glass rounded-3xl p-5 grid sm:grid-cols-2 gap-3">
+          <h3 class="sm:col-span-2 font-bold text-slate-900">Daily Cleaning Report</h3>
+          <label class="block text-xs font-bold text-slate-700">Date<input id="clean-date" type="date" required  class="mt-1 block w-full rounded-2xl border border-slate-200 px-3 py-2 text-sm bg-white text-slate-900" /></label>
+          <label class="block text-xs font-bold text-slate-700">Cleaning assignment<select id="clean-area" required class="mt-1 block w-full rounded-2xl border border-slate-200 px-3 py-2 text-sm bg-white text-slate-900"><option>Area A (CR and Hallway)</option><option>Area B (Lobby, Front Lobby, VFR, Front TTC)</option><option>Area C (Court, Garden, Segregation, Compost Pit)</option><option>Area D (Snacks, Laundry, Pump Area, Garbage Bin Segregation)</option><option>Area E (Canteen, Water Refill, Back Side Canteen)</option></select></label>
+          <label class="block text-xs font-bold text-slate-700">Time started<input id="clean-start" type="time" required  class="mt-1 block w-full rounded-2xl border border-slate-200 px-3 py-2 text-sm bg-white text-slate-900" /></label>
+          <label class="block text-xs font-bold text-slate-700">Time ended<input id="clean-end" type="time" required  class="mt-1 block w-full rounded-2xl border border-slate-200 px-3 py-2 text-sm bg-white text-slate-900" /></label>
+          <label class="block text-xs font-bold text-slate-700">Checked by<input id="clean-checker" type="text" required maxlength="60" class="mt-1 block w-full rounded-2xl border border-slate-200 px-3 py-2 text-sm bg-white text-slate-900" /></label>
+          <label class="flex items-center gap-2 text-xs font-bold text-slate-700"><input id="clean-sat" type="checkbox" /> Has Saturday class</label>
+          <div><button class="px-5 py-2 rounded-2xl bg-blue-600 text-white text-xs font-bold">Generate Report</button></div>
+        </form>
+        <div id="cleaning-list" class="space-y-2"></div>
+
+        <h3 class="font-bold text-slate-900">Violations</h3>
+        <form id="violation-form" onsubmit="saveViolation(event)" class="hidden ios-glass rounded-3xl p-5 grid sm:grid-cols-2 gap-3">
+          <label class="block text-xs font-bold text-slate-700">Committee<select id="vio-committee" required class="mt-1 block w-full rounded-2xl border border-slate-200 px-3 py-2 text-sm bg-white text-slate-900"><option>DDC</option><option>FCC</option><option>PPC</option><option>SHC</option><option>MEC</option></select></label>
+          <label class="block text-xs font-bold text-slate-700">Date<input id="vio-date" type="date" required  class="mt-1 block w-full rounded-2xl border border-slate-200 px-3 py-2 text-sm bg-white text-slate-900" /></label>
+          <label class="block text-xs font-bold text-slate-700">Name<input id="vio-name" type="text" required maxlength="60" class="mt-1 block w-full rounded-2xl border border-slate-200 px-3 py-2 text-sm bg-white text-slate-900" /></label>
+          <label class="block text-xs font-bold text-slate-700">Remarks<input id="vio-remarks" type="text" required maxlength="200" class="mt-1 block w-full rounded-2xl border border-slate-200 px-3 py-2 text-sm bg-white text-slate-900" /></label>
+          <label class="block text-xs font-bold text-slate-700">Action taken<input id="vio-action" type="text" required maxlength="200" class="mt-1 block w-full rounded-2xl border border-slate-200 px-3 py-2 text-sm bg-white text-slate-900" /></label>
+          <div class="self-end flex gap-2"><button class="px-5 py-2 rounded-2xl bg-blue-600 text-white text-xs font-bold">Save Violation</button><button type="button" onclick="resetViolationForm()" class="px-4 py-2 rounded-2xl bg-slate-200 text-slate-800 text-xs font-bold">Clear</button></div>
+        </form>
+        <div id="violation-list" class="space-y-2"></div>
+      </section>
+
       <!-- MODULE 4.5: USER & ROLE MANAGEMENT (ADMIN / SUPER ADMIN) -->
       <section id="tab-users" class="tab-panel hidden space-y-5">
         <div class="ios-glass rounded-3xl p-5 space-y-4">
@@ -1343,7 +1373,12 @@ self.addEventListener('fetch', (event) => {
       <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
       <span>Calendar</span>
     </button>
-    <button id="mobile-users-nav" data-tab="users" class="mobile-nav-btn hidden flex flex-col items-center justify-center py-1 px-2 text-[10px] text-slate-600">
+    <button data-tab="chores" class="mobile-nav-btn flex flex-col items-center justify-center py-1 px-2 text-[10px] text-slate-600">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>
+      <span>Chores</span>
+    </button>
+
+        <button id="mobile-users-nav" data-tab="users" class="mobile-nav-btn hidden flex flex-col items-center justify-center py-1 px-2 text-[10px] text-slate-600">
       <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
       <span>Users</span>
     </button>
@@ -2120,6 +2155,7 @@ self.addEventListener('fetch', (event) => {
       renderCategories();
       renderChannels();
       queueMicrotask(renderProfile);
+      queueMicrotask(renderChores);
       (usersState.users || []).forEach(u => { if (u.fullName === 'Cohort Super Admin') u.fullName = 'Cohort Developer'; });
       if (currentUser.fullName === 'Cohort Super Admin') currentUser.fullName = 'Cohort Developer';
 
@@ -2568,6 +2604,7 @@ self.addEventListener('fetch', (event) => {
       pip: 'PIP & Peer Tutoring Base',
       vault: 'Reviewer & Symbol Vault',
       schedule: 'Calendar & Schedules',
+      chores: 'Chores Viewer / Generator',
       users: 'User & Role Management',
       deploy: 'Vercel PWA Deployment Setup'
     };
@@ -4838,7 +4875,94 @@ self.addEventListener('fetch', (event) => {
         .replace(/"/g, '&quot;');
     }
 
+    let editingViolationId = null;
+    const isCommitteeHead = () => !!currentUser && COMMITTEE_ROLES.includes(currentUser.role);
+    const val = id => document.getElementById(id).value.trim();
+
+    function choreCard(text, onEdit, onDelete) {
+      const card = document.createElement('div');
+      card.className = 'ios-glass rounded-2xl p-4 text-xs text-slate-800';
+      const body = document.createElement('p');
+      body.className = 'whitespace-pre-line';
+      body.textContent = text;
+      const row = document.createElement('div');
+      row.className = 'flex gap-2 mt-2';
+      const add = (label, fn) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'px-3 py-1 rounded-full bg-slate-200 font-bold';
+        b.textContent = label;
+        b.onclick = fn;
+        row.append(b);
+      };
+      add('Copy', () => navigator.clipboard.writeText(text).then(() => showToast('Copied.'), () => showToast('Could not copy.', 'error')));
+      if (onEdit) add('Edit', onEdit);
+      if (onDelete) add('Delete', onDelete);
+      card.append(body, row);
+      return card;
+    }
+
+    function fillList(id, cards, empty) {
+      const box = document.getElementById(id);
+      if (cards.length) box.replaceChildren(...cards);
+      else box.replaceChildren(Object.assign(document.createElement('p'), { className: 'text-xs text-slate-500', textContent: empty }));
+    }
+
+    function removeRecord(key, id) {
+      if (!isCommitteeHead() || !confirm('Delete this record?')) return;
+      appState[key] = (appState[key] || []).filter(r => r.id !== id);
+      saveState();
+      renderChores();
+    }
+
+    function renderChores() {
+      const head = isCommitteeHead();
+      document.getElementById('violation-form').classList.toggle('hidden', !head);
+      const byDate = list => [...(list || [])].sort((a, b) => b.date.localeCompare(a.date));
+      fillList('cleaning-list', byDate(appState.cleaningReports).map(r => choreCard(
+        `DAILY CLEANING REPORT\nDate: ${r.date}\nAssignment: ${r.area}\nTime: ${r.start} - ${r.end}\nSaturday class: ${r.sat ? 'Yes' : 'No'}\nChecked by: ${r.checker}`,
+        null, head ? () => removeRecord('cleaningReports', r.id) : null)), 'No cleaning reports yet.');
+      fillList('violation-list', byDate(appState.violations).map(v => choreCard(
+        `${v.committee} VIOLATION REPORT\nDate: ${v.date}\nName: ${v.name}\nRemarks: ${v.remarks}\nAction taken: ${v.action}`,
+        head ? () => {
+          editingViolationId = v.id;
+          ['committee', 'date', 'name', 'remarks', 'action'].forEach(k => document.getElementById('vio-' + k).value = v[k]);
+          document.getElementById('violation-form').scrollIntoView({ behavior: 'smooth' });
+        } : null,
+        head ? () => removeRecord('violations', v.id) : null)), 'No violations recorded.');
+    }
+
+    window.saveCleaning = function(event) {
+      event.preventDefault();
+      (appState.cleaningReports ||= []).push({ id: 'c' + Date.now(), date: val('clean-date'), area: val('clean-area'), start: val('clean-start'), end: val('clean-end'), checker: val('clean-checker'), sat: document.getElementById('clean-sat').checked });
+      appState.cleaningReports = appState.cleaningReports.slice(-60);
+      saveState();
+      event.target.reset();
+      renderChores();
+      showToast('Cleaning report saved.');
+    };
+
+    window.resetViolationForm = function() {
+      editingViolationId = null;
+      document.getElementById('violation-form').reset();
+    };
+
+    window.saveViolation = function(event) {
+      event.preventDefault();
+      if (!isCommitteeHead()) return showToast('Committee Heads only.', 'error');
+      const record = { id: editingViolationId || 'v' + Date.now() };
+      ['committee', 'date', 'name', 'remarks', 'action'].forEach(k => record[k] = val('vio-' + k));
+      const list = (appState.violations ||= []);
+      const i = list.findIndex(v => v.id === record.id);
+      if (i < 0) list.push(record); else list[i] = record;
+      saveState();
+      resetViolationForm();
+      renderChores();
+      showToast('Violation saved.');
+    };
+
     function renderAll() {
+      renderChores();
       renderPosts();
       renderPipBase();
       renderVaultFiles();
