@@ -209,6 +209,9 @@
       }
     }
   </style>
+<style>
+body:not(.is-developer) #sync-status-badge, body:not(.is-developer) #sync-now-btn, body:not(.is-developer) #open-sync-btn { display: none !important; }
+</style>
 </head>
 <body class="min-h-screen flex flex-col md:flex-row overflow-x-hidden">
 
@@ -368,6 +371,9 @@
           Logout
         </button>
       </div>
+      <button type="button" onclick="switchTab('profile')" class="w-full flex items-center gap-2 p-2 rounded-2xl bg-white/75 border border-white text-slate-800 font-bold">
+        <img id="sidebar-avatar" alt="" class="w-8 h-8 rounded-full object-cover" /> User Info &amp; Profile
+      </button>
       <div class="space-y-1 px-1">
         <div class="flex items-center justify-between text-slate-500">
           <span>Batch 36 Acad Head</span>
@@ -396,7 +402,8 @@
 
       <!-- Right Controls: Active Role Pill + Cloud Sync Status + Manual Sync Now + Logout -->
       <div class="flex items-center gap-1 sm:gap-2.5 shrink-0">
-        <div id="header-role-pill" class="flex items-center gap-1 px-2 sm:px-3 py-1 sm:py-1.5 rounded-full text-[10px] sm:text-xs font-bold border bg-white/80 text-slate-800 border-slate-200/90 shadow-2xs max-w-[130px] sm:max-w-none">
+        <div id="header-role-pill" onclick="switchTab('profile')" title="User Info and Profile" style="cursor:pointer" class="flex items-center gap-1 px-2 sm:px-3 py-1 sm:py-1.5 rounded-full text-[10px] sm:text-xs font-bold border bg-white/80 text-slate-800 border-slate-200/90 shadow-2xs max-w-[130px] sm:max-w-none">
+          <img id="header-avatar" alt="" class="w-5 h-5 rounded-full object-cover shrink-0" />
           <span id="header-user-label" class="truncate hidden xs:inline sm:inline">Guest</span>
           <span id="header-role-badge" class="px-1.5 sm:px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] uppercase bg-slate-700 text-white shrink-0">Scholar</span>
         </div>
@@ -887,6 +894,23 @@
               <div id="events-checklist" class="space-y-3 max-h-[540px] overflow-y-auto pr-1"></div>
             </div>
           </div>
+        </div>
+      </section>
+
+      <section id="tab-profile" class="tab-panel hidden space-y-5">
+        <div class="ios-glass rounded-3xl p-5 space-y-4">
+          <div class="flex items-center gap-4">
+            <img id="profile-preview" alt="Profile picture" class="w-20 h-20 rounded-full object-cover" />
+            <div id="profile-info" class="text-xs text-slate-700 whitespace-pre-line"></div>
+          </div>
+          <label class="block text-xs font-bold text-slate-700">Nickname
+            <input id="profile-nickname" type="text" maxlength="24" class="mt-1 block w-full rounded-2xl border border-slate-200 px-3 py-2 text-sm bg-white text-slate-900" />
+          </label>
+          <div id="avatar-grid" class="grid grid-cols-5 sm:grid-cols-10 gap-2"></div>
+          <label id="avatar-upload-box" class="hidden block text-xs font-bold text-slate-700">Or upload your own photo
+            <input id="avatar-upload" type="file" accept="image/*" onchange="uploadAvatar(event)" class="mt-1 block text-xs" />
+          </label>
+          <button type="button" onclick="saveProfile()" class="px-5 py-2 rounded-2xl bg-blue-600 text-white text-xs font-bold">Save Profile</button>
         </div>
       </section>
 
@@ -2095,6 +2119,7 @@ self.addEventListener('fetch', (event) => {
       document.getElementById('force-logout-box').classList.toggle('hidden', !isSuperAdmin());
       renderCategories();
       renderChannels();
+      queueMicrotask(renderProfile);
       (usersState.users || []).forEach(u => { if (u.fullName === 'Cohort Super Admin') u.fullName = 'Cohort Developer'; });
       if (currentUser.fullName === 'Cohort Super Admin') currentUser.fullName = 'Cohort Developer';
 
@@ -2538,6 +2563,7 @@ self.addEventListener('fetch', (event) => {
 
     // Navigation Tab Switching
     const TAB_TITLES = {
+      profile: 'User Info & Profile',
       topics: 'Academics Hub (Topics)',
       pip: 'PIP & Peer Tutoring Base',
       vault: 'Reviewer & Symbol Vault',
@@ -2546,7 +2572,111 @@ self.addEventListener('fetch', (event) => {
       deploy: 'Vercel PWA Deployment Setup'
     };
 
+    // 20 original education icons (24x24 line drawings)
+    const AVATAR_ICONS = [
+      ['Book','M12 6C9 4 6 4 4 5v13c2-1 5-1 8 1 3-2 6-2 8-1V5c-2-1-5-1-8 1v13'],
+      ['Graduation cap','M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5M22 9v6'],
+      ['Pencil','M4 20l1-5L16 4l4 4L9 19zM14 6l4 4'],
+      ['Ruler','M3 16L16 3l5 5L8 21zM7 12l2 2M10 9l2 2M13 6l2 2'],
+      ['Calculator','M6 3h12v18H6zM9 6h6v3H9zM9 13h0M12 13h0M15 13h0M9 17h0M12 17h0M15 17h0'],
+      ['Globe','M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c-5 5-5 13 0 18 5-5 5-13 0-18'],
+      ['Atom','M12 12h0M3 12c0-5 18-5 18 0s-18 5-18 0M7.5 4c4-3 13 13 9 16S3.500 7 7.500 4'],
+      ['Flask','M9 3h6M10 3v6l-6 11h16L14 9V3M7 15h10'],
+      ['Light bulb','M9 17c0-3-3-4-3-8a6 6 0 0112 0c0 4-3 5-3 8zM9 20h6'],
+      ['Microscope','M9 3l5 3-4 7-4-3zM12 11c5 0 7 6 2 9M5 21h14M5 17h7'],
+      ['Gear','M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3'],
+      ['Laptop','M5 5h14v10H5zM2 19h20'],
+      ['Backpack','M6 9a6 6 0 0112 0v12H6zM9 4h6M9 14h6v4H9z'],
+      ['Apple','M12 8c-9-5-10 11-3 13l3-1 3 1c7-2 6-18-3-13zM12 8c0-3 1-4 3-5'],
+      ['Trophy','M8 4h8v6a4 4 0 01-8 0zM8 6H4c0 4 2 5 4 5M16 6h4c0 4-2 5-4 5M12 14v5M8 20h8'],
+      ['Clock','M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l4 2'],
+      ['Compass','M12 3v3M12 6L6 21M12 6l6 15M8 15c3 2 5 2 8 0'],
+      ['Magnet','M5 4h5v8a2 2 0 004 0V4h5v8a7 7 0 01-14 0zM5 8h5M14 8h5'],
+      ['Rocket','M12 2c5 4 5 10 3 15H9C7 12 7 6 12 2zM12 9h0M9 13l-4 5h4M15 13l4 5h-4M12 19v3'],
+      ['Microchip','M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4']
+    ];
+    const AVATAR_COLORS = ['#2563eb', '#059669', '#7c3aed', '#db2777', '#d97706'];
+    let pendingAvatar = '';
+
+    function avatarSrc(value) {
+      if (String(value).startsWith('data:image/jpeg;base64,')) return value;
+      const i = Number(String(value || '').replace('icon:', '')) || 0;
+      const path = (AVATAR_ICONS[i] || AVATAR_ICONS[0])[1];
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -6 36 36"><rect x="-6" y="-6" width="36" height="36" fill="${AVATAR_COLORS[i % 5]}"/><path d="${path}" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+      return 'data:image/svg+xml,' + encodeURIComponent(svg);
+    }
+
+    function myRecord() {
+      return currentUser && (usersState.users || []).find(u => u.id === currentUser.id);
+    }
+
+    function renderAvatarGrid() {
+      document.getElementById('profile-preview').src = avatarSrc(pendingAvatar);
+      document.getElementById('avatar-grid').replaceChildren(...AVATAR_ICONS.map(([label], i) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.title = label;
+        b.className = 'rounded-full overflow-hidden';
+        if (pendingAvatar === 'icon:' + i) b.style.outline = '3px solid #0f172a';
+        const img = new Image();
+        img.src = avatarSrc('icon:' + i);
+        img.alt = label;
+        img.className = 'w-full';
+        b.append(img);
+        b.onclick = () => { pendingAvatar = 'icon:' + i; renderAvatarGrid(); };
+        return b;
+      }));
+    }
+
+    function renderProfile() {
+      document.body.classList.toggle('is-developer', !!isSuperAdmin());
+      const u = myRecord();
+      if (!u) return;
+      const name = u.nickname || u.fullName;
+      pendingAvatar = u.avatar || 'icon:0';
+      ['header-avatar', 'sidebar-avatar'].forEach(id => document.getElementById(id).src = avatarSrc(pendingAvatar));
+      document.getElementById('header-user-label').textContent = name;
+      document.getElementById('sidebar-user-name').textContent = name;
+      document.getElementById('post-author').value = `${name} (${u.batch})`;
+      document.getElementById('profile-nickname').value = u.nickname || '';
+      document.getElementById('profile-info').textContent = `Full name: ${u.fullName}\nUsername: ${u.username}\nBatch: ${u.batch}\nRole: ${formatRoleLabel(u.role)}`;
+      document.getElementById('avatar-upload-box').classList.toggle('hidden', !isAdminOrSuper());
+      renderAvatarGrid();
+    }
+
+    window.uploadAvatar = function(event) {
+      const file = event.target.files?.[0];
+      if (!file || !isAdminOrSuper()) return;
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = 128;
+        const side = Math.min(img.width, img.height);
+        canvas.getContext('2d').drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 128, 128);
+        pendingAvatar = canvas.toDataURL('image/jpeg', 0.8);
+        URL.revokeObjectURL(url);
+        renderAvatarGrid();
+      };
+      img.onerror = () => showToast('Could not read that image.', 'error');
+      img.src = url;
+    };
+
+    window.saveProfile = async function() {
+      const nickname = document.getElementById('profile-nickname').value.trim();
+      const avatar = pendingAvatar;
+      await pullUsersFromBlob(false);
+      const u = myRecord();
+      if (!u) return showToast('Account not found.', 'error');
+      u.nickname = nickname;
+      u.avatar = avatar;
+      const ok = await saveUsersState(false);
+      renderProfile();
+      showToast(ok ? 'Profile saved.' : 'Saved on this device. Will sync later.');
+    };
+
     function switchTab(tabId) {
+      if (tabId === 'profile') renderProfile();
       if (tabId === 'users' && !canManageUsersAndCredentials()) {
         showToast('Acad Head, Admin (Teacher), or Developer access required.', 'error');
         return;
