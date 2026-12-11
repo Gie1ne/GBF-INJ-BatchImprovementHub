@@ -50,6 +50,7 @@ export default async function handler(req, res) {
         const blob = await put(USERS_BLOB_PATH, JSON.stringify(userRecord), {
           access: 'private',
           addRandomSuffix: false,
+          allowOverwrite: true,
           contentType: 'application/json',
         });
         return res.status(200).json({ ok: true, pathname: blob.pathname, updatedAt: userRecord.updatedAt });
@@ -67,6 +68,7 @@ export default async function handler(req, res) {
       const blob = await put(WORKSPACE_BLOB_PATH, JSON.stringify(record), {
         access: 'private',
         addRandomSuffix: false,
+        allowOverwrite: true,
         contentType: 'application/json',
       });
 
