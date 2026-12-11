@@ -617,11 +617,43 @@
           <div class="flex flex-wrap gap-2">
             <button data-vault="symbols" class="vault-btn px-4 py-2 rounded-full text-xs font-bold bg-blue-600 text-white shadow-xs">Symbols & Wiring</button>
             <button data-vault="math" class="vault-btn px-4 py-2 rounded-full text-xs font-semibold bg-white/75 text-slate-700 hover:bg-white">Industrial Math & Plate Format</button>
+            <button data-vault="files" class="vault-btn px-4 py-2 rounded-full text-xs font-semibold bg-white/75 text-slate-700 hover:bg-white">Uploaded Reviewers (PDF / Word / Img)</button>
             <button data-vault="quiz" class="vault-btn px-4 py-2 rounded-full text-xs font-semibold bg-white/75 text-slate-700 hover:bg-white">Thursday Mock Test</button>
           </div>
           <button onclick="window.print()" class="no-print px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold shadow-xs">
             Print Reviewer Sheet
           </button>
+        </div>
+
+        <!-- Acad Head & Above Reviewer File Uploader (Stored in Google Drive) -->
+        <div class="admin-only hidden ios-glass rounded-3xl p-4 sm:p-5 border-l-4 border-l-blue-600 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-700 text-[10px] font-extrabold uppercase">Acad Head & Above Upload</span>
+              <h3 class="text-sm font-extrabold text-slate-900 mt-1">Upload Reviewer File (Image, PDF, or Word) to Google Drive</h3>
+              <p class="text-[11px] text-slate-600">Files are stored in your Google Drive folder and become immediately accessible to all cohort roles.</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <input id="vault-file-title" type="text" placeholder="Reviewer Title (e.g., Pneumatics 5/2 DCV Guide)" class="rounded-2xl border border-slate-200/90 px-3.5 py-2 text-xs font-semibold text-slate-900 bg-white/85 focus:bg-white focus:outline-none focus:border-blue-500" />
+            <select id="vault-file-category" class="rounded-2xl border border-slate-200/90 px-3.5 py-2 text-xs font-semibold text-slate-800 bg-white/85 focus:outline-none focus:border-blue-500">
+              <option value="Symbols & Wiring">Symbols & Wiring</option>
+              <option value="Pneumatics & Hydraulics">Pneumatics & Hydraulics</option>
+              <option value="Industrial Math & Plate Format">Industrial Math & Plate Format</option>
+              <option value="Sensors & PLC">Sensors & PLC</option>
+            </select>
+            <label for="vault-file-input" class="cursor-pointer rounded-2xl border border-dashed border-blue-400 bg-blue-50/70 hover:bg-blue-100/70 px-3.5 py-2 text-xs font-bold text-blue-700 flex items-center justify-center gap-2 transition">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+              <span id="vault-file-chosen-label" class="truncate">Choose Image, PDF, or Word</span>
+              <input id="vault-file-input" type="file" accept="image/*,.pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" class="hidden" onchange="handleVaultFileSelect(event)" />
+            </label>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <p id="vault-file-meta-hint" class="text-[11px] text-slate-500">Supported: JPG, PNG, PDF, DOC, DOCX (stored directly in Drive folder <code>1YhUWFHHl2aBPJucztETfBHviaep2ueNx</code>)</p>
+            <button type="button" id="upload-vault-file-btn" onclick="submitVaultFileUpload()" class="px-5 py-2 rounded-2xl bg-gradient-to-r from-blue-600 to-emerald-600 hover:opacity-95 text-white text-xs font-bold shadow-xs">
+              Upload & Share Reviewer
+            </button>
+          </div>
         </div>
 
         <div id="vault-panel-symbols" class="vault-panel grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -674,6 +706,14 @@
               <li><strong>Pre-Submission Check:</strong> Verify port numbers (1, 2, 3, 4, 5) and actuator labels (1A1, 1V1) before submitting.</li>
             </ul>
           </div>
+        </div>
+
+        <div id="vault-panel-files" class="vault-panel hidden space-y-4">
+          <div class="flex items-center justify-between px-1">
+            <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-slate-700">Shared Cohort Reviewers & Documents (Google Drive)</h3>
+            <span id="vault-files-count" class="px-2.5 py-0.5 rounded-full bg-blue-100/85 text-blue-800 text-xs font-bold">0 Files</span>
+          </div>
+          <div id="vault-files-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
         </div>
 
         <div id="vault-panel-quiz" class="vault-panel hidden ios-glass rounded-3xl p-5 sm:p-6 space-y-4">
@@ -958,19 +998,24 @@ function doPost(e) {
     const payload = JSON.parse(e.postData.contents);
     const folder = DriveApp.getFolderById(DRIVE_FOLDER_ID);
     const decoded = Utilities.base64Decode(payload.base64Data);
-    const blob = Utilities.newBlob(decoded, payload.mimeType || 'image/jpeg', payload.fileName || ('hub_' + Date.now() + '.jpg'));
+    const mimeType = payload.mimeType || 'image/jpeg';
+    const blob = Utilities.newBlob(decoded, mimeType, payload.fileName || ('hub_' + Date.now()));
     const file = folder.createFile(blob);
 
-    // Allow direct image viewing across cohort devices
+    // Allow direct viewing/downloading across all cohort roles
     file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
     const fileId = file.getId();
-    const directImageUrl = 'https://lh3.googleusercontent.com/d/' + fileId;
+    const isImage = mimeType.indexOf('image/') === 0;
+    const directUrl = isImage
+      ? ('https://lh3.googleusercontent.com/d/' + fileId)
+      : ('https://drive.google.com/uc?export=download&id=' + fileId);
 
     return ContentService
       .createTextOutput(JSON.stringify({
         ok: true,
         fileId: fileId,
-        imageUrl: directImageUrl,
+        imageUrl: directUrl,
+        fileUrl: directUrl,
         driveViewUrl: file.getUrl()
       }))
       .setMimeType(ContentService.MimeType.JSON);
@@ -990,7 +1035,9 @@ function doGet(e) {
     list.push({
       id: f.getId(),
       name: f.getName(),
-      imageUrl: 'https://lh3.googleusercontent.com/d/' + f.getId()
+      mimeType: f.getMimeType(),
+      imageUrl: 'https://lh3.googleusercontent.com/d/' + f.getId(),
+      driveViewUrl: f.getUrl()
     });
   }
   return ContentService
@@ -1645,7 +1692,8 @@ self.addEventListener('fetch', (event) => {
           done: false,
           reports: []
         }
-      ]
+      ],
+      reviewerFiles: []
     };
 
     // Mock Test Questions for Thursday Drill
@@ -1753,6 +1801,7 @@ self.addEventListener('fetch', (event) => {
     let activeChannel = 'all';
     let pipViewMode = 'table';
     let pendingPostImage = null; // { base64Data, mimeType, fileName, previewUrl }
+    let pendingVaultFile = null; // { base64Data, mimeType, fileName, dataUrl, fileKind, sizeLabel }
     let calendarYear = 2027;
     let calendarMonth = 0; // 0 = January 2027 (matches initial cohort events)
     let selectedCalendarDate = null; // 'YYYY-MM-DD' or null to show entire visible month
@@ -2586,143 +2635,266 @@ self.addEventListener('fetch', (event) => {
     }
 
     // =========================================================
-    // RENDER MODULE 1: INSTAGRAM-STYLE ACADEMICS FEED
+    // REVIEWER VAULT FILE UPLOAD (IMAGES, PDF & WORD -> GOOGLE DRIVE)
     // =========================================================
-    function getAuthorInitials(name) {
-      const clean = String(name || 'S').replace(/\(.*?\)/g, '').trim();
-      const parts = clean.split(/\s+/).filter(Boolean);
-      if (parts.length >= 2) return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
-      return clean.slice(0, 2).toUpperCase() || 'SC';
+    function detectFileKind(mimeType, fileName) {
+      const m = String(mimeType || '').toLowerCase();
+      const n = String(fileName || '').toLowerCase();
+      if (m.startsWith('image/') || /\.(jpg|jpeg|png|gif|webp)$/.test(n)) return 'image';
+      if (m === 'application/pdf' || n.endsWith('.pdf')) return 'pdf';
+      if (m.includes('word') || m.includes('officedocument.wordprocessingml') || /\.(doc|docx)$/.test(n)) return 'word';
+      return 'document';
     }
 
-    function isPostAuthor(post) {
-      if (!currentUser) return false;
-      if (post.authorId && post.authorId === currentUser.id) return true;
-      const cleanAuthor = String(post.author || '').toLowerCase();
-      return cleanAuthor.includes(currentUser.fullName.toLowerCase());
+    function readRawFileAsBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const dataUrl = ev.target.result;
+          const base64Data = String(dataUrl).split(',')[1] || '';
+          resolve({ base64Data, dataUrl });
+        };
+        reader.onerror = () => reject(new Error('Failed to read selected file'));
+        reader.readAsDataURL(file);
+      });
     }
 
-    function renderPosts() {
-      const feed = document.getElementById('topics-feed');
-      if (!feed) return;
-      const filtered = activeChannel === 'all'
-        ? appState.posts
-        : appState.posts.filter(p => p.channel === activeChannel);
+    window.handleVaultFileSelect = async function(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const fileKind = detectFileKind(file.type, file.name);
+      const sizeKB = Math.max(1, Math.round(file.size / 1024));
+      const sizeLabel = sizeKB >= 1024 ? `${(sizeKB / 1024).toFixed(1)} MB` : `${sizeKB} KB`;
 
-      if (filtered.length === 0) {
-        feed.innerHTML = `<div class="ios-glass rounded-3xl p-8 text-center text-xs text-slate-600">No posts in ${escapeHtml(activeChannel)} yet. Share a reviewer note above!</div>`;
+      if (file.size > 15 * 1024 * 1024) {
+        showToast('Please select a file under 15 MB for Google Drive upload.', 'error');
+        event.target.value = '';
         return;
       }
 
-      const viewerId = currentUser ? currentUser.id : '';
-
-      feed.innerHTML = filtered.map(post => {
-        const likesList = Array.isArray(post.likes) ? post.likes : [];
-        const hasLiked = viewerId ? likesList.some(l => l.id === viewerId) : false;
-        const likeCount = likesList.length;
-        const ownsPost = isPostAuthor(post);
-        const canViewLikes = ownsPost || isSuperAdmin();
-        const canDelete = isAdminOrSuper() || ownsPost;
-        const initials = getAuthorInitials(post.author);
-
-        const likerNames = likesList.map(l => l.name);
-        let likeSummaryText = 'Be the first to heart this post';
-        if (likeCount === 1) {
-          likeSummaryText = `Liked by ${likerNames[0]}`;
-        } else if (likeCount === 2) {
-          likeSummaryText = `Liked by ${likerNames[0]} and ${likerNames[1]}`;
-        } else if (likeCount > 2) {
-          likeSummaryText = `Liked by ${likerNames[0]}, ${likerNames[1]} and ${likeCount - 2} other${likeCount - 2 > 1 ? 's' : ''}`;
+      try {
+        if (fileKind === 'image') {
+          const compressed = await compressImageFile(file, 1400, 0.85);
+          pendingVaultFile = {
+            base64Data: compressed.base64Data,
+            mimeType: compressed.mimeType,
+            fileName: file.name || compressed.fileName,
+            dataUrl: compressed.previewUrl,
+            fileKind: 'image',
+            sizeLabel
+          };
+        } else {
+          const raw = await readRawFileAsBase64(file);
+          pendingVaultFile = {
+            base64Data: raw.base64Data,
+            mimeType: file.type || (fileKind === 'pdf' ? 'application/pdf' : 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'),
+            fileName: file.name,
+            dataUrl: raw.dataUrl,
+            fileKind,
+            sizeLabel
+          };
         }
 
+        const labelEl = document.getElementById('vault-file-chosen-label');
+        const hintEl = document.getElementById('vault-file-meta-hint');
+        const titleInput = document.getElementById('vault-file-title');
+        if (labelEl) labelEl.textContent = `${file.name} (${sizeLabel})`;
+        if (hintEl) hintEl.textContent = `Selected: ${file.name} • Type: ${fileKind.toUpperCase()} (${sizeLabel}) • Ready for Google Drive`;
+        if (titleInput && !titleInput.value.trim()) {
+          titleInput.value = file.name.replace(/\.[^.]+$/, '');
+        }
+      } catch (err) {
+        showToast('Could not read the selected file.', 'error');
+      }
+    };
+
+    window.submitVaultFileUpload = async function() {
+      if (!isAdminOrSuper()) {
+        showToast('Only Acad Head, Admin (Teacher), or Developer can upload reviewer files.', 'error');
+        return;
+      }
+      if (!pendingVaultFile) {
+        showToast('Please choose an Image, PDF, or Word file first.', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('upload-vault-file-btn');
+      const titleInput = document.getElementById('vault-file-title');
+      const catSelect = document.getElementById('vault-file-category');
+      const title = (titleInput?.value || '').trim() || pendingVaultFile.fileName;
+      const category = catSelect?.value || 'Symbols & Wiring';
+
+      btn.disabled = true;
+      btn.textContent = 'Uploading to Drive...';
+
+      let fileUrl = '';
+      let driveViewUrl = '';
+      let driveFileId = '';
+      let storedInDrive = false;
+
+      try {
+        const webhookUrl = (appState.googleDriveWebhookUrl || '').trim();
+        if (webhookUrl) {
+          const res = await fetch(webhookUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              fileName: pendingVaultFile.fileName,
+              mimeType: pendingVaultFile.mimeType,
+              base64Data: pendingVaultFile.base64Data
+            })
+          });
+          const result = await res.json();
+          if (!result || !result.ok) {
+            throw new Error(result?.error || 'Google Drive upload failed');
+          }
+          driveFileId = result.fileId || '';
+          driveViewUrl = result.driveViewUrl || (driveFileId ? `https://drive.google.com/file/d/${driveFileId}/view` : '');
+          fileUrl = pendingVaultFile.fileKind === 'image'
+            ? (result.imageUrl || (driveFileId ? `https://lh3.googleusercontent.com/d/${driveFileId}` : ''))
+            : (result.fileUrl || (driveFileId ? `https://drive.google.com/uc?export=download&id=${driveFileId}` : driveViewUrl));
+          storedInDrive = true;
+        } else {
+          // Local fallback if Google Drive Web App URL isn't configured yet
+          fileUrl = pendingVaultFile.dataUrl;
+          driveViewUrl = pendingVaultFile.dataUrl;
+        }
+
+        if (!Array.isArray(appState.reviewerFiles)) appState.reviewerFiles = [];
+        appState.reviewerFiles.unshift({
+          id: 'rf_' + Date.now(),
+          title,
+          category,
+          fileName: pendingVaultFile.fileName,
+          fileKind: pendingVaultFile.fileKind,
+          mimeType: pendingVaultFile.mimeType,
+          sizeLabel: pendingVaultFile.sizeLabel,
+          fileUrl,
+          driveViewUrl,
+          driveFileId,
+          storedInDrive,
+          uploadedBy: currentUser ? `${currentUser.fullName} (${formatRoleLabel(currentUser.role)})` : 'Acad Head',
+          uploadedAt: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+        });
+
+        saveState(true);
+        pendingVaultFile = null;
+        if (titleInput) titleInput.value = '';
+        const fileInput = document.getElementById('vault-file-input');
+        if (fileInput) fileInput.value = '';
+        const labelEl = document.getElementById('vault-file-chosen-label');
+        if (labelEl) labelEl.textContent = 'Choose Image, PDF, or Word';
+        const hintEl = document.getElementById('vault-file-meta-hint');
+        if (hintEl) hintEl.innerHTML = 'Supported: JPG, PNG, PDF, DOC, DOCX (stored directly in Drive folder <code>1YhUWFHHl2aBPJucztETfBHviaep2ueNx</code>)';
+
+        // Switch automatically to the Uploaded Reviewers panel so user sees it right away
+        const filesTabBtn = document.querySelector('.vault-btn[data-vault="files"]');
+        if (filesTabBtn) filesTabBtn.click();
+        renderVaultFiles();
+
+        showToast(storedInDrive
+          ? 'Reviewer uploaded to Google Drive & shared with all roles!'
+          : 'Reviewer saved locally! Connect Google Drive in Vercel Setup for Drive cloud storage.');
+      } catch (err) {
+        showToast(`Upload failed: ${err.message}`, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Upload & Share Reviewer';
+      }
+    };
+
+    window.deleteVaultFile = function(fileId) {
+      if (!isAdminOrSuper()) {
+        showToast('Only Acad Head, Admin (Teacher), or Developer can remove reviewer files.', 'error');
+        return;
+      }
+      appState.reviewerFiles = (appState.reviewerFiles || []).filter(f => f.id !== fileId);
+      saveState(true);
+      renderVaultFiles();
+      showToast('Reviewer file removed from list.');
+    };
+
+    function renderVaultFiles() {
+      const grid = document.getElementById('vault-files-grid');
+      const countBadge = document.getElementById('vault-files-count');
+      if (!grid) return;
+
+      const files = Array.isArray(appState.reviewerFiles) ? appState.reviewerFiles : [];
+      if (countBadge) countBadge.textContent = `${files.length} File${files.length === 1 ? '' : 's'}`;
+
+      if (files.length === 0) {
+        grid.innerHTML = `
+          <div class="md:col-span-2 lg:col-span-3 ios-glass rounded-3xl p-8 text-center space-y-1.5">
+            <p class="text-xs sm:text-sm font-bold text-slate-700">No reviewer documents uploaded yet.</p>
+            <p class="text-xs text-slate-500">Acad Heads, Teachers, and Developers can upload Images, PDFs, or Word files above for all scholars to access.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const canDelete = isAdminOrSuper();
+      grid.innerHTML = files.map(item => {
+        const isImg = item.fileKind === 'image';
+        const isPdf = item.fileKind === 'pdf';
+        const typeBadge = isImg
+          ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+          : isPdf
+          ? 'bg-rose-100 text-rose-800 border-rose-200'
+          : 'bg-blue-100 text-blue-800 border-blue-200';
+        const typeLabel = isImg ? 'IMAGE' : isPdf ? 'PDF DOC' : 'WORD DOC';
+
         return `
-          <article class="ios-glass rounded-[28px] overflow-hidden transition hover:bg-white/80 shadow-sm">
-            <!-- Instagram Card Header: Avatar + Author + Channel Pill -->
-            <div class="px-4 sm:px-5 pt-4 pb-3 flex items-center justify-between gap-2.5 border-b border-slate-200/50">
-              <div class="flex items-center gap-3 min-w-0">
-                <div class="p-[2px] rounded-full bg-gradient-to-tr from-amber-500 via-rose-500 to-blue-600 shrink-0">
-                  <div class="w-9 h-9 rounded-full bg-white flex items-center justify-center text-xs font-extrabold text-slate-800">
-                    ${escapeHtml(initials)}
-                  </div>
-                </div>
-                <div class="min-w-0">
-                  <div class="flex items-center gap-1.5">
-                    <p class="text-xs sm:text-sm font-extrabold text-slate-900 truncate">${escapeHtml(post.author)}</p>
-                    ${ownsPost ? `<span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 text-[10px] font-extrabold shrink-0">You</span>` : ''}
-                  </div>
-                  <div class="flex items-center gap-1.5 text-[11px] text-slate-500">
-                    <span class="font-mono font-bold text-blue-600">${escapeHtml(post.channel)}</span>
-                    <span>•</span>
-                    <span>${escapeHtml(post.timestamp)}</span>
-                  </div>
-                </div>
-              </div>
-              <div class="flex items-center gap-2 shrink-0">
-                <span class="px-2.5 py-1 rounded-full bg-emerald-100/85 text-emerald-800 text-[10px] sm:text-[11px] font-bold">${escapeHtml(post.tag)}</span>
-                ${canDelete ? `<button onclick="deletePost('${post.id}')" title="Delete post" class="w-7 h-7 rounded-full hover:bg-red-50 text-slate-400 hover:text-red-600 text-sm font-bold flex items-center justify-center transition">×</button>` : ''}
-              </div>
-            </div>
-
-            <!-- Interactive Double-Tap Post Body -->
-            <div ondblclick="doubleTapHeartPost('${post.id}', this)" class="relative px-4 sm:px-5 py-4 sm:py-5 bg-gradient-to-br from-white/75 via-slate-50/55 to-blue-50/45 select-none cursor-pointer space-y-3">
-              ${post.content ? `<p class="text-sm sm:text-[15px] text-slate-800 leading-relaxed whitespace-pre-line">${escapeHtml(post.content)}</p>` : ''}
-              ${post.imageUrl ? `
-                <div class="rounded-2xl overflow-hidden border border-slate-200/80 bg-slate-100/70 shadow-2xs">
-                  <img src="${escapeHtml(post.imageUrl)}" alt="Post attachment" loading="lazy" onerror="this.onerror=null;this.src='https://placehold.co/800x500/e2e8f0/475569?text=Google+Drive+Image';" class="w-full max-h-96 object-contain bg-slate-900/5 mx-auto" />
-                  ${post.driveViewUrl ? `
-                    <div class="px-3 py-1.5 bg-white/85 border-t border-slate-200/60 flex items-center justify-between text-[11px]">
-                      <span class="font-semibold text-emerald-700 flex items-center gap-1">
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Stored in Google Drive
-                      </span>
-                      <a href="${escapeHtml(post.driveViewUrl)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" class="font-bold text-blue-600 hover:underline">Open Original ↗</a>
-                    </div>
-                  ` : ''}
-                </div>
-              ` : ''}
-              <span class="block text-[10px] text-slate-400">Double-tap post or tap the heart below to react</span>
-            <!-- Instagram Action Bar: Heart Button + Author/Developer-Only Like Count -->
-            <div class="px-4 sm:px-5 py-3 bg-white/60 border-t border-slate-200/50 space-y-2">
+          <div class="ios-glass rounded-3xl p-4 flex flex-col justify-between space-y-3 border border-white/80 shadow-2xs">
+            <div class="space-y-2.5">
               <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-3">
-                  <button type="button" onclick="togglePostHeart('${post.id}', this)" aria-label="Heart post" class="group flex items-center gap-1.5 px-3 py-1.5 rounded-full border transition ${
-                    hasLiked
-                      ? 'bg-rose-50 border-rose-200 text-rose-600 shadow-2xs'
-                      : 'bg-white/90 border-slate-200/90 text-slate-700 hover:border-rose-300 hover:text-rose-500'
-                  }">
-                    <svg class="w-5 h-5 transition-transform duration-200 ${hasLiked ? 'fill-rose-500 text-rose-500 ig-heart-pop' : 'fill-none text-current group-hover:scale-110'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
-                    </svg>
-                    <span class="text-xs font-extrabold">${hasLiked ? 'Hearted' : 'Heart'}</span>
-                  </button>
+                <span class="px-2.5 py-0.5 rounded-full border text-[10px] font-extrabold ${typeBadge}">${typeLabel}</span>
+                <div class="flex items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded-full bg-slate-200/80 text-slate-700 text-[10px] font-bold">${escapeHtml(item.category || 'Reviewer')}</span>
+                  ${canDelete ? `<button type="button" onclick="deleteVaultFile('${item.id}')" title="Remove file" class="w-6 h-6 rounded-full hover:bg-red-50 text-slate-400 hover:text-red-600 font-bold text-xs flex items-center justify-center">×</button>` : ''}
                 </div>
-
-                ${canViewLikes ? `
-                  <button type="button" onclick="toggleLikersDrawer('${post.id}')" class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500/10 hover:bg-rose-500/20 text-rose-700 text-[11px] font-extrabold transition">
-                    <span>♥ ${ownsPost ? 'Your Post' : 'Total Likes'}: ${likeCount} ${likeCount === 1 ? 'Heart' : 'Hearts'}</span>
-                    <span>▾</span>
-                  </button>
-                ` : `
-                  <span class="text-[11px] font-medium text-slate-400">Private count</span>
-                `}
               </div>
 
-              ${canViewLikes ? `
-                <!-- Liked By Summary Line (Visible to Author & Developer Only) -->
-                <div class="flex items-center justify-between gap-2">
-                  <p class="text-xs font-semibold text-slate-700">${escapeHtml(likeSummaryText)}</p>
+              ${isImg && item.fileUrl ? `
+                <div class="rounded-2xl overflow-hidden border border-slate-200/80 bg-slate-100/80 h-40 flex items-center justify-center">
+                  <img src="${escapeHtml(item.fileUrl)}" alt="${escapeHtml(item.title)}" loading="lazy" onerror="this.onerror=null;this.src='https://placehold.co/600x400/e2e8f0/475569?text=Drive+Image';" class="w-full h-full object-cover" />
                 </div>
+              ` : `
+                <div class="rounded-2xl border border-slate-200/80 bg-white/75 p-4 flex items-center gap-3">
+                  <div class="w-11 h-11 rounded-2xl flex items-center justify-center font-extrabold text-xs shrink-0 ${isPdf ? 'bg-rose-100 text-rose-700' : 'bg-blue-100 text-blue-700'}">
+                    ${isPdf ? 'PDF' : 'DOCX'}
+                  </div>
+                  <div class="min-w-0">
+                    <p class="text-xs font-bold text-slate-800 truncate">${escapeHtml(item.fileName)}</p>
+                    <p class="text-[11px] text-slate-500">${escapeHtml(item.sizeLabel || 'Document')} • Google Drive</p>
+                  </div>
+                </div>
+              `}
 
-                <!-- Expandable Likers List (Visible to Author & Developer Only) -->
-                <div id="likers-drawer-${post.id}" class="hidden pt-2 border-t border-slate-200/60">
-                  <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">People who hearted this post (${likeCount})</p>
-                  ${likeCount === 0
-                    ? `<p class="text-xs text-slate-500 italic">No hearts yet.</p>`
-                    : `<div class="flex flex-wrap gap-1.5">${likesList.map(l => `<span class="px-2.5 py-0.5 rounded-full bg-rose-50 border border-rose-200/80 text-rose-800 text-[11px] font-bold">♥ ${escapeHtml(l.name)}</span>`).join('')}</div>`
-                  }
-                </div>
-              ` : ''}
+              <div>
+                <h4 class="text-sm font-extrabold text-slate-900 leading-snug">${escapeHtml(item.title)}</h4>
+                <p class="text-[11px] text-slate-500 mt-0.5">Uploaded by <strong class="text-slate-700">${escapeHtml(item.uploadedBy)}</strong> • ${escapeHtml(item.uploadedAt)}</p>
+              </div>
             </div>
-          </article>
+
+            <div class="pt-2 border-t border-slate-200/60 flex items-center justify-between gap-2">
+              <span class="text-[10px] font-bold ${item.storedInDrive ? 'text-emerald-700' : 'text-slate-500'} flex items-center gap-1">
+                <span class="w-1.5 h-1.5 rounded-full ${item.storedInDrive ? 'bg-emerald-500' : 'bg-slate-400'}"></span>
+                ${item.storedInDrive ? 'Google Drive' : 'Local Copy'}
+              </span>
+              <div class="flex items-center gap-1.5">
+                ${item.driveViewUrl ? `
+                  <a href="${escapeHtml(item.driveViewUrl)}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-full bg-white hover:bg-slate-100 border border-slate-200 text-slate-800 text-[11px] font-bold transition">
+                    View ↗
+                  </a>
+                ` : ''}
+                ${item.fileUrl ? `
+                  <a href="${escapeHtml(item.fileUrl)}" download="${escapeHtml(item.fileName)}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold shadow-2xs transition">
+                    Download
+                  </a>
+                ` : ''}
+              </div>
+            </div>
+          </div>
         `;
       }).join('');
     }
@@ -2984,6 +3156,114 @@ self.addEventListener('fetch', (event) => {
       colNeeds.innerHTML = needsList.map(buildCard).join('') || '<p class="text-xs text-slate-400 text-center py-4">Empty</p>';
       colProg.innerHTML = progList.map(buildCard).join('') || '<p class="text-xs text-slate-400 text-center py-4">Empty</p>';
       colCleared.innerHTML = clearedList.map(buildCard).join('') || '<p class="text-xs text-slate-400 text-center py-4">Empty</p>';
+    }
+
+    function renderPosts() {
+      const feed = document.getElementById('topics-feed');
+      if (!feed) return;
+
+      const filtered = activeChannel === 'all'
+        ? appState.posts
+        : appState.posts.filter(p => p.channel === activeChannel);
+
+      if (filtered.length === 0) {
+        feed.innerHTML = `<div class="ios-glass rounded-3xl p-8 text-center text-xs text-slate-500">No posts in this channel yet. Be the first to share a reviewer note!</div>`;
+        return;
+      }
+
+      feed.innerHTML = filtered.map(post => {
+        const likes = Array.isArray(post.likes) ? post.likes : [];
+        const isLiked = currentUser && likes.some(l => l.id === currentUser.id);
+        const isAuthorOrDev = currentUser && (
+          (post.authorId && post.authorId === currentUser.id) ||
+          currentUser.role === 'superadmin' ||
+          (post.author && post.author.toLowerCase().includes(currentUser.fullName.toLowerCase()))
+        );
+        const canDelete = isAuthorOrDev || isAdminOrSuper();
+        const initials = (post.author || 'S').split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
+
+        const likedBySummary = likes.length === 0
+          ? 'Be the first to heart this post'
+          : likes.length === 1
+          ? `Liked by <strong>${escapeHtml(likes[0].name)}</strong>`
+          : `Liked by <strong>${escapeHtml(likes[0].name)}</strong> and <strong>${likes.length - 1} other${likes.length - 1 > 1 ? 's' : ''}</strong>`;
+
+        return `
+          <article ondblclick="doubleTapHeartPost('${post.id}', this)" class="relative ios-glass rounded-[28px] overflow-hidden border border-white/85 shadow-sm transition select-none">
+            <!-- Post Header -->
+            <div class="p-4 pb-3 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-full p-[2px] bg-gradient-to-tr from-amber-500 via-rose-500 to-blue-600 shrink-0">
+                  <div class="w-full h-full rounded-full bg-white flex items-center justify-center font-extrabold text-xs text-slate-900">
+                    ${escapeHtml(initials)}
+                  </div>
+                </div>
+                <div class="min-w-0">
+                  <p class="text-xs sm:text-sm font-extrabold text-slate-900 truncate">${escapeHtml(post.author)}</p>
+                  <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500">
+                    <span class="font-bold text-blue-600">${escapeHtml(post.channel)}</span>
+                    <span>•</span>
+                    <span>${escapeHtml(post.timestamp || 'Just now')}</span>
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="px-2.5 py-1 rounded-full bg-slate-100/90 border border-slate-200/80 text-slate-700 text-[10px] font-bold">
+                  ${escapeHtml(post.tag || 'Reviewer Note')}
+                </span>
+                ${canDelete ? `<button type="button" onclick="deletePost('${post.id}')" title="Delete post" class="w-7 h-7 rounded-full hover:bg-red-50 text-slate-400 hover:text-red-600 font-bold text-xs flex items-center justify-center">×</button>` : ''}
+              </div>
+            </div>
+
+            <!-- Optional Attached Photo -->
+            ${post.imageUrl ? `
+              <div class="relative bg-slate-900/5 border-y border-slate-200/60 max-h-[420px] overflow-hidden flex items-center justify-center">
+                <img src="${escapeHtml(post.imageUrl)}" alt="Post attachment" loading="lazy" onerror="this.onerror=null;this.src='https://placehold.co/800x500/e2e8f0/475569?text=Drive+Image+Unavailable';" class="w-full max-h-[420px] object-contain" />
+                ${post.driveViewUrl ? `
+                  <a href="${escapeHtml(post.driveViewUrl)}" target="_blank" rel="noopener" class="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-full bg-slate-900/75 hover:bg-slate-900 text-white text-[10px] font-bold backdrop-blur-md">
+                    Open Original ↗
+                  </a>
+                ` : ''}
+              </div>
+            ` : ''}
+
+            <!-- Post Body -->
+            ${post.content ? `
+              <div class="px-4 py-3 text-xs sm:text-sm text-slate-800 leading-relaxed whitespace-pre-line">
+                ${escapeHtml(post.content)}
+              </div>
+            ` : ''}
+
+            <!-- Instagram-Style Heart Action Bar -->
+            <div class="px-4 py-3 border-t border-slate-200/60 bg-white/45 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <button type="button" onclick="togglePostHeart('${post.id}')" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-extrabold border transition ${isLiked ? 'bg-rose-50 text-rose-600 border-rose-200 ig-heart-pop' : 'bg-white/90 text-slate-700 border-slate-200 hover:border-rose-300 hover:text-rose-600'}">
+                  <svg class="w-4 h-4 ${isLiked ? 'fill-rose-500 text-rose-500' : 'fill-none text-current'}" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                  </svg>
+                  <span>${isLiked ? 'Hearted' : 'Heart'}</span>
+                </button>
+
+                ${isAuthorOrDev ? `
+                  <button type="button" onclick="toggleLikersDrawer('${post.id}')" class="px-3 py-1 rounded-full bg-rose-100/90 hover:bg-rose-200/80 text-rose-800 text-[11px] font-extrabold transition">
+                    ♥ ${likes.length} Heart${likes.length === 1 ? '' : 's'} • View
+                  </button>
+                ` : `
+                  <span class="text-[10px] font-semibold text-slate-400">Private count</span>
+                `}
+              </div>
+
+              ${isAuthorOrDev ? `
+                <p class="text-[11px] text-slate-600">${likedBySummary}</p>
+                <div id="likers-drawer-${post.id}" class="hidden p-2.5 rounded-2xl bg-white/85 border border-rose-100 text-[11px] text-slate-700 space-y-1">
+                  <p class="font-extrabold text-rose-700 uppercase text-[10px]">People who hearted this post (${likes.length}):</p>
+                  <p>${likes.length > 0 ? likes.map(l => escapeHtml(l.name)).join(', ') : 'No hearts yet.'}</p>
+                </div>
+              ` : ''}
+            </div>
+          </article>
+        `;
+      }).join('');
     }
 
     window.cycleStudentStatus = function(id) {
@@ -4202,6 +4482,7 @@ self.addEventListener('fetch', (event) => {
     function renderAll() {
       renderPosts();
       renderPipBase();
+      renderVaultFiles();
       renderQuiz();
       renderHugasAndEvents();
       renderUsersTable();
