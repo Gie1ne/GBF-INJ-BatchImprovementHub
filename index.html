@@ -556,26 +556,32 @@
               <option value="Cleared">Cleared</option>
             </select>
           </div>
-          <div class="flex justify-end">
+          <div class="flex justify-end gap-2">
             <button id="save-pip-btn" class="px-5 py-2 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs">Save Record</button>
           </div>
         </div>
 
-        <div id="pip-table-container" class="ios-glass rounded-2xl sm:rounded-3xl overflow-x-auto">
-          <table class="w-full text-left border-collapse">
-            <thead>
-              <tr class="border-b border-slate-200/80 bg-slate-100/60 text-[10px] sm:text-[11px] font-bold uppercase text-slate-600">
-                <th class="py-2.5 px-2.5 sm:py-3.5 sm:px-4">Student</th>
-                <th class="py-2.5 px-2 sm:py-3.5 sm:px-4">Batch</th>
-                <th class="py-2.5 px-2 sm:py-3.5 sm:px-4">Subject(s)</th>
-                <th class="py-2.5 px-2 sm:py-3.5 sm:px-4">Note</th>
-                <th class="py-2.5 px-2 sm:py-3.5 sm:px-4">Tutor</th>
-                <th class="py-2.5 px-2 sm:py-3.5 sm:px-4">Status</th>
-                <th class="py-2.5 px-2.5 sm:py-3.5 sm:px-4 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody id="pip-table-body" class="divide-y divide-slate-200/60 text-xs sm:text-sm"></tbody>
-          </table>
+        <div id="pip-table-container" class="space-y-2.5 md:space-y-0">
+          <!-- Mobile-Friendly Card Stack (Prevents narrow vertical text wrapping on phones) -->
+          <div id="pip-mobile-cards" class="md:hidden space-y-2.5"></div>
+
+          <!-- Desktop Data Table -->
+          <div class="hidden md:block ios-glass rounded-3xl overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200/80 bg-slate-100/60 text-[11px] font-bold uppercase text-slate-600">
+                  <th class="py-3.5 px-4">Student</th>
+                  <th class="py-3.5 px-4">Batch</th>
+                  <th class="py-3.5 px-4">Subject(s)</th>
+                  <th class="py-3.5 px-4">Note</th>
+                  <th class="py-3.5 px-4">Tutor</th>
+                  <th class="py-3.5 px-4">Status</th>
+                  <th class="py-3.5 px-4 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="pip-table-body" class="divide-y divide-slate-200/60 text-sm"></tbody>
+            </table>
+          </div>
         </div>
 
         <div id="pip-kanban-container" class="hidden grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -2615,6 +2621,7 @@ self.addEventListener('fetch', (event) => {
         const hasLiked = viewerId ? likesList.some(l => l.id === viewerId) : false;
         const likeCount = likesList.length;
         const ownsPost = isPostAuthor(post);
+        const canViewLikes = ownsPost || isSuperAdmin();
         const canDelete = isAdminOrSuper() || ownsPost;
         const initials = getAuthorInitials(post.author);
 
@@ -2673,9 +2680,7 @@ self.addEventListener('fetch', (event) => {
                 </div>
               ` : ''}
               <span class="block text-[10px] text-slate-400">Double-tap post or tap the heart below to react</span>
-            </div>
-
-            <!-- Instagram Action Bar: Heart Button + Like Count + Author Insight -->
+            <!-- Instagram Action Bar: Heart Button + Author/Developer-Only Like Count -->
             <div class="px-4 sm:px-5 py-3 bg-white/60 border-t border-slate-200/50 space-y-2">
               <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-3">
@@ -2687,33 +2692,35 @@ self.addEventListener('fetch', (event) => {
                     <svg class="w-5 h-5 transition-transform duration-200 ${hasLiked ? 'fill-rose-500 text-rose-500 ig-heart-pop' : 'fill-none text-current group-hover:scale-110'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
                     </svg>
-                    <span class="text-xs font-extrabold">${likeCount} ${likeCount === 1 ? 'Like' : 'Likes'}</span>
+                    <span class="text-xs font-extrabold">${hasLiked ? 'Hearted' : 'Heart'}</span>
                   </button>
                 </div>
 
-                ${ownsPost ? `
+                ${canViewLikes ? `
                   <button type="button" onclick="toggleLikersDrawer('${post.id}')" class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500/10 hover:bg-rose-500/20 text-rose-700 text-[11px] font-extrabold transition">
-                    <span>♥ Your Post: ${likeCount} ${likeCount === 1 ? 'Heart' : 'Hearts'}</span>
+                    <span>♥ ${ownsPost ? 'Your Post' : 'Total Likes'}: ${likeCount} ${likeCount === 1 ? 'Heart' : 'Hearts'}</span>
                     <span>▾</span>
                   </button>
                 ` : `
-                  <span class="text-[11px] font-semibold text-slate-500">${likeCount} ${likeCount === 1 ? 'heart' : 'hearts'}</span>
+                  <span class="text-[11px] font-medium text-slate-400">Private count</span>
                 `}
               </div>
 
-              <!-- Liked By Summary Line -->
-              <div class="flex items-center justify-between gap-2">
-                <p class="text-xs font-semibold text-slate-700">${escapeHtml(likeSummaryText)}</p>
-              </div>
+              ${canViewLikes ? `
+                <!-- Liked By Summary Line (Visible to Author & Developer Only) -->
+                <div class="flex items-center justify-between gap-2">
+                  <p class="text-xs font-semibold text-slate-700">${escapeHtml(likeSummaryText)}</p>
+                </div>
 
-              <!-- Expandable Likers List for the Post Author -->
-              <div id="likers-drawer-${post.id}" class="hidden pt-2 border-t border-slate-200/60">
-                <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">People who hearted your post (${likeCount})</p>
-                ${likeCount === 0
-                  ? `<p class="text-xs text-slate-500 italic">No hearts yet.</p>`
-                  : `<div class="flex flex-wrap gap-1.5">${likesList.map(l => `<span class="px-2.5 py-0.5 rounded-full bg-rose-50 border border-rose-200/80 text-rose-800 text-[11px] font-bold">♥ ${escapeHtml(l.name)}</span>`).join('')}</div>`
-                }
-              </div>
+                <!-- Expandable Likers List (Visible to Author & Developer Only) -->
+                <div id="likers-drawer-${post.id}" class="hidden pt-2 border-t border-slate-200/60">
+                  <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">People who hearted this post (${likeCount})</p>
+                  ${likeCount === 0
+                    ? `<p class="text-xs text-slate-500 italic">No hearts yet.</p>`
+                    : `<div class="flex flex-wrap gap-1.5">${likesList.map(l => `<span class="px-2.5 py-0.5 rounded-full bg-rose-50 border border-rose-200/80 text-rose-800 text-[11px] font-bold">♥ ${escapeHtml(l.name)}</span>`).join('')}</div>`
+                  }
+                </div>
+              ` : ''}
             </div>
           </article>
         `;
@@ -2861,6 +2868,51 @@ self.addEventListener('fetch', (event) => {
       });
 
       const tbody = document.getElementById('pip-table-body');
+      const mobileCards = document.getElementById('pip-mobile-cards');
+
+      if (mobileCards) {
+        mobileCards.innerHTML = filtered.length === 0
+          ? `<div class="ios-glass rounded-2xl p-6 text-center text-xs text-slate-500">No matching student records found.</div>`
+          : filtered.map(s => {
+              const head = s.batch === 'Batch 36' ? 'Egelbert Bello' : 'Marjorie Olayon';
+              const badgeClass =
+                s.status === 'Cleared'
+                  ? 'bg-emerald-100/90 text-emerald-800 border-emerald-200'
+                  : s.status === 'In Progress'
+                  ? 'bg-blue-100/90 text-blue-800 border-blue-200'
+                  : 'bg-slate-200/90 text-slate-800 border-slate-300';
+
+              return `
+                <div class="ios-glass rounded-2xl p-3.5 space-y-2.5 shadow-2xs">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                      <h4 class="font-extrabold text-slate-900 text-sm leading-snug break-words">${escapeHtml(s.name)}</h4>
+                      <p class="text-[11px] font-semibold text-slate-600 mt-0.5">${escapeHtml(s.batch)} • <span class="text-slate-500">Head: ${head}</span></p>
+                    </div>
+                    <button onclick="cycleStudentStatus('${s.id}')" class="px-2.5 py-1 rounded-full border text-[11px] font-bold shrink-0 ${badgeClass}">
+                      ${escapeHtml(s.status)}
+                    </button>
+                  </div>
+
+                  <div class="space-y-1 text-xs">
+                    <p class="font-bold text-blue-700">${escapeHtml(s.subject)}</p>
+                    <p class="text-slate-700 leading-relaxed">${escapeHtml(s.note)}</p>
+                  </div>
+
+                  <div class="pt-2 border-t border-slate-200/60 flex items-center justify-between gap-2 text-[11px]">
+                    <span class="text-slate-500">Tutor: <strong class="text-slate-800">${escapeHtml(s.tutor)}</strong></span>
+                    ${isAdminOrSuper() ? `
+                      <div class="flex items-center gap-2">
+                        <button onclick="editStudent('${s.id}')" class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 font-bold">Edit</button>
+                        <button onclick="deleteStudent('${s.id}')" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-600 font-bold">Delete</button>
+                      </div>
+                    ` : `<span class="text-slate-400">View Only</span>`}
+                  </div>
+                </div>
+              `;
+            }).join('');
+      }
+
       tbody.innerHTML = filtered.map(s => {
         const head = s.batch === 'Batch 36' ? 'Egelbert Bello' : 'Marjorie Olayon';
         const badgeClass =
