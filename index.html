@@ -2169,7 +2169,7 @@ self.addEventListener('fetch', (event) => {
       } else if (mode === 'syncing') {
         badge.className = 'flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all bg-blue-50/90 text-blue-700 border-blue-200/80';
         dot.className = 'w-2 h-2 rounded-full bg-blue-500 animate-ping';
-        label.textContent = 'Syncing to Vercel Blob...';
+        label.textContent = 'Syncing database...';
       } else if (mode === 'offline') {
         badge.className = 'flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all bg-slate-200/85 text-slate-800 border-slate-300';
         dot.className = 'w-2 h-2 rounded-full bg-slate-500';
