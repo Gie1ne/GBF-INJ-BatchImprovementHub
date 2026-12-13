@@ -2318,7 +2318,8 @@ self.addEventListener('fetch', (event) => {
       box.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
-    window.discardAiMockDraft = function() {
+    window.discardAiMockDraft = async function() {
+      if (!(await confirmDelete('Discard this AI mock test draft? It has not been published yet.', 'Discard'))) return;
       pendingAiMockTest = null;
       const box = document.getElementById('ai-mock-preview');
       if (box) { box.classList.add('hidden'); box.innerHTML = ''; }
@@ -2427,9 +2428,10 @@ self.addEventListener('fetch', (event) => {
         </div>`;
     }
 
-    window.deletePublishedMockTest = function(id) {
+    window.deletePublishedMockTest = async function(id) {
       if (!isAdminOrSuper()) return;
-      if (!confirm('Delete this published mock test?')) return;
+      const mockTest = (appState.mockTests || []).find(t => t.id === id);
+      if (!(await confirmDelete(`Delete the published mock test "${mockTest?.title || 'Thursday Mock Test'}"? Students will no longer see it.`))) return;
       appState.mockTests = (appState.mockTests || []).filter(t => t.id !== id);
       if (appState.activeMockTestId === id) appState.activeMockTestId = appState.mockTests[0]?.id || '';
       if (openedMockTestId === id) openedMockTestId = '';
@@ -2520,7 +2522,7 @@ self.addEventListener('fetch', (event) => {
       showToast('Subject set.');
     };
 
-    window.editMockTopic = function(action) {
+    window.editMockTopic = async function(action) {
       if (!isSuperAdmin()) return;
       const select = document.getElementById('mock-topic-select');
       const input = document.getElementById('mock-topic-input');
@@ -2529,7 +2531,7 @@ self.addEventListener('fetch', (event) => {
       let list = [...getMockTopics()];
       if (action === 'delete') {
         if (list.length === 1) return showToast('Keep at least one subtopic.', 'error');
-        if (!confirm(`Delete "${current}"?`)) return;
+        if (!(await confirmDelete(`Delete the mock test subtopic "${current}"?`))) return;
         list = list.filter(t => t !== current);
         if (appState.mockSubject === current) appState.mockSubject = '';
       } else {
@@ -3346,6 +3348,43 @@ self.addEventListener('fetch', (event) => {
       }
     }, 20000);
 
+
+    // Shared confirmation popup for every delete/remove action, all roles.
+    function confirmDelete(message, actionLabel = 'Delete') {
+      return new Promise(resolve => {
+        document.getElementById('delete-confirm-overlay')?.remove();
+        const overlay = document.createElement('div');
+        overlay.id = 'delete-confirm-overlay';
+        overlay.className = 'fixed inset-0 z-[100] bg-slate-950/50 backdrop-blur-sm flex items-center justify-center p-4';
+        overlay.innerHTML = `
+          <div role="alertdialog" aria-modal="true" aria-labelledby="delete-confirm-title" class="ios-glass w-full max-w-sm rounded-[28px] p-5 shadow-2xl">
+            <div class="w-11 h-11 rounded-2xl bg-red-100 text-red-600 flex items-center justify-center">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3M4 7h16"/></svg>
+            </div>
+            <h3 id="delete-confirm-title" class="text-base font-extrabold text-slate-900 mt-3">Are you sure?</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mt-1"></p>
+            <div class="grid grid-cols-2 gap-2 mt-5">
+              <button type="button" data-delete-cancel class="px-4 py-2.5 rounded-2xl bg-white border border-slate-200 text-slate-700 text-xs font-extrabold">Cancel</button>
+              <button type="button" data-delete-confirm class="px-4 py-2.5 rounded-2xl bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold"></button>
+            </div>
+          </div>`;
+        overlay.querySelector('p').textContent = message;
+        overlay.querySelector('[data-delete-confirm]').textContent = actionLabel;
+        const finish = value => {
+          document.removeEventListener('keydown', onKey);
+          overlay.remove();
+          resolve(value);
+        };
+        const onKey = event => { if (event.key === 'Escape') finish(false); };
+        overlay.querySelector('[data-delete-cancel]').addEventListener('click', () => finish(false));
+        overlay.querySelector('[data-delete-confirm]').addEventListener('click', () => finish(true));
+        overlay.addEventListener('click', event => { if (event.target === overlay) finish(false); });
+        document.addEventListener('keydown', onKey);
+        document.body.appendChild(overlay);
+        overlay.querySelector('[data-delete-cancel]').focus();
+      });
+    }
+
     function showToast(message, type = 'success') {
       const container = document.getElementById('toast-container');
       if (!container) return;
@@ -4058,11 +4097,13 @@ self.addEventListener('fetch', (event) => {
       }
     };
 
-    window.deleteVaultFile = function(fileId) {
+    window.deleteVaultFile = async function(fileId) {
       if (!isAdminOrSuper()) {
         showToast('Only Acad Head, Admin (Teacher), or Developer can remove reviewer files.', 'error');
         return;
       }
+      const reviewerFile = (appState.reviewerFiles || []).find(f => f.id === fileId);
+      if (!(await confirmDelete(`Remove the reviewer file "${reviewerFile?.title || reviewerFile?.name || 'this file'}" from the list?`, 'Remove'))) return;
       appState.reviewerFiles = (appState.reviewerFiles || []).filter(f => f.id !== fileId);
       saveState(true);
       renderVaultFiles();
@@ -4084,7 +4125,7 @@ self.addEventListener('fetch', (event) => {
       document.getElementById('category-editor').classList.toggle('hidden', !isSuperAdmin());
     }
 
-    window.editCategory = function(action) {
+    window.editCategory = async function(action) {
       if (!isSuperAdmin()) return;
       const select = document.getElementById('vault-file-category');
       const input = document.getElementById('category-name-input');
@@ -4094,7 +4135,7 @@ self.addEventListener('fetch', (event) => {
 
       if (action === 'delete') {
         if (list.length === 1) return showToast('Keep at least one option.', 'error');
-        if (!confirm(`Delete "${current}"? Uploaded files keep this label.`)) return;
+        if (!(await confirmDelete(`Delete the reviewer category "${current}"? Uploaded files will keep this label.`))) return;
         list = list.filter(c => c !== current);
       } else {
         if (!name) return showToast('Type an option name first.', 'error');
@@ -4271,7 +4312,7 @@ self.addEventListener('fetch', (event) => {
       document.getElementById('channel-editor').classList.toggle('hidden', !isAdminOrSuper());
     }
 
-    window.editChannel = function(action) {
+    window.editChannel = async function(action) {
       if (!isAdminOrSuper()) return;
       const input = document.getElementById('channel-name-input');
       const slug = input.value.trim().toLowerCase().replace(/^#+/, '').replace(/[^a-z0-9ñ_-]+/g, '-').replace(/^-+|-+$/g, '');
@@ -4281,7 +4322,7 @@ self.addEventListener('fetch', (event) => {
       if (action !== 'add' && activeChannel === 'all') return showToast('Tap the hashtag you want to change first.', 'error');
       if (action === 'delete') {
         if (list.length === 1) return showToast('Keep at least one hashtag.', 'error');
-        if (!confirm(`Delete ${activeChannel}? Its posts stay under All Topics.`)) return;
+        if (!(await confirmDelete(`Delete ${activeChannel}? Its posts will stay under All Topics.`))) return;
         list = list.filter(c => c !== activeChannel);
         activeChannel = 'all';
       } else {
@@ -4357,11 +4398,11 @@ self.addEventListener('fetch', (event) => {
       showToast(`Shared post to ${channel}`);
     });
 
-    window.deletePost = function(id) {
+    window.deletePost = async function(id) {
       const index = appState.posts.findIndex(p => p.id === id);
       if (index < 0) return;
       const developer = isSuperAdmin();
-      if (developer && !confirm('Delete this post?')) return;
+      if (!(await confirmDelete('Delete this post?'))) return;
 
       const at = appState.posts.findIndex(p => p.id === id);
       if (at < 0) return;
@@ -4574,11 +4615,13 @@ self.addEventListener('fetch', (event) => {
       document.getElementById('pip-form-card').classList.remove('hidden');
     };
 
-    window.deleteStudent = function(id) {
+    window.deleteStudent = async function(id) {
       if (!isAdminOrSuper()) {
         showToast('Acad Head, Admin (Teacher), or Developer role required to delete PIP records.', 'error');
         return;
       }
+      const student = appState.students.find(s => s.id === id);
+      if (!(await confirmDelete(`Delete the PIP record for ${student?.name || 'this student'}?`))) return;
       appState.students = appState.students.filter(s => s.id !== id);
       saveState();
       renderPipBase();
@@ -5110,11 +5153,13 @@ self.addEventListener('fetch', (event) => {
       renderHugas();
     });
 
-    window.deleteHugas = function(id) {
+    window.deleteHugas = async function(id) {
       if (!canEditHugas()) {
         showToast('Only Committee Head (FCC), Admin (Teacher), or Developer can delete Hugas assignments.', 'error');
         return;
       }
+      const hugas = (appState.hugas || []).find(h => h.id === id);
+      if (!(await confirmDelete(`Delete this Hugas assignment${hugas?.date ? ` for ${hugas.date}` : ''}?`))) return;
       appState.hugas = appState.hugas.filter(h => h.id !== id);
       saveState(true);
       renderHugas();
@@ -5464,11 +5509,13 @@ self.addEventListener('fetch', (event) => {
       renderEvents();
     });
 
-    window.deleteEventItem = function(eventId) {
+    window.deleteEventItem = async function(eventId) {
       if (!isAdminOrSuper()) {
         showToast('Acad Head, Admin (Teacher), or Developer role required.', 'error');
         return;
       }
+      const eventItem = appState.events.find(item => item.id === eventId);
+      if (!(await confirmDelete(`Delete the calendar event "${eventItem?.title || 'this event'}"?`))) return;
       appState.events = appState.events.filter(item => item.id !== eventId);
       saveState();
       renderEvents();
@@ -5785,6 +5832,7 @@ self.addEventListener('fetch', (event) => {
         showToast('You cannot delete your currently signed-in account.', 'error');
         return;
       }
+      if (!(await confirmDelete(`Remove the account of ${target.fullName || target.username} (${target.username})? They will no longer be able to sign in.`, 'Remove'))) return;
       usersState.users = usersState.users.filter(u => u.id !== id);
       await saveUsersState(true);
       renderUsersTable();
@@ -5854,11 +5902,12 @@ self.addEventListener('fetch', (event) => {
       }
     });
 
-    document.getElementById('reset-default-btn').addEventListener('click', () => {
+    document.getElementById('reset-default-btn').addEventListener('click', async () => {
       if (!isSuperAdmin()) {
         showToast('Developer access required to reset default data.', 'error');
         return;
       }
+      if (!(await confirmDelete('Reset the whole workspace to the default Batch 36 & 37 dataset? Current workspace data will be replaced.', 'Reset'))) return;
       appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
       saveState();
       renderAll();
@@ -5911,6 +5960,9 @@ self.addEventListener('fetch', (event) => {
       renderUsersTable();
       renderChores();
       renderViolations();
+      // Keep published mock test cards fresh after a cloud sync, but never
+      // re-render while a test is open so in-progress answers/score stay put.
+      if (!openedMockTestId) renderMockTest();
     }
 
     function canManageReportsAndViolations() {
@@ -6070,7 +6122,7 @@ self.addEventListener('fetch', (event) => {
       );
     };
 
-    window.deleteReport = function(id) {
+    window.deleteReport = async function(id) {
       // Deleting requires Committee Heads and above
       if (!canManageReportsAndViolations()) {
         showToast('Committee Head or higher access is required to delete cleaning reports.', 'error');
@@ -6079,6 +6131,7 @@ self.addEventListener('fetch', (event) => {
       const list = appState.cleaningReports || [];
       const at = list.findIndex(r => r.id === id);
       if (at < 0) return;
+      if (!(await confirmDelete('Delete this cleaning report?'))) return;
       list.splice(at, 1);
       saveState();
       queueDriveSpreadsheetLogSync();
@@ -6227,7 +6280,7 @@ self.addEventListener('fetch', (event) => {
       document.getElementById('violation-form').scrollIntoView({ behavior: 'smooth', block: 'center' });
     };
 
-    window.deleteViolation = function(id) {
+    window.deleteViolation = async function(id) {
       if (!isTeacherOrSuper()) {
         showToast('Only Admin (Teacher) or Developer can delete violations.', 'error');
         return;
@@ -6235,6 +6288,7 @@ self.addEventListener('fetch', (event) => {
       const list = appState.violations || [];
       const at = list.findIndex(v => v.id === id);
       if (at < 0) return;
+      if (!(await confirmDelete('Delete this violation record?'))) return;
       if (editingViolationId === id) resetViolationForm();
       list.splice(at, 1);
       saveState();
