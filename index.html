@@ -625,6 +625,13 @@ body:not(.is-developer) #sync-status-badge, body:not(.is-developer) #sync-now-bt
               <option value="Instructor Clarification">Instructor Clarification</option>
             </select>
           </div>
+          <div id="post-topic-editor" class="hidden flex flex-wrap items-center gap-2 rounded-2xl border border-violet-200/80 bg-violet-50/70 px-3 py-2.5">
+            <span class="text-[11px] font-extrabold uppercase tracking-wide text-violet-700">Developer topics</span>
+            <input id="post-topic-input" type="text" maxlength="48" placeholder="New topic (e.g., Safety Reminder)" class="flex-1 min-w-[180px] rounded-2xl border border-slate-200 px-3 py-1.5 text-xs bg-white text-slate-900" onkeydown="if(event.key==='Enter'){event.preventDefault();editPostTopic('add');}" />
+            <button type="button" onclick="editPostTopic('add')" class="px-3 py-1.5 rounded-full bg-emerald-600 text-white text-xs font-bold">Add topic</button>
+            <button type="button" onclick="editPostTopic('rename')" class="px-3 py-1.5 rounded-full bg-blue-600 text-white text-xs font-bold">Rename selected</button>
+            <button type="button" onclick="editPostTopic('delete')" class="px-3 py-1.5 rounded-full bg-red-600 text-white text-xs font-bold">Delete selected</button>
+          </div>
           <div class="flex flex-col sm:flex-row gap-2.5">
             <textarea id="post-content" rows="2" placeholder="Share reviewer notes, formulas, or practical clarifications..." class="flex-1 rounded-2xl border border-slate-200/90 px-3.5 py-2.5 text-xs sm:text-sm text-slate-900 bg-white/80 focus:bg-white focus:outline-none focus:border-blue-500"></textarea>
             <div class="flex sm:flex-col gap-2 shrink-0">
@@ -4463,6 +4470,53 @@ self.addEventListener('fetch', (event) => {
       if (drawer) drawer.classList.toggle('hidden');
     };
 
+
+    const DEFAULT_POST_TOPICS = ['Reviewer Note', 'Formula / Symbol Tip', 'Practical Reminder', 'Instructor Clarification'];
+
+    function getPostTopics() {
+      const list = appState.postTopics;
+      return Array.isArray(list) && list.length ? list : DEFAULT_POST_TOPICS;
+    }
+
+    function renderPostTopics() {
+      const select = document.getElementById('post-tag');
+      if (!select) return;
+      const list = getPostTopics();
+      const keep = select.value;
+      select.replaceChildren(...list.map(name => new Option(name, name)));
+      if (list.includes(keep)) select.value = keep;
+      document.getElementById('post-topic-editor').classList.toggle('hidden', !isSuperAdmin());
+    }
+
+    window.editPostTopic = async function(action) {
+      if (!isSuperAdmin()) return;
+      const select = document.getElementById('post-tag');
+      const input = document.getElementById('post-topic-input');
+      const current = select.value;
+      const name = input.value.trim().replace(/\s+/g, ' ');
+      let list = [...getPostTopics()];
+
+      if (action === 'delete') {
+        if (list.length === 1) return showToast('Keep at least one topic.', 'error');
+        if (!(await confirmDelete(`Delete the topic "${current}"? Existing posts will keep this label.`))) return;
+        list = list.filter(topic => topic !== current);
+      } else {
+        if (!name) return showToast('Type a topic name first.', 'error');
+        if (list.some(topic => topic.toLowerCase() === name.toLowerCase())) return showToast('That topic already exists.', 'error');
+        if (action === 'add') list.push(name);
+        else {
+          list[list.indexOf(current)] = name;
+          appState.posts.forEach(post => { if (post.tag === current) post.tag = name; });
+        }
+      }
+      appState.postTopics = list;
+      input.value = '';
+      saveState();
+      renderPosts();
+      if (action !== 'delete') document.getElementById('post-tag').value = name;
+      showToast(action === 'add' ? 'Topic added.' : 'Topics updated.');
+    };
+
     const DEFAULT_CHANNELS = ['#announcements', '#industrial-math', '#pneumatics-hydraulics', '#sensors-wiring'];
 
     function getChannels() {
@@ -6524,6 +6578,7 @@ self.addEventListener('fetch', (event) => {
 
     function renderPosts() {
       renderChannels();
+      renderPostTopics();
       queueMicrotask(checkFrameAwards);
       const feed = document.getElementById('topics-feed');
       const filtered = activeChannel === 'all' ? appState.posts : appState.posts.filter(p => p.channel === activeChannel);
