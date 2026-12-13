@@ -211,6 +211,52 @@
   </style>
 <style>
 body:not(.is-developer) #sync-status-badge, body:not(.is-developer) #sync-now-btn, body:not(.is-developer) #open-sync-btn { display: none !important; }
+.float-nav { left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); padding: 6px; border-radius: 9999px; background: rgba(255,255,255,.5); -webkit-backdrop-filter: blur(26px) saturate(180%); backdrop-filter: blur(26px) saturate(180%); border: 1px solid rgba(255,255,255,.75); box-shadow: 0 10px 32px rgba(15,23,42,.16), inset 0 1px 0 rgba(255,255,255,.85); scrollbar-width: none; }
+.float-nav::-webkit-scrollbar { display: none; }
+.float-nav .mobile-nav-btn { position: relative; z-index: 1; border-radius: 9999px; transition: color .25s ease; }
+.nav-indicator { position: absolute; top: 6px; bottom: 6px; left: 0; width: 0; opacity: 0; border-radius: 9999px; pointer-events: none; z-index: 0; background: linear-gradient(180deg, rgba(255,255,255,.38), rgba(255,255,255,.06)); -webkit-backdrop-filter: blur(4px) saturate(160%); backdrop-filter: blur(4px) saturate(160%); border: 1px solid rgba(255,255,255,.6); box-shadow: 0 2px 10px rgba(37,99,235,.12), inset 0 1px 1px rgba(255,255,255,.7); }
+.nav-indicator.animate { transition: transform .4s cubic-bezier(.3,1.25,.4,1), width .4s cubic-bezier(.3,1.25,.4,1), opacity .2s ease; }
+.nav-ico { transition: transform .4s cubic-bezier(.3,1.5,.4,1); }
+.float-nav .mobile-nav-btn.text-blue-600 .nav-ico { transform: translateY(-1px) scale(1.12); animation: nav-pop .5s cubic-bezier(.3,1.5,.4,1); }
+.float-nav .mobile-nav-btn.text-blue-600 .ico-fill { fill-opacity: .3; }
+@keyframes nav-pop { 0% { transform: scale(.8); } 60% { transform: translateY(-3px) scale(1.25); } 100% { transform: translateY(-1px) scale(1.12); } }
+@media (prefers-reduced-motion: reduce) { .nav-indicator.animate, .nav-ico, .float-nav .mobile-nav-btn.text-blue-600 .nav-ico { transition: none; animation: none; } }
+
+.av-frame { position: relative; display: inline-block; width: var(--s); height: var(--s); flex-shrink: 0; border-radius: 50%; }
+.av-frame > img { position: absolute; inset: calc(var(--s) * .1); width: calc(100% - var(--s) * .2); height: calc(100% - var(--s) * .2); border-radius: 50%; object-fit: cover; z-index: 2; background: #fff; }
+.av-frame::before, .av-frame::after { content: ""; position: absolute; border-radius: 50%; pointer-events: none; }
+.av-frame::before { inset: 0; z-index: 1; animation: frame-spin 6s linear infinite; }
+.av-frame::after { inset: calc(var(--s) * -.1); z-index: 0; filter: blur(calc(var(--s) * .09)); animation: frame-pulse 2.4s ease-in-out infinite; }
+.av-frame .sp { position: absolute; inset: -14%; z-index: 3; pointer-events: none; border-radius: 50%; background: radial-gradient(circle at 12% 30%, #fff 0 5%, transparent 6%), radial-gradient(circle at 88% 22%, #fff 0 4%, transparent 5%), radial-gradient(circle at 82% 86%, #fff 0 5%, transparent 6%), radial-gradient(circle at 16% 84%, #fff 0 3.500%, transparent 4.500%); animation: frame-twinkle 1.6s ease-in-out infinite; }
+.av-frame.f1::before { background: conic-gradient(#8d5524, #e0a96d, #8d5524, #e0a96d, #8d5524); }
+.av-frame.f1::after { background: rgba(205,127,50,.55); }
+.av-frame.f2::before { background: conic-gradient(#8e9aa6, #ffffff, #8e9aa6, #e8eef5, #8e9aa6); animation-duration: 4s; }
+.av-frame.f2::after { background: rgba(186,214,255,.7); }
+.av-frame.f3::before { background: conic-gradient(#b8860b, #ffe27a, #fff6c2, #ffd700, #b8860b); animation-duration: 3s; }
+.av-frame.f3::after { background: rgba(255,200,0,.75); animation-duration: 1.8s; }
+.av-frame.f4 > img { inset: calc(var(--s) * .17); width: calc(100% - var(--s) * .34); height: calc(100% - var(--s) * .34); }
+.av-frame.f4::before { inset: calc(var(--s) * .03); background: radial-gradient(circle, #0b1220 52%, #14234a 100%); animation: none; }
+.av-frame.f4::after { inset: calc(var(--s) * -.06); background: conic-gradient(#34ffa8, #29d3ff, #a78bfa, #ff7ad9, #ffe66d, #34ffa8); opacity: .7; animation: frame-spin 7s linear infinite, frame-pulse 3s ease-in-out infinite; }
+.av-frame .aurora { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; overflow: visible; pointer-events: none; }
+.av-frame .aurora .rb { transform-origin: 50px 50px; }
+.av-frame .aurora .rb1 { animation: frame-spin 16s linear infinite; }
+.av-frame .aurora .rb2 { animation: frame-spin 22s linear infinite reverse; }
+.av-frame .aurora .rb3 { animation: frame-spin 11s linear infinite; }
+.av-frame .aurora .fl { transform-box: fill-box; transform-origin: center; animation: frame-twinkle 2.200s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .av-frame .aurora .rb, .av-frame .aurora .fl { animation: none !important; } }
+.av-frame.f5 > img { inset: calc(var(--s) * .2); width: calc(100% - var(--s) * .4); height: calc(100% - var(--s) * .4); }
+.av-frame.f5::before { inset: calc(var(--s) * .04); background: radial-gradient(circle at 18% 20%, #fff 0 .8%, transparent 1.200%), radial-gradient(circle at 80% 30%, #fff 0 .8%, transparent 1.200%), radial-gradient(circle at 62% 86%, #fff 0 .8%, transparent 1.200%), radial-gradient(circle at 30% 70%, #fff 0 .8%, transparent 1.200%), radial-gradient(circle at 25% 25%, rgba(168,85,247,.95), transparent 45%), radial-gradient(circle at 78% 72%, rgba(6,182,212,.95), transparent 48%), radial-gradient(circle at 80% 22%, rgba(244,114,182,.8), transparent 40%), radial-gradient(circle at 22% 80%, rgba(59,130,246,.85), transparent 45%), #0a0f2e; animation: frame-spin 22s linear infinite; }
+.av-frame.f5::after { inset: calc(var(--s) * -.08); background: conic-gradient(#7c3aed, #06b6d4, #f472b6, #3b82f6, #7c3aed); animation: frame-spin 6s linear infinite, frame-pulse 2.200s ease-in-out infinite; }
+.av-frame.f5 .sp { inset: -4%; }
+.av-frame .cy { position: absolute; inset: calc(var(--s) * .185); border-radius: 50%; z-index: 3; pointer-events: none; border: calc(var(--s) * .02) solid #b8f7ff; box-shadow: 0 0 calc(var(--s) * .07) #22d3ee, inset 0 0 calc(var(--s) * .07) #22d3ee; animation: frame-pulse 2s ease-in-out infinite; }
+.av-frame .gold { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 4; overflow: visible; pointer-events: none; filter: drop-shadow(0 0 calc(var(--s) * .02) rgba(255,200,60,.8)); }
+.av-frame .gold .st { transform-box: fill-box; transform-origin: center; animation: frame-twinkle 1.800s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .av-frame .cy, .av-frame .gold .st { animation: none !important; } }
+@keyframes frame-spin { to { transform: rotate(360deg); } }
+@keyframes frame-pulse { 0%, 100% { opacity: .45; transform: scale(.96); } 50% { opacity: 1; transform: scale(1.06); } }
+@keyframes frame-twinkle { 0%, 100% { opacity: .15; transform: scale(.92); } 50% { opacity: 1; transform: scale(1.06); } }
+@keyframes award-in { from { opacity: 0; transform: scale(.8) translateY(20px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .av-frame::before, .av-frame::after, .av-frame .sp, .av-frame .sp::after { animation: none !important; } }
 </style>
 </head>
 <body class="min-h-screen flex flex-col md:flex-row overflow-x-hidden">
@@ -398,7 +444,7 @@ body:not(.is-developer) #sync-status-badge, body:not(.is-developer) #sync-now-bt
   </aside>
 
   <!-- Main Workspace Area -->
-  <div class="flex-1 flex flex-col min-w-0 pb-20 md:pb-0">
+  <div class="flex-1 flex flex-col min-w-0 pb-28 md:pb-0">
     <!-- Top Header Bar (iOS Frosted Navigation Bar) -->
     <header class="no-print sticky top-0 z-30 ios-glass-bar border-b px-3 sm:px-6 py-2 sm:py-3 flex items-center justify-between gap-1.5 sm:gap-3">
       <div class="flex items-center gap-2 min-w-0">
@@ -413,7 +459,7 @@ body:not(.is-developer) #sync-status-badge, body:not(.is-developer) #sync-now-bt
       <!-- Right Controls: Active Role Pill + Cloud Sync Status + Manual Sync Now + Logout -->
       <div class="flex items-center gap-1 sm:gap-2.5 shrink-0">
         <div id="header-role-pill" onclick="switchTab('profile')" title="User Info and Profile" style="cursor:pointer" class="flex items-center gap-1 px-2 sm:px-3 py-1 sm:py-1.5 rounded-full text-[10px] sm:text-xs font-bold border bg-white/80 text-slate-800 border-slate-200/90 shadow-2xs max-w-[130px] sm:max-w-none">
-          <img id="header-avatar" alt="" class="w-5 h-5 rounded-full object-cover shrink-0" />
+          <span id="header-avatar-wrap" class="inline-flex shrink-0"></span>
           <span id="header-user-label" class="truncate hidden xs:inline sm:inline">Guest</span>
           <span id="header-role-badge" class="px-1.5 sm:px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] uppercase bg-slate-700 text-white shrink-0">Scholar</span>
         </div>
@@ -641,7 +687,6 @@ body:not(.is-developer) #sync-status-badge, body:not(.is-developer) #sync-now-bt
           <div class="flex flex-wrap gap-2">
             <button data-vault="files" class="vault-btn px-4 py-2 rounded-full text-xs font-bold bg-blue-600 text-white shadow-xs">Uploaded Reviewers (PDF / Word / Img)</button>
             <button data-vault="symbols" class="vault-btn px-4 py-2 rounded-full text-xs font-semibold bg-white/75 text-slate-700 hover:bg-white">Symbols & Wiring</button>
-            <button data-vault="math" class="vault-btn px-4 py-2 rounded-full text-xs font-semibold bg-white/75 text-slate-700 hover:bg-white">Industrial Math & Plate Format</button>
             <button data-vault="quiz" class="vault-btn px-4 py-2 rounded-full text-xs font-semibold bg-white/75 text-slate-700 hover:bg-white">Thursday Mock Test</button>
           </div>
           <button onclick="window.print()" class="no-print px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold shadow-xs">
@@ -679,7 +724,7 @@ body:not(.is-developer) #sync-status-badge, body:not(.is-developer) #sync-now-bt
             <button type="button" onclick="editCategory('delete')" class="px-3 py-1.5 rounded-full bg-red-600 text-white text-xs font-bold">Delete selected</button>
           </div>
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <p id="vault-file-meta-hint" class="text-[11px] text-slate-500">Supported: JPG, PNG, PDF, DOC, DOCX (stored directly in Drive folder <code>1YhUWFHHl2aBPJucztETfBHviaep2ueNx</code>)</p>
+            <p id="vault-file-meta-hint" class="text-[11px] text-slate-500">Supported: JPG, PNG, PDF, DOC, DOCX</p>
             <button type="button" id="upload-vault-file-btn" onclick="submitVaultFileUpload()" class="px-5 py-2 rounded-2xl bg-gradient-to-r from-blue-600 to-emerald-600 hover:opacity-95 text-white text-xs font-bold shadow-xs">
               Upload & Share Reviewer
             </button>
@@ -714,30 +759,6 @@ body:not(.is-developer) #sync-status-badge, body:not(.is-developer) #sync-now-bt
           </div>
         </div>
 
-        <div id="vault-panel-math" class="vault-panel hidden grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="ios-glass rounded-3xl p-5 space-y-3">
-            <span class="px-3 py-1 rounded-full bg-blue-100/80 text-blue-700 text-xs font-bold">Industrial Math Formulas</span>
-            <h3 class="text-base font-bold text-slate-900">Fluid Power & Shop Conversions</h3>
-            <ul class="text-xs text-slate-700 space-y-2 leading-relaxed">
-              <li><strong>Pascal’s Law (Force):</strong> <code>F = P × A</code> (Force = Pressure × Piston Area)</li>
-              <li><strong>Piston Area:</strong> <code>A = (π × d²) / 4</code></li>
-              <li><strong>Pressure Conversion:</strong> <code>1 bar = 100 kPa = 10 N/cm² ≈ 14.5 psi</code></li>
-              <li><strong>Ohm’s Law:</strong> <code>V = I × R</code> (24V DC control circuit troubleshooting)</li>
-            </ul>
-          </div>
-
-          <div class="ios-glass rounded-3xl p-5 space-y-3">
-            <span class="px-3 py-1 rounded-full bg-emerald-100/80 text-emerald-700 text-xs font-bold">Official Plate Template Checklist</span>
-            <h3 class="text-base font-bold text-slate-900">Standard Border & Title Block Format</h3>
-            <ul class="text-xs text-slate-700 space-y-2 leading-relaxed">
-              <li><strong>Margins:</strong> 20mm Left binding margin; 10mm Top, Right, and Bottom borders.</li>
-              <li><strong>Title Block (Bottom Right):</strong> Full Name, Batch (36 or 37), Plate No., Subject, Date, Instructor.</li>
-              <li><strong>Line Hierarchy:</strong> Thick solid lines for borders & main components; dashed lines for pilot lines.</li>
-              <li><strong>Pre-Submission Check:</strong> Verify port numbers (1, 2, 3, 4, 5) and actuator labels (1A1, 1V1) before submitting.</li>
-            </ul>
-          </div>
-        </div>
-
         <div id="vault-panel-files" class="vault-panel space-y-4">
           <div class="flex items-center justify-between px-1">
             <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-slate-700">Shared Cohort Reviewers & Documents (Google Drive)</h3>
@@ -747,22 +768,26 @@ body:not(.is-developer) #sync-status-badge, body:not(.is-developer) #sync-now-bt
         </div>
 
         <div id="vault-panel-quiz" class="vault-panel hidden ios-glass rounded-3xl p-5 sm:p-6 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/70 pb-3">
-            <div>
-              <span id="quiz-category" class="px-3 py-0.5 rounded-full bg-blue-100/80 text-blue-700 text-xs font-bold">Sensors</span>
-              <span id="quiz-progress" class="text-xs text-slate-600 ml-2">Question 1 of 6</span>
-            </div>
-            <span id="quiz-score-badge" class="px-3 py-1 rounded-full bg-emerald-100/85 text-emerald-800 text-xs font-extrabold">Score: 0 / 6</span>
+          <div class="border-b border-slate-200/70 pb-3">
+            <h3 class="font-bold text-slate-900">Thursday Mock Test</h3>
+            <p class="text-xs text-slate-600">Subject: <span id="mock-subject-label" class="font-bold text-blue-700"></span></p>
           </div>
 
-          <h3 id="quiz-question" class="text-sm sm:text-base font-bold text-slate-900"></h3>
-          <div id="quiz-options" class="space-y-2"></div>
-          <div id="quiz-feedback" class="hidden"></div>
-
-          <div class="flex items-center justify-between pt-2">
-            <button id="quiz-restart-btn" class="px-4 py-2 rounded-full bg-slate-200/80 hover:bg-slate-300/80 text-slate-800 text-xs font-semibold">Reset Drill</button>
-            <button id="quiz-next-btn" class="px-5 py-2 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-xs">Next Question →</button>
+          <div id="mock-subject-picker" class="hidden space-y-2">
+            <label class="block text-xs font-bold text-slate-700">Choose the subject to make
+              <select id="mock-topic-select" class="mt-1 block w-full rounded-2xl border border-slate-200 px-3 py-2 text-sm bg-white text-slate-900"></select>
+            </label>
+            <button type="button" onclick="setMockSubject()" class="px-4 py-2 rounded-2xl bg-blue-600 text-white text-xs font-bold">Set Subject</button>
           </div>
+
+          <div id="mock-topic-editor" class="hidden flex flex-wrap items-center gap-2">
+            <input id="mock-topic-input" type="text" maxlength="60" placeholder="Subtopic name" class="rounded-2xl border border-slate-200 px-3 py-1.5 text-xs bg-white text-slate-900" />
+            <button type="button" onclick="editMockTopic('add')" class="px-3 py-1.5 rounded-full bg-emerald-600 text-white text-xs font-bold">Add</button>
+            <button type="button" onclick="editMockTopic('rename')" class="px-3 py-1.5 rounded-full bg-blue-600 text-white text-xs font-bold">Rename selected</button>
+            <button type="button" onclick="editMockTopic('delete')" class="px-3 py-1.5 rounded-full bg-red-600 text-white text-xs font-bold">Delete selected</button>
+          </div>
+
+          <div id="mock-ai-area" class="min-h-[160px] rounded-2xl border border-dashed border-slate-300"></div>
         </div>
       </section>
 
@@ -910,7 +935,7 @@ body:not(.is-developer) #sync-status-badge, body:not(.is-developer) #sync-now-bt
       <section id="tab-profile" class="tab-panel hidden space-y-5">
         <div class="ios-glass rounded-3xl p-5 space-y-4">
           <div class="flex items-center gap-4">
-            <img id="profile-preview" alt="Profile picture" class="w-20 h-20 rounded-full object-cover" />
+            <div id="profile-preview-wrap" class="shrink-0"></div>
             <div id="profile-info" class="text-xs text-slate-700 whitespace-pre-line"></div>
           </div>
           <label class="block text-xs font-bold text-slate-700">Nickname
@@ -921,6 +946,13 @@ body:not(.is-developer) #sync-status-badge, body:not(.is-developer) #sync-now-bt
             <input id="avatar-upload" type="file" accept="image/*" onchange="uploadAvatar(event)" class="mt-1 block text-xs" />
           </label>
           <button type="button" onclick="saveProfile()" class="px-5 py-2 rounded-2xl bg-blue-600 text-white text-xs font-bold">Save Profile</button>
+        </div>
+        <div id="frames-card" class="ios-glass rounded-3xl p-5 space-y-4">
+          <div>
+            <h3 class="font-bold text-slate-900">Profile Frame Awards</h3>
+            <p class="text-xs text-slate-600 mt-1">Earn animated frames for your picture. Reach a tier by sharing posts <b>or</b> by collecting hearts from other scholars (hearts on your own posts do not count). Higher tiers unlock more amazing frames. Your frame shows on your posts and at the top.</p>
+          </div>
+          <div id="frame-grid" class="grid gap-3 sm:grid-cols-2"></div>
         </div>
       </section>
 
@@ -1527,37 +1559,37 @@ self.addEventListener('fetch', (event) => {
   </div>
 
   <!-- Mobile Bottom Navigation Bar (iOS Frosted Tab Bar) -->
-  <nav class="no-print md:hidden fixed bottom-0 inset-x-0 z-40 ios-glass-bar border-t flex justify-around py-2 px-1 overflow-x-auto">
+  <nav class="float-nav no-print md:hidden fixed z-40 flex justify-around overflow-x-auto">
     <button data-tab="topics" class="mobile-nav-btn flex flex-col items-center justify-center py-1 px-1.5 text-[10px] text-blue-600 font-bold shrink-0">
-      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+      <svg class="nav-ico w-6 h-6 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path class="ico-fill" d="M4 6a3 3 0 013-3h10a3 3 0 013 3v8a3 3 0 01-3 3h-5l-4 4v-4H7a3 3 0 01-3-3z" fill="currentColor" fill-opacity=".14"/><path d="M8.5 10h.01M12 10h.01M15.5 10h.01"/></svg>
       <span>Topics</span>
     </button>
     <button data-tab="pip" class="mobile-nav-btn flex flex-col items-center justify-center py-1 px-1.5 text-[10px] text-slate-600 shrink-0">
-      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+      <svg class="nav-ico w-6 h-6 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path class="ico-fill" d="M5 7a2 2 0 012-2h10a2 2 0 012 2v12a2 2 0 01-2 2H7a2 2 0 01-2-2z" fill="currentColor" fill-opacity=".14"/><path d="M9 3.5h6V7H9zM9 14l2 2 4-4"/></svg>
       <span>PIPs</span>
     </button>
     <button data-tab="vault" class="mobile-nav-btn flex flex-col items-center justify-center py-1 px-1.5 text-[10px] text-slate-600 shrink-0">
-      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+      <svg class="nav-ico w-6 h-6 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path class="ico-fill" d="M12 6C9.5 4.2 6.5 3.7 3.5 4.3v13.4c3-.6 6 0 8.5 1.8 2.5-1.8 5.5-2.4 8.5-1.8V4.3C17.500 3.700 14.500 4.200 12 6z" fill="currentColor" fill-opacity=".14"/><path d="M12 6v13.500"/></svg>
       <span>Vault</span>
     </button>
     <button data-tab="schedule" class="mobile-nav-btn flex flex-col items-center justify-center py-1 px-1.5 text-[10px] text-slate-600 shrink-0">
-      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+      <svg class="nav-ico w-6 h-6 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path class="ico-fill" d="M5 5h14a2 2 0 012 2v12a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2z" fill="currentColor" fill-opacity=".14"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
       <span>Calendar</span>
     </button>
     <button data-tab="chores" class="mobile-nav-btn flex flex-col items-center justify-center py-1 px-1.5 text-[10px] text-slate-600 shrink-0">
-      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>
+      <svg class="nav-ico w-6 h-6 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path class="ico-fill" d="M12 3l1.900 5.100L19 10l-5.100 1.900L12 17l-1.900-5.100L5 10l5.100-1.900z" fill="currentColor" fill-opacity=".14"/><path d="M19 15.500l.7 1.800 1.800.7-1.800.7-.7 1.800-.7-1.800-1.800-.7 1.800-.7z"/></svg>
       <span>Chores</span>
     </button>
     <button data-tab="violations" class="mobile-nav-btn flex flex-col items-center justify-center py-1 px-1.5 text-[10px] text-slate-600 shrink-0">
-      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+      <svg class="nav-ico w-6 h-6 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path class="ico-fill" d="M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z" fill="currentColor" fill-opacity=".14"/><path d="M12 8v5M12 16.200h.01"/></svg>
       <span>Violations</span>
     </button>
     <button id="mobile-users-nav" data-tab="users" class="mobile-nav-btn hidden flex flex-col items-center justify-center py-1 px-1.5 text-[10px] text-slate-600 shrink-0">
-      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+      <svg class="nav-ico w-6 h-6 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path class="ico-fill" d="M9 11a3.500 3.500 0 100-7 3.500 3.500 0 000 7z" fill="currentColor" fill-opacity=".14"/><path d="M2.500 20a6.500 6.500 0 0113 0M16 4.800a3.500 3.500 0 010 6.400M18.500 14.200A6.500 6.500 0 0121.500 20"/></svg>
       <span>Users</span>
     </button>
     <button id="mobile-deploy-nav" data-tab="deploy" class="mobile-nav-btn flex flex-col items-center justify-center py-1 px-1.5 text-[10px] text-slate-600 shrink-0">
-      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+      <svg class="nav-ico w-6 h-6 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path class="ico-fill" d="M7 18a4 4 0 01-.5-7.970A6 6 0 0118 9.500 4.500 4.500 0 0117.500 18z" fill="currentColor" fill-opacity=".14"/><path d="M12 16v-6M9.500 12.500L12 10l2.500 2.500"/></svg>
       <span>Vercel</span>
     </button>
   </nav>
@@ -1998,51 +2030,60 @@ self.addEventListener('fetch', (event) => {
       violations: []
     };
 
-    // Mock Test Questions for Thursday Drill
-    const QUIZ_BANK = [
-      {
-        category: 'Sensors',
-        question: 'In a standard 3-wire industrial sensor, what is the function of the BLACK wire?',
-        options: ['+24V DC Power Supply', '0V Ground Reference', 'Signal Output (Load)', 'Earth Ground Shield'],
-        answer: 2,
-        explanation: 'Brown is +24V DC, Blue is 0V, and Black is the switched Signal Output.'
-      },
-      {
-        category: 'Sensors',
-        question: 'Which sensor type can detect BOTH metallic and non-metallic objects such as plastics and liquids?',
-        options: ['Inductive Proximity Sensor', 'Capacitive Proximity Sensor', 'Magnetic Reed Switch', 'Eddy-Current Sensor'],
-        answer: 1,
-        explanation: 'Capacitive sensors detect changes in dielectric constant, sensing metals, plastics, wood, and liquids.'
-      },
-      {
-        category: 'Pneumatics',
-        question: 'On an ISO 5/2 Directional Control Valve, which port number represents the compressed air pressure supply?',
-        options: ['Port 1', 'Port 2', 'Port 3', 'Port 4'],
-        answer: 0,
-        explanation: 'Port 1 (P) is Pressure Supply, Ports 2 & 4 (A/B) are working lines, and Ports 3 & 5 (R/S) are exhausts.'
-      },
-      {
-        category: 'Industrial Math',
-        question: 'A pneumatic cylinder piston has an area of 10 cm² and operates at 6 bar (60 N/cm²). What is the theoretical output force?',
-        options: ['60 N', '160 N', '600 N', '6,000 N'],
-        answer: 2,
-        explanation: 'Using Pascal’s Law: F = P × A = 60 N/cm² × 10 cm² = 600 N.'
-      },
-      {
-        category: 'Hydraulics',
-        question: 'What is the primary role of a Pressure Relief Valve in a hydraulic power unit?',
-        options: ['Increase pump flow speed', 'Limit maximum system pressure to protect components', 'Cool the hydraulic reservoir', 'Filter oil contaminants'],
-        answer: 1,
-        explanation: 'A Pressure Relief Valve protects the pump and circuit from overpressure by diverting excess oil back to the tank.'
-      },
-      {
-        category: 'Practical Discipline',
-        question: 'What should you do BEFORE starting a Pneumatics/Hydraulics practical if instructions are unclear?',
-        options: ['Guess the tubing connections quickly', 'Clarify directly with the instructor before starting', 'Copy another group without checking ports', 'Skip reading the circuit diagram'],
-        answer: 1,
-        explanation: 'As noted in the Batch 36 & 37 report: Clarify with the instructor immediately before practical days to avoid wiring/tubing errors.'
+
+    // =========================================================
+    // THURSDAY MOCK TEST: subtopics + chosen subject (AI area left blank)
+    // =========================================================
+    const DEFAULT_MOCK_TOPICS = ['Symbols & Wiring', 'Pneumatics & Hydraulics', 'Sensors & PLC'];
+    const getMockTopics = () => (Array.isArray(appState.mockTopics) && appState.mockTopics.length ? appState.mockTopics : DEFAULT_MOCK_TOPICS);
+
+    function renderMockTest() {
+      const topics = getMockTopics();
+      const select = document.getElementById('mock-topic-select');
+      const keep = select.value || appState.mockSubject;
+      select.replaceChildren(...topics.map(t => new Option(t, t)));
+      if (topics.includes(keep)) select.value = keep;
+      document.getElementById('mock-subject-label').textContent = topics.includes(appState.mockSubject) ? appState.mockSubject : 'Not chosen yet';
+      document.getElementById('mock-subject-picker').classList.toggle('hidden', !isAdminOrSuper());
+      document.getElementById('mock-topic-editor').classList.toggle('hidden', !isSuperAdmin());
+    }
+
+    window.setMockSubject = function() {
+      if (!isAdminOrSuper()) return;
+      appState.mockSubject = document.getElementById('mock-topic-select').value;
+      saveState();
+      renderMockTest();
+      showToast('Subject set.');
+    };
+
+    window.editMockTopic = function(action) {
+      if (!isSuperAdmin()) return;
+      const select = document.getElementById('mock-topic-select');
+      const input = document.getElementById('mock-topic-input');
+      const current = select.value;
+      const name = input.value.trim();
+      let list = [...getMockTopics()];
+      if (action === 'delete') {
+        if (list.length === 1) return showToast('Keep at least one subtopic.', 'error');
+        if (!confirm(`Delete "${current}"?`)) return;
+        list = list.filter(t => t !== current);
+        if (appState.mockSubject === current) appState.mockSubject = '';
+      } else {
+        if (!name) return showToast('Type a subtopic name first.', 'error');
+        if (list.some(t => t.toLowerCase() === name.toLowerCase())) return showToast('That subtopic already exists.', 'error');
+        if (action === 'add') list.push(name);
+        else {
+          list[list.indexOf(current)] = name;
+          if (appState.mockSubject === current) appState.mockSubject = name;
+        }
       }
-    ];
+      appState.mockTopics = list;
+      input.value = '';
+      saveState();
+      renderMockTest();
+      if (action !== 'delete') select.value = name;
+      showToast('Subtopics updated.');
+    };
 
     // Load or Initialize State & Dedicated Users Blob Cache
     function loadState() {
@@ -2430,6 +2471,7 @@ self.addEventListener('fetch', (event) => {
       renderChannels();
       queueMicrotask(renderProfile);
       queueMicrotask(renderChores);
+      queueMicrotask(renderMockTest);
       queueMicrotask(renderViolations);
       (usersState.users || []).forEach(u => { if (u.fullName === 'Cohort Super Admin') u.fullName = 'Cohort Developer'; });
       if (currentUser.fullName === 'Cohort Super Admin') currentUser.fullName = 'Cohort Developer';
@@ -2868,37 +2910,227 @@ self.addEventListener('fetch', (event) => {
       deploy: 'Vercel PWA Deployment Setup'
     };
 
+    // 20 glossy 3D-style education icons (100x100, drawn with gradients and highlights)
+    const ICON_COLORS = {
+      gr: ['#ff8a80', '#c62828'], bl: ['#6ab7ff', '#0d47a1'], gn: ['#8be28b', '#1b7a2b'], yl: ['#fff59d', '#f9a825'],
+      or: ['#ffcc80', '#e65100'], gy: ['#f5f5f5', '#78909c'], br: ['#d7a86e', '#6d4c41'], pu: ['#d1a3ff', '#6a1b9a'],
+      wh: ['#ffffff', '#cfd8dc'], gd: ['#fff3b0', '#d4a017'], dk: ['#607d8b', '#1c262b'], sk: ['#e3f2fd', '#90caf9']
+    };
+    const ICON_DEFS = '<radialGradient id="bg" cx=".5" cy=".4" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cfe3f7"/></radialGradient>'
+      + '<filter id="blur"><feGaussianBlur stdDeviation="2.5"/></filter>'
+      + Object.entries(ICON_COLORS).map(([k, [x, y]]) => `<linearGradient id="${k}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${x}"/><stop offset="1" stop-color="${y}"/></linearGradient>`).join('');
+    const calcButtons = [0, 1, 2, 3].flatMap(r => [0, 1, 2].map(c => `<circle cx="${36 + c * 14}" cy="${48 + r * 10}" r="4.500" fill="url(#${c === 2 ? 'or' : 'wh'})"/>`)).join('');
     const AVATAR_ICONS = [
-      ['Book','M12 6C9 4 6 4 4 5v13c2-1 5-1 8 1 3-2 6-2 8-1V5c-2-1-5-1-8 1v13'],
-      ['Graduation cap','M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5M22 9v6'],
-      ['Pencil','M4 20l1-5L16 4l4 4L9 19zM14 6l4 4'],
-      ['Ruler','M3 16L16 3l5 5L8 21zM7 12l2 2M10 9l2 2M13 6l2 2'],
-      ['Calculator','M6 3h12v18H6zM9 6h6v3H9zM9 13h0M12 13h0M15 13h0M9 17h0M12 17h0M15 17h0'],
-      ['Globe','M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c-5 5-5 13 0 18 5-5 5-13 0-18'],
-      ['Atom','M12 12h0M3 12c0-5 18-5 18 0s-18 5-18 0M7.5 4c4-3 13 13 9 16S3.500 7 7.500 4'],
-      ['Flask','M9 3h6M10 3v6l-6 11h16L14 9V3M7 15h10'],
-      ['Light bulb','M9 17c0-3-3-4-3-8a6 6 0 0112 0c0 4-3 5-3 8zM9 20h6'],
-      ['Microscope','M9 3l5 3-4 7-4-3zM12 11c5 0 7 6 2 9M5 21h14M5 17h7'],
-      ['Gear','M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3'],
-      ['Laptop','M5 5h14v10H5zM2 19h20'],
-      ['Backpack','M6 9a6 6 0 0112 0v12H6zM9 4h6M9 14h6v4H9z'],
-      ['Apple','M12 8c-9-5-10 11-3 13l3-1 3 1c7-2 6-18-3-13zM12 8c0-3 1-4 3-5'],
-      ['Trophy','M8 4h8v6a4 4 0 01-8 0zM8 6H4c0 4 2 5 4 5M16 6h4c0 4-2 5-4 5M12 14v5M8 20h8'],
-      ['Clock','M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l4 2'],
-      ['Compass','M12 3v3M12 6L6 21M12 6l6 15M8 15c3 2 5 2 8 0'],
-      ['Magnet','M5 4h5v8a2 2 0 004 0V4h5v8a7 7 0 01-14 0zM5 8h5M14 8h5'],
-      ['Rocket','M12 2c5 4 5 10 3 15H9C7 12 7 6 12 2zM12 9h0M9 13l-4 5h4M15 13l4 5h-4M12 19v3'],
-      ['Microchip','M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4']
+      ['Open book', '<path d="M50 40C40 32 26 32 14 36v36c12-4 26-4 36 4z" fill="url(#wh)"/><path d="M50 40c10-8 24-8 36-4v36c-12-4-26-4-36 4z" fill="url(#wh)"/><path d="M12 72c12-4 26-4 38 4 12-8 26-8 38-4v6c-12-4-26-4-38 4-12-8-26-8-38-4z" fill="url(#bl)"/><path d="M50 40v36" stroke="#90a4ae" stroke-width="1.500"/><path d="M22 46c8-2 16-1 24 3M22 54c8-2 16-1 24 3M54 49c8-4 16-5 24-3M54 57c8-4 16-5 24-3" stroke="#90a4ae" stroke-width="1.500" fill="none"/>'],
+      ['Graduation cap', '<path d="M26 52v14c8 8 40 8 48 0V52L50 62z" fill="url(#dk)"/><path d="M50 26L10 44l40 18 40-18z" fill="url(#dk)"/><path d="M50 26L10 44l40 18z" fill="#fff" opacity=".2"/><circle cx="50" cy="44" r="3" fill="url(#or)"/><path d="M50 44l32 1v18" fill="none" stroke="url(#or)" stroke-width="2.500"/><rect x="79" y="62" width="6" height="12" rx="3" fill="url(#or)"/>'],
+      ['Pencil', '<g transform="rotate(-40 50 50)"><rect x="8" y="42" width="8" height="16" rx="3" fill="#f48fb1"/><rect x="16" y="42" width="6" height="16" fill="url(#gy)"/><rect x="22" y="42" width="48" height="16" fill="url(#yl)"/><rect x="22" y="53" width="48" height="5" fill="#f9a825" opacity=".6"/><rect x="22" y="44" width="48" height="3" fill="#fff" opacity=".55"/><path d="M70 42l18 8-18 8z" fill="#f0c987"/><path d="M82 47.500l6 2.500-6 2.500z" fill="#37474f"/></g>'],
+      ['Ruler', '<g transform="rotate(-45 50 50)"><rect x="8" y="38" width="84" height="24" rx="3" fill="url(#yl)"/><path d="M16 38v8M24 38v5M32 38v8M40 38v5M48 38v8M56 38v5M64 38v8M72 38v5M80 38v8" stroke="#8d6e00" stroke-width="1.500"/><rect x="8" y="40" width="84" height="3" fill="#fff" opacity=".45"/></g>'],
+      ['Calculator', '<rect x="24" y="14" width="52" height="72" rx="8" fill="url(#dk)"/><rect x="31" y="21" width="38" height="16" rx="3" fill="url(#gn)"/><rect x="33" y="23" width="34" height="4" fill="#fff" opacity=".4"/>' + calcButtons],
+      ['Globe', '<circle cx="50" cy="46" r="28" fill="url(#bl)"/><path d="M34 34c6-6 14-4 16 2s-6 8-4 14-10 6-14 0-4-10 2-16zM58 52c6-2 12 2 10 8s-10 10-14 6 0-12 4-14z" fill="url(#gn)"/><ellipse cx="41" cy="33" rx="10" ry="6" fill="#fff" opacity=".4" transform="rotate(-30 41 33)"/><path d="M26 66c8 10 40 10 48 0" fill="none" stroke="url(#gy)" stroke-width="4" stroke-linecap="round"/><rect x="38" y="76" width="24" height="6" rx="3" fill="url(#dk)"/>'],
+      ['Atom', '<g fill="none" stroke="url(#bl)" stroke-width="3.500"><ellipse cx="50" cy="48" rx="32" ry="12"/><ellipse cx="50" cy="48" rx="32" ry="12" transform="rotate(60 50 48)"/><ellipse cx="50" cy="48" rx="32" ry="12" transform="rotate(120 50 48)"/></g><circle cx="50" cy="48" r="9" fill="url(#or)"/><ellipse cx="47" cy="44" rx="3" ry="2" fill="#fff" opacity=".7"/><circle cx="82" cy="48" r="4" fill="url(#gr)"/><circle cx="34" cy="76" r="4" fill="url(#gr)"/><circle cx="34" cy="20" r="4" fill="url(#gr)"/>'],
+      ['Flask', '<path d="M40 16h20v4h-3v18l20 34c3 6 0 12-6 12H29c-6 0-9-6-6-12l20-34V20h-3z" fill="url(#sk)" stroke="#90caf9" stroke-width="1.500"/><path d="M29 62H71l6 10c3 6 0 12-6 12H29c-6 0-9-6-6-12z" fill="url(#gn)"/><circle cx="42" cy="70" r="3" fill="#fff" opacity=".7"/><circle cx="56" cy="76" r="2.500" fill="#fff" opacity=".7"/><path d="M34 62l8-14" stroke="#fff" stroke-width="3" opacity=".6" stroke-linecap="round"/>'],
+      ['Light bulb', '<circle cx="50" cy="40" r="34" fill="#fff59d" opacity=".35"/><path d="M50 14c-16 0-26 12-26 26 0 10 6 16 10 22 2 3 3 6 3 10h26c0-4 1-7 3-10 4-6 10-12 10-22 0-14-10-26-26-26z" fill="url(#yl)"/><ellipse cx="40" cy="34" rx="7" ry="12" fill="#fff" opacity=".55" transform="rotate(20 40 34)"/><path d="M42 50l5-8 3 6 3-6 5 8" stroke="#e65100" stroke-width="2" fill="none"/><rect x="36" y="72" width="28" height="6" rx="3" fill="url(#gy)"/><rect x="39" y="78" width="22" height="6" rx="3" fill="url(#dk)"/>'],
+      ['Microscope', '<rect x="26" y="76" width="48" height="8" rx="3" fill="url(#dk)"/><path d="M60 76c14-4 18-24 8-34" fill="none" stroke="url(#bl)" stroke-width="7" stroke-linecap="round"/><g transform="rotate(-25 42 36)"><rect x="34" y="14" width="14" height="40" rx="3" fill="url(#gy)"/><rect x="36" y="54" width="10" height="8" fill="url(#dk)"/><rect x="31" y="10" width="20" height="8" rx="3" fill="url(#dk)"/></g><rect x="30" y="64" width="26" height="4" rx="2" fill="url(#gy)"/>'],
+      ['Stack of books', '<rect x="18" y="62" width="64" height="16" rx="2" fill="url(#bl)"/><rect x="24" y="66" width="56" height="8" fill="url(#wh)"/><rect x="24" y="46" width="54" height="16" rx="2" fill="url(#gr)"/><rect x="30" y="50" width="46" height="8" fill="url(#wh)"/><rect x="20" y="30" width="50" height="16" rx="2" fill="url(#gn)"/><rect x="26" y="34" width="42" height="8" fill="url(#wh)"/><path d="M20 33h50M18 65h64" stroke="#fff" stroke-width="1.500" opacity=".5"/>'],
+      ['Laptop', '<path d="M26 26h48a4 4 0 014 4v32H22V30a4 4 0 014-4z" fill="url(#dk)"/><rect x="28" y="31" width="44" height="26" rx="2" fill="url(#bl)"/><path d="M28 31h44v8c-14 6-30 4-44 0z" fill="#fff" opacity=".25"/><path d="M14 66h72l-4 10H18z" fill="url(#gy)"/><rect x="42" y="68" width="16" height="3" rx="1.500" fill="#90a4ae"/>'],
+      ['Backpack', '<rect x="22" y="44" width="6" height="22" rx="3" fill="url(#br)"/><rect x="72" y="44" width="6" height="22" rx="3" fill="url(#br)"/><rect x="26" y="26" width="48" height="56" rx="16" fill="url(#or)"/><path d="M36 26c0-12 28-12 28 0" fill="none" stroke="url(#br)" stroke-width="5"/><rect x="34" y="52" width="32" height="22" rx="6" fill="url(#gr)"/><rect x="40" y="60" width="20" height="3" rx="1.500" fill="#fff" opacity=".7"/><ellipse cx="38" cy="40" rx="5" ry="10" fill="#fff" opacity=".35"/>'],
+      ['Apple', '<path d="M50 34c-8-6-26-4-26 18 0 18 12 30 20 30 3 0 4-1 6-1s3 1 6 1c8 0 20-12 20-30 0-22-18-24-26-18z" fill="url(#gr)"/><ellipse cx="38" cy="52" rx="5" ry="10" fill="#fff" opacity=".45" transform="rotate(15 38 52)"/><path d="M50 34c0-8 3-12 7-14" stroke="url(#br)" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M54 28c6-8 16-6 18-4-2 8-10 10-18 4z" fill="url(#gn)"/>'],
+      ['Trophy', '<path d="M30 26H18c0 14 6 20 14 20M70 26h12c0 14-6 20-14 20" fill="none" stroke="url(#gd)" stroke-width="5" stroke-linecap="round"/><path d="M30 20h40v20c0 14-8 22-20 22S30 54 30 40z" fill="url(#gd)"/><rect x="45" y="60" width="10" height="12" fill="url(#gd)"/><rect x="34" y="72" width="32" height="10" rx="3" fill="url(#dk)"/><path d="M38 24c-2 10 0 20 6 26" stroke="#fff" stroke-width="4" opacity=".5" fill="none" stroke-linecap="round"/><path d="M50 30l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="#fff" opacity=".75"/>'],
+      ['Alarm clock', '<circle cx="30" cy="22" r="9" fill="url(#gr)"/><circle cx="70" cy="22" r="9" fill="url(#gr)"/><circle cx="50" cy="52" r="30" fill="url(#gr)"/><circle cx="50" cy="52" r="23" fill="url(#wh)"/><path d="M50 36v16l10 8" stroke="#263238" stroke-width="3.500" fill="none" stroke-linecap="round"/><circle cx="50" cy="52" r="3" fill="#263238"/><path d="M50 31v3M50 70v3M29 52h3M68 52h3" stroke="#78909c" stroke-width="2"/><ellipse cx="38" cy="36" rx="9" ry="4" fill="#fff" opacity=".4" transform="rotate(-35 38 36)"/>'],
+      ['Chalkboard', '<path d="M24 72l-6 12M76 72l6 12" stroke="url(#br)" stroke-width="4" stroke-linecap="round"/><rect x="14" y="20" width="72" height="52" rx="4" fill="url(#br)"/><rect x="19" y="25" width="62" height="42" rx="2" fill="#1f5f3a"/><path d="M19 25h62v10c-20 6-42 4-62 0z" fill="#fff" opacity=".1"/><text x="50" y="55" font-size="22" font-family="Arial" font-weight="bold" fill="#fff" text-anchor="middle">A+</text><rect x="14" y="72" width="72" height="5" rx="2" fill="url(#br)"/><rect x="62" y="68" width="10" height="4" rx="2" fill="#fff"/>'],
+      ['Magnet', '<path d="M24 20h16v36c0 8 20 8 20 0V20h16v36c0 20-16 28-26 28S24 76 24 56z" fill="url(#gr)"/><rect x="24" y="20" width="16" height="12" fill="url(#gy)"/><rect x="60" y="20" width="16" height="12" fill="url(#gy)"/><path d="M30 38v20" stroke="#fff" opacity=".5" stroke-width="3" stroke-linecap="round"/>'],
+      ['Rocket', '<g transform="rotate(40 50 50)"><path d="M42 62c2 10 8 20 8 20s6-10 8-20z" fill="url(#or)"/><path d="M45 62c1 6 5 12 5 12s4-6 5-12z" fill="url(#yl)"/><path d="M38 48L26 66l12-4zM62 48l12 18-12-4z" fill="url(#gr)"/><path d="M50 12c14 10 16 30 12 50H38c-4-20-2-40 12-50z" fill="url(#wh)"/><path d="M50 12c6 4 10 10 12 17H38c2-7 6-13 12-17z" fill="url(#gr)"/><circle cx="50" cy="42" r="6.500" fill="url(#bl)" stroke="#cfd8dc" stroke-width="2"/></g>'],
+      ['Medal', '<path d="M34 12l16 26 16-26z" fill="url(#bl)"/><path d="M42 12l8 14 8-14z" fill="url(#gr)"/><circle cx="50" cy="60" r="24" fill="url(#gd)"/><circle cx="50" cy="60" r="17" fill="none" stroke="#fff" opacity=".6" stroke-width="2"/><path d="M50 48l4 8 9 1-6.500 6 2 9-8.500-4.500-8.500 4.500 2-9-6.500-6 9-1z" fill="url(#or)"/><ellipse cx="40" cy="48" rx="8" ry="4" fill="#fff" opacity=".45" transform="rotate(-35 40 48)"/>']
     ];
-    const AVATAR_COLORS = ['#2563eb', '#059669', '#7c3aed', '#db2777', '#d97706'];
+
     let pendingAvatar = '';
 
     function avatarSrc(value) {
       if (String(value).startsWith('data:image/jpeg;base64,')) return value;
       const i = Number(String(value || '').replace('icon:', '')) || 0;
-      const path = (AVATAR_ICONS[i] || AVATAR_ICONS[0])[1];
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -6 36 36"><rect x="-6" y="-6" width="36" height="36" fill="${AVATAR_COLORS[i % 5]}"/><path d="${path}" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+      const art = (AVATAR_ICONS[i] || AVATAR_ICONS[0])[1];
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs>${ICON_DEFS}</defs><rect width="100" height="100" fill="url(#bg)"/><ellipse cx="50" cy="86" rx="28" ry="5" fill="#000" opacity=".2" filter="url(#blur)"/>${art}</svg>`;
       return 'data:image/svg+xml,' + encodeURIComponent(svg);
+    }
+
+    // =========================================================
+    // PROFILE FRAME AWARDS
+    // =========================================================
+    const FRAME_TIERS = [
+      { tier: 1, name: 'Bronze Glow', posts: 50, hearts: 100 },
+      { tier: 2, name: 'Silver Shine', posts: 150, hearts: 250 },
+      { tier: 3, name: 'Golden Aura', posts: 300, hearts: 500 },
+      { tier: 4, name: 'Aurora Spectrum', posts: 600, hearts: 1000 },
+      { tier: 5, name: 'Galaxy Legend', posts: 1200, hearts: 2000 }
+    ];
+    let pendingFrame = 0;
+    let awardOpen = false;
+
+    function frameStats(userId) {
+      let posts = 0, hearts = 0;
+      (appState.posts || []).forEach(post => {
+        if (post.authorId !== userId) return;
+        posts++;
+        hearts += (Array.isArray(post.likes) ? post.likes : []).filter(l => l.id !== userId).length;
+      });
+      return { posts, hearts };
+    }
+
+    function earnedTier(userId) {
+      const st = frameStats(userId);
+      return FRAME_TIERS.reduce((best, t) => (st.posts >= t.posts || st.hearts >= t.hearts ? t.tier : best), 0);
+    }
+
+    function canUseFrame(u, tier) {
+      return !tier || (!!u && (u.role === 'superadmin' || tier <= earnedTier(u.id)));
+    }
+
+    function userFrame(u) {
+      return u && u.frame && canUseFrame(u, u.frame) ? u.frame : 0;
+    }
+
+    // Ornate gold filigree for the Galaxy Legend frame
+    const GOLD_FRAME_SVG = (() => {
+      const rot = (a, inner, extra = '') => `<g transform="rotate(${a} 50 50)" ${extra}>${inner}</g>`;
+      const star = 'M50 -3l2.200 8.200 8.300 2.300-8.300 2.300L50 18.500l-2.200-8.200-8.300-2.300 8.300-2.300z';
+      const small = 'M50 1l1.100 3.900 3.900 1.100-3.900 1.100L50 11l-1.100-3.900L45 6l3.900-1.100z';
+      const petal = '<path d="M50 3c3.500 3 3.500 7.500 0 11-3.500-3.500-3.500-8 0-11z" fill="url(#gld)"/>';
+      const curl = '<path d="M63 3.500c7-1 10.500 3.500 8 7.500s-7 2-6-1.200" fill="none" stroke="url(#gld)" stroke-width="1.200" stroke-linecap="round"/>';
+      const at = n => Array.from({ length: n }, (_, i) => i * 360 / n);
+      return '<svg class="gold" viewBox="0 0 100 100"><defs><linearGradient id="gld" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".5" stop-color="#e0a82e"/><stop offset="1" stop-color="#8a5a00"/></linearGradient></defs>'
+        + '<circle cx="50" cy="50" r="47.500" fill="none" stroke="url(#gld)" stroke-width="2"/>'
+        + '<circle cx="50" cy="50" r="44.500" fill="none" stroke="url(#gld)" stroke-width=".8"/>'
+        + '<circle cx="50" cy="50" r="46" fill="none" stroke="#ffe9a0" stroke-width="1.300" stroke-dasharray="0.1 4.300" stroke-linecap="round"/>'
+        + at(4).map(a => rot(a + 45, petal)).join('')
+        + at(4).map(a => rot(a, curl)).join('') + at(4).map(a => rot(a + 90, '<g transform="translate(100 0) scale(-1 1)">' + curl + '</g>')).join('')
+        + at(4).map((a, i) => rot(a, `<path class="st" d="${star}" fill="url(#gld)" stroke="#fff8d6" stroke-width=".5" style="animation-delay:${i * .3}s"/>`)).join('')
+        + at(4).map((a, i) => rot(a + 45, `<path class="st" d="${small}" fill="#fff3b0" style="animation-delay:${.15 + i * .3}s"/>`)).join('')
+        + '</svg>';
+    })();
+
+    // Flowing aurora ribbons inside a delicate silver-ice frame for the Aurora Spectrum frame
+    const AURORA_FRAME_SVG = (() => {
+      const wave = (r, amp, k, ph) => {
+        let d = '';
+        for (let i = 0; i <= 120; i++) {
+          const th = i / 120 * Math.PI * 2;
+          const rr = r + amp * Math.sin(k * th + ph);
+          d += (i ? 'L' : 'M') + (50 + rr * Math.cos(th)).toFixed(2) + ' ' + (50 + rr * Math.sin(th)).toFixed(2);
+        }
+        return d + 'Z';
+      };
+      const flake = a => `<g transform="rotate(${a} 50 50)" class="fl"><path d="M50 -1.500V7.500M46.100 .75L53.900 5.250M53.900 .75L46.100 5.250" stroke="#eef7ff" stroke-width=".9" stroke-linecap="round" fill="none"/><circle cx="50" cy="3" r="1" fill="#fff"/></g>`;
+      const curl = a => `<path transform="rotate(${a} 50 50)" d="M63 3c7-1 10.500 3.500 8 7.500s-7 2-6-1.200" fill="none" stroke="url(#slv)" stroke-width="1" stroke-linecap="round"/>`;
+      return '<svg class="aurora" viewBox="0 0 100 100"><defs>'
+        + '<linearGradient id="aur1" gradientUnits="userSpaceOnUse" x1="10" y1="90" x2="90" y2="10"><stop offset="0" stop-color="#34ffa8"/><stop offset=".3" stop-color="#29d3ff"/><stop offset=".55" stop-color="#a78bfa"/><stop offset=".8" stop-color="#ff7ad9"/><stop offset="1" stop-color="#ffe66d"/></linearGradient>'
+        + '<linearGradient id="aur2" gradientUnits="userSpaceOnUse" x1="90" y1="90" x2="10" y2="10"><stop offset="0" stop-color="#ff7ad9"/><stop offset=".35" stop-color="#a78bfa"/><stop offset=".65" stop-color="#29d3ff"/><stop offset="1" stop-color="#34ffa8"/></linearGradient>'
+        + '<linearGradient id="slv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#9fb2cc"/><stop offset="1" stop-color="#ffffff"/></linearGradient>'
+        + '<filter id="aurblur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation=".9"/></filter></defs>'
+        + `<g filter="url(#aurblur)" fill="none" stroke-linecap="round"><path class="rb rb1" d="${wave(41, 3, 3, 0)}" stroke="url(#aur1)" stroke-width="6" stroke-opacity=".85"/>`
+        + `<path class="rb rb2" d="${wave(41, 2.500, 4, 1.500)}" stroke="url(#aur2)" stroke-width="3.500" stroke-opacity=".8"/>`
+        + `<path class="rb rb3" d="${wave(40, 3, 2, 3)}" stroke="url(#aur1)" stroke-width="2.500" stroke-opacity=".7"/></g>`
+        + '<circle cx="50" cy="50" r="48.500" fill="none" stroke="url(#slv)" stroke-width="1.200"/><circle cx="50" cy="50" r="46.500" fill="none" stroke="url(#slv)" stroke-width=".5"/>'
+        + [0, 90, 180, 270].map(curl).join('') + [45, 135, 225, 315].map(flake).join('')
+        + '</svg>';
+    })();
+
+    function framedAvatar(src, frame, px) {
+      if (!frame) return `<img src="${src}" alt="" class="rounded-full object-cover shrink-0" style="width:${px}px;height:${px}px" />`;
+      const size = frame >= 4 ? Math.round(px * 1.2) : px;
+      const extra = frame === 5 ? '<i class="cy"></i>' + GOLD_FRAME_SVG : frame === 4 ? AURORA_FRAME_SVG : '';
+      const sparkle = frame >= 3 ? '<i class="sp"></i>' : '';
+      return `<span class="av-frame f${frame}" style="--s:${size}px">${sparkle}${extra}<img src="${src}" alt="" /></span>`;
+    }
+
+    async function updateMyRecord(change) {
+      await pullUsersFromBlob(false);
+      const u = myRecord();
+      if (!u) return false;
+      change(u);
+      return await saveUsersState(false);
+    }
+
+    function renderFrameGrid() {
+      const u = myRecord();
+      if (!u) return;
+      const st = frameStats(u.id);
+      const earned = earnedTier(u.id);
+      const dev = isSuperAdmin();
+      const src = avatarSrc(pendingAvatar);
+      const bar = (value, goal) => `<div class="h-1.5 rounded-full bg-slate-200 overflow-hidden"><div class="h-full bg-blue-500" style="width:${Math.min(100, Math.round(value / goal * 100))}%"></div></div>`;
+      const none = `<div class="rounded-2xl bg-white/70 p-3 flex items-center gap-3">${framedAvatar(src, 0, 56)}<div class="flex-1 text-xs font-bold text-slate-800">No frame</div><button type="button" onclick="equipFrame(0)" class="px-3 py-1.5 rounded-full text-xs font-bold ${pendingFrame === 0 ? 'bg-slate-300 text-slate-700' : 'bg-blue-600 text-white'}">${pendingFrame === 0 ? 'In use' : 'Use'}</button></div>`;
+      const cards = FRAME_TIERS.map(t => {
+        const open = dev || t.tier <= earned;
+        return `<div class="rounded-2xl bg-white/70 p-3 flex items-center gap-3 ${open ? '' : 'opacity-75'}">
+          <div class="${open ? '' : 'grayscale'}">${framedAvatar(src, t.tier, 64)}</div>
+          <div class="flex-1 min-w-0 space-y-1">
+            <div class="text-xs font-extrabold text-slate-900">Tier ${t.tier}: ${t.name}${open ? '' : ' 🔒'}</div>
+            <div class="text-[10px] text-slate-600">Posts ${Math.min(st.posts, t.posts)}/${t.posts}</div>${bar(st.posts, t.posts)}
+            <div class="text-[10px] text-slate-600">Hearts ${Math.min(st.hearts, t.hearts)}/${t.hearts} <span class="text-slate-400">(either one unlocks it)</span></div>${bar(st.hearts, t.hearts)}
+          </div>
+          <div class="flex flex-col gap-1.5">
+            ${open ? `<button type="button" onclick="equipFrame(${t.tier})" class="px-3 py-1.5 rounded-full text-xs font-bold ${pendingFrame === t.tier ? 'bg-slate-300 text-slate-700' : 'bg-blue-600 text-white'}">${pendingFrame === t.tier ? 'In use' : 'Use'}</button>` : ''}
+            ${dev ? `<button type="button" onclick="testFrameAward(${t.tier})" class="px-3 py-1.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">Test popup</button>` : ''}
+          </div>
+        </div>`;
+      });
+      document.getElementById('frame-grid').innerHTML = none + cards.join('');
+    }
+
+    window.equipFrame = function(tier) {
+      const u = myRecord();
+      if (!u || !canUseFrame(u, tier)) return showToast('Frame not unlocked yet.', 'error');
+      pendingFrame = tier;
+      saveProfile();
+    };
+
+    window.testFrameAward = function(tier) {
+      if (isSuperAdmin()) showFrameAward(tier, true);
+    };
+
+    function showFrameAward(tier, test) {
+      if (awardOpen) return;
+      awardOpen = true;
+      const t = FRAME_TIERS[tier - 1];
+      const u = myRecord();
+      const overlay = document.createElement('div');
+      overlay.style.cssText = 'position:fixed;inset:0;z-index:10000;background:rgba(15,23,42,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px';
+      overlay.innerHTML = `<div class="ios-glass rounded-3xl p-6 text-center space-y-3 w-full max-w-xs" style="animation:award-in .45s cubic-bezier(.3,1.4,.4,1)">
+        <div class="text-xs font-extrabold text-amber-600">${test ? 'TEST • ' : ''}✨ NEW PROFILE FRAME EARNED!</div>
+        <div class="flex justify-center py-3">${framedAvatar(avatarSrc(u && u.avatar), tier, 120)}</div>
+        <div class="text-lg font-extrabold text-slate-900">${t.name}</div>
+        <div class="text-xs text-slate-600">Tier ${tier} • ${t.posts} posts or ${t.hearts} hearts reached.</div>
+        <div class="text-xs font-bold text-slate-800">${test ? 'This is only a preview.' : 'Do you want to use it now?'}</div>
+        <div class="flex gap-2 justify-center pt-1">
+          <button type="button" id="award-use" class="px-4 py-2 rounded-2xl bg-blue-600 text-white text-xs font-bold">${test ? 'Close' : 'Use this frame'}</button>
+          ${test ? '' : '<button type="button" id="award-later" class="px-4 py-2 rounded-2xl bg-slate-200 text-slate-800 text-xs font-bold">Maybe later</button>'}
+        </div>
+      </div>`;
+      document.body.append(overlay);
+      const close = () => { overlay.remove(); awardOpen = false; };
+      overlay.querySelector('#award-use').onclick = async () => {
+        close();
+        if (test) return;
+        await updateMyRecord(r => { r.frame = tier; r.frameSeen = tier; });
+        renderProfile();
+        renderPosts();
+        showToast(`${t.name} frame is now on.`);
+      };
+      const later = overlay.querySelector('#award-later');
+      if (later) later.onclick = async () => {
+        close();
+        await updateMyRecord(r => { r.frameSeen = tier; });
+        showToast('You can pick it any time in User Info & Profile.');
+      };
+      if (!test && u) u.frameSeen = tier;
+    }
+
+    function checkFrameAwards() {
+      if (awardOpen || !currentUser || isSuperAdmin()) return;
+      const u = myRecord();
+      if (!u) return;
+      const tier = earnedTier(u.id);
+      if (tier > (u.frameSeen || 0)) showFrameAward(tier, false);
     }
 
     function myRecord() {
@@ -2906,7 +3138,7 @@ self.addEventListener('fetch', (event) => {
     }
 
     function renderAvatarGrid() {
-      document.getElementById('profile-preview').src = avatarSrc(pendingAvatar);
+      document.getElementById('profile-preview-wrap').innerHTML = framedAvatar(avatarSrc(pendingAvatar), pendingFrame, pendingFrame ? 100 : 80);
       document.getElementById('avatar-grid').replaceChildren(...AVATAR_ICONS.map(([label], i) => {
         const b = document.createElement('button');
         b.type = 'button';
@@ -2929,14 +3161,19 @@ self.addEventListener('fetch', (event) => {
       if (!u) return;
       const name = u.nickname || u.fullName;
       pendingAvatar = u.avatar || 'icon:0';
-      ['header-avatar', 'sidebar-avatar'].forEach(id => document.getElementById(id).src = avatarSrc(pendingAvatar));
+      pendingFrame = userFrame(u);
+      document.getElementById('sidebar-avatar').src = avatarSrc(pendingAvatar);
+      document.getElementById('header-avatar-wrap').innerHTML = framedAvatar(avatarSrc(pendingAvatar), pendingFrame, pendingFrame ? 34 : 20);
       document.getElementById('header-user-label').textContent = name;
       document.getElementById('sidebar-user-name').textContent = name;
       document.getElementById('post-author').value = `${name} (${u.batch})`;
       document.getElementById('profile-nickname').value = u.nickname || '';
-      document.getElementById('profile-info').textContent = `Full name: ${u.fullName}\nUsername: ${u.username}\nBatch: ${u.batch}\nRole: ${formatRoleLabel(u.role)}`;
+      const myStats = frameStats(u.id);
+      document.getElementById('profile-info').textContent = `Full name: ${u.fullName}\nUsername: ${u.username}\nBatch: ${u.batch}\nRole: ${formatRoleLabel(u.role)}\nTotal posts: ${myStats.posts}\nHearts received: ${myStats.hearts}`;
       document.getElementById('avatar-upload-box').classList.toggle('hidden', !isAdminOrSuper());
       renderAvatarGrid();
+      renderFrameGrid();
+      checkFrameAwards();
     }
 
     window.uploadAvatar = function(event) {
@@ -2960,13 +3197,16 @@ self.addEventListener('fetch', (event) => {
     window.saveProfile = async function() {
       const nickname = document.getElementById('profile-nickname').value.trim();
       const avatar = pendingAvatar;
+      const frame = pendingFrame;
       await pullUsersFromBlob(false);
       const u = myRecord();
       if (!u) return showToast('Account not found.', 'error');
       u.nickname = nickname;
       u.avatar = avatar;
+      u.frame = canUseFrame(u, frame) ? frame : 0;
       const ok = await saveUsersState(false);
       renderProfile();
+      renderPosts();
       showToast(ok ? 'Profile saved.' : 'Saved on this device. Will sync later.');
     };
 
@@ -3005,11 +3245,36 @@ self.addEventListener('fetch', (event) => {
           btn.classList.remove('text-blue-600', 'font-bold');
         }
       });
+      if (window.updateNavIndicator) window.updateNavIndicator();
     }
 
     document.querySelectorAll('.nav-btn, .mobile-nav-btn').forEach(btn => {
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
     });
+
+    // Sliding glass highlight behind the active bottom-bar item
+    (function setupNavIndicator() {
+      const nav = document.querySelector('nav.float-nav');
+      if (!nav) return;
+      const indicator = document.createElement('div');
+      indicator.className = 'nav-indicator';
+      nav.prepend(indicator);
+      window.updateNavIndicator = function(scroll = true) {
+        const active = nav.querySelector('.mobile-nav-btn.text-blue-600');
+        if (!active || !active.offsetWidth) { indicator.style.opacity = 0; return; }
+        indicator.style.opacity = 1;
+        indicator.style.width = active.offsetWidth + 'px';
+        indicator.style.transform = `translateX(${active.offsetLeft}px)`;
+        if (scroll) active.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+      };
+      const observer = new ResizeObserver(() => window.updateNavIndicator(false));
+      observer.observe(nav);
+      nav.querySelectorAll('.mobile-nav-btn').forEach(b => observer.observe(b));
+      requestAnimationFrame(() => {
+        window.updateNavIndicator(false);
+        requestAnimationFrame(() => indicator.classList.add('animate'));
+      });
+    })();
 
     // =========================================================
     // GOOGLE DRIVE DIRECT IMAGE UPLOAD & COMPRESSION HELPERS
@@ -3311,7 +3576,7 @@ self.addEventListener('fetch', (event) => {
         const labelEl = document.getElementById('vault-file-chosen-label');
         if (labelEl) labelEl.textContent = 'Choose Image, PDF, or Word';
         const hintEl = document.getElementById('vault-file-meta-hint');
-        if (hintEl) hintEl.innerHTML = 'Supported: JPG, PNG, PDF, DOC, DOCX (stored directly in Drive folder <code>1YhUWFHHl2aBPJucztETfBHviaep2ueNx</code>)';
+        if (hintEl) hintEl.innerHTML = 'Supported: JPG, PNG, PDF, DOC, DOCX';
 
         const filesTabBtn = document.querySelector('.vault-btn[data-vault="files"]');
         if (filesTabBtn) filesTabBtn.click();
@@ -3648,7 +3913,7 @@ self.addEventListener('fetch', (event) => {
       if (!stack) {
         stack = document.createElement('div');
         stack.id = 'undo-stack';
-        stack.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom, 0px));z-index:9999;display:flex;flex-direction:column;gap:8px';
+        stack.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(104px + env(safe-area-inset-bottom, 0px));z-index:9999;display:flex;flex-direction:column;gap:8px';
         document.body.append(stack);
       }
       const bar = document.createElement('div');
@@ -3951,73 +4216,6 @@ self.addEventListener('fetch', (event) => {
       });
     });
 
-    let quizIndex = 0;
-    let quizScore = 0;
-    let quizAnswered = false;
-
-    function renderQuiz() {
-      const q = QUIZ_BANK[quizIndex];
-      document.getElementById('quiz-category').textContent = q.category;
-      document.getElementById('quiz-progress').textContent = `Question ${quizIndex + 1} of ${QUIZ_BANK.length}`;
-      document.getElementById('quiz-score-badge').textContent = `Score: ${quizScore} / ${QUIZ_BANK.length}`;
-      document.getElementById('quiz-question').textContent = q.question;
-
-      const fb = document.getElementById('quiz-feedback');
-      fb.classList.add('hidden');
-      fb.innerHTML = '';
-      quizAnswered = false;
-
-      const optionsBox = document.getElementById('quiz-options');
-      optionsBox.innerHTML = q.options.map((opt, idx) => `
-        <button onclick="selectQuizOption(${idx})" id="quiz-opt-${idx}" class="w-full text-left px-4 py-3 rounded-2xl border border-slate-200/90 bg-white/75 hover:border-blue-400 hover:bg-blue-50/70 text-xs sm:text-sm font-medium text-slate-800 transition">
-          <span class="font-bold mr-2">${String.fromCharCode(65 + idx)}.</span> ${escapeHtml(opt)}
-        </button>
-      `).join('');
-    }
-
-    window.selectQuizOption = function(selectedIdx) {
-      if (quizAnswered) return;
-      quizAnswered = true;
-      const q = QUIZ_BANK[quizIndex];
-      const isCorrect = selectedIdx === q.answer;
-      if (isCorrect) quizScore++;
-
-      document.getElementById('quiz-score-badge').textContent = `Score: ${quizScore} / ${QUIZ_BANK.length}`;
-
-      q.options.forEach((_, idx) => {
-        const btn = document.getElementById(`quiz-opt-${idx}`);
-        btn.disabled = true;
-        if (idx === q.answer) {
-          btn.className = 'w-full text-left px-4 py-3 rounded-2xl border-2 border-emerald-500 bg-emerald-50/90 text-xs sm:text-sm font-bold text-emerald-900';
-        } else if (idx === selectedIdx && !isCorrect) {
-          btn.className = 'w-full text-left px-4 py-3 rounded-2xl border-2 border-red-400 bg-red-50/90 text-xs sm:text-sm font-semibold text-red-900';
-        }
-      });
-
-      const fb = document.getElementById('quiz-feedback');
-      fb.classList.remove('hidden');
-      fb.className = `p-3.5 rounded-2xl text-xs font-medium ${isCorrect ? 'bg-emerald-50/90 text-emerald-800 border border-emerald-200' : 'bg-slate-200/80 text-slate-800 border border-slate-300'}`;
-      fb.innerHTML = `<strong>${isCorrect ? 'Correct!' : 'Review Note:'}</strong> ${escapeHtml(q.explanation)}`;
-    };
-
-    document.getElementById('quiz-next-btn').addEventListener('click', () => {
-      if (quizIndex < QUIZ_BANK.length - 1) {
-        quizIndex++;
-        renderQuiz();
-      } else {
-        showToast(`Drill Completed! Final Score: ${quizScore} / ${QUIZ_BANK.length}`);
-        quizIndex = 0;
-        quizScore = 0;
-        renderQuiz();
-      }
-    });
-
-    document.getElementById('quiz-restart-btn').addEventListener('click', () => {
-      quizIndex = 0;
-      quizScore = 0;
-      renderQuiz();
-      showToast('Thursday Mock Drill reset.');
-    });
 
     // =========================================================
     // RENDER MODULE 4: DAILY HUGAS CALENDAR & LIVE DUTY BOARD
@@ -5581,13 +5779,49 @@ self.addEventListener('fetch', (event) => {
       showToast('Violation deleted & removed inside Drive Spreadsheet.');
     };
 
+    window.openUserCard = function(el) {
+      const rec = userRec(el.dataset.aid, el.dataset.author);
+      const name = rec ? (rec.nickname || rec.fullName) : String(el.dataset.author || '').replace(/\s*\(.*\)\s*$/, '');
+      const role = rec ? formatRoleLabel(rec.role) : 'Member';
+      const st = rec ? frameStats(rec.id) : { posts: 0, hearts: 0 };
+      const frame = userFrame(rec);
+      const overlay = document.createElement('div');
+      overlay.style.cssText = 'position:fixed;inset:0;z-index:10000;background:rgba(15,23,42,.45);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;padding:16px';
+      overlay.innerHTML = `<div class="ios-glass rounded-3xl p-6 text-center space-y-3 w-full max-w-xs" style="animation:award-in .35s cubic-bezier(.3,1.4,.4,1)">
+        <div class="flex justify-center py-1">${framedAvatar(avatarSrc(rec && rec.avatar), frame, frame ? 110 : 88)}</div>
+        <div class="text-lg font-extrabold text-slate-900" data-f="name"></div>
+        <div><span class="px-3 py-1 rounded-full bg-blue-100 text-blue-700 text-[11px] font-bold" data-f="role"></span></div>
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <div class="rounded-2xl bg-white/70 p-3"><div class="text-xl font-extrabold text-slate-900">${st.posts}</div><div class="text-[11px] text-slate-600">Posts</div></div>
+          <div class="rounded-2xl bg-white/70 p-3"><div class="text-xl font-extrabold text-rose-600">${st.hearts}</div><div class="text-[11px] text-slate-600">Hearts received</div></div>
+        </div>
+        <button type="button" class="px-5 py-2 rounded-2xl bg-slate-200 text-slate-800 text-xs font-bold" data-f="close">Close</button>
+      </div>`;
+      overlay.querySelector('[data-f="name"]').textContent = name;
+      overlay.querySelector('[data-f="role"]').textContent = role;
+      overlay.querySelector('[data-f="close"]').onclick = () => overlay.remove();
+      overlay.onclick = e => { if (e.target === overlay) overlay.remove(); };
+      document.body.append(overlay);
+    };
+
+    function userRec(authorId, authorText) {
+      return (usersState.users || []).find(u => u.id === authorId) || (usersState.users || []).find(u => String(authorText || '').startsWith(u.fullName));
+    }
+
     function userAvatar(authorId, authorText) {
-      const u = (usersState.users || []).find(u => u.id === authorId) || (usersState.users || []).find(u => authorText.startsWith(u.fullName));
+      const u = userRec(authorId, authorText);
       return avatarSrc(u && u.avatar);
+    }
+
+    function postAvatar(post) {
+      const frame = userFrame(userRec(post.authorId, post.author));
+      const art = framedAvatar(userAvatar(post.authorId, post.author), frame, frame ? 46 : 36);
+      return `<button type="button" data-aid="${escapeHtml(post.authorId || '')}" data-author="${escapeHtml(post.author || '')}" onclick="openUserCard(this)" aria-label="View profile" class="shrink-0 rounded-full inline-flex">${art}</button>`;
     }
 
     function renderPosts() {
       renderChannels();
+      queueMicrotask(checkFrameAwards);
       const feed = document.getElementById('topics-feed');
       const filtered = activeChannel === 'all' ? appState.posts : appState.posts.filter(p => p.channel === activeChannel);
 
@@ -5619,7 +5853,7 @@ self.addEventListener('fetch', (event) => {
               <!-- Instagram-style Post Header -->
               <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2.5 min-w-0">
-                  <img src="${userAvatar(post.authorId, post.author)}" alt="" class="w-9 h-9 rounded-full object-cover shrink-0 shadow-2xs" />
+                  ${postAvatar(post)}
                   <div class="min-w-0">
                     <div class="flex flex-wrap items-center gap-1.5">
                       <span class="text-xs sm:text-sm font-extrabold text-slate-900 truncate">${escapeHtml(post.author)}</span>
@@ -5693,7 +5927,7 @@ self.addEventListener('fetch', (event) => {
     }
 
     // Initial Render & Vercel Blob Cloud Sync Handshake
-    renderQuiz();
+    renderMockTest();
     applyAuthUI();
     (async () => {
       await pullUsersFromBlob(false);
