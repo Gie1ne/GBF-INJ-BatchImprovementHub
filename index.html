@@ -228,12 +228,24 @@ body:not(.is-developer) #sync-status-badge, body:not(.is-developer) #sync-now-bt
 .av-frame::before { inset: 0; z-index: 1; animation: frame-spin 6s linear infinite; }
 .av-frame::after { inset: calc(var(--s) * -.1); z-index: 0; filter: blur(calc(var(--s) * .09)); animation: frame-pulse 2.4s ease-in-out infinite; }
 .av-frame .sp { position: absolute; inset: -14%; z-index: 3; pointer-events: none; border-radius: 50%; background: radial-gradient(circle at 12% 30%, #fff 0 5%, transparent 6%), radial-gradient(circle at 88% 22%, #fff 0 4%, transparent 5%), radial-gradient(circle at 82% 86%, #fff 0 5%, transparent 6%), radial-gradient(circle at 16% 84%, #fff 0 3.500%, transparent 4.500%); animation: frame-twinkle 1.6s ease-in-out infinite; }
-.av-frame.f1::before { background: conic-gradient(#8d5524, #e0a96d, #8d5524, #e0a96d, #8d5524); }
-.av-frame.f1::after { background: rgba(205,127,50,.55); }
-.av-frame.f2::before { background: conic-gradient(#8e9aa6, #ffffff, #8e9aa6, #e8eef5, #8e9aa6); animation-duration: 4s; }
-.av-frame.f2::after { background: rgba(186,214,255,.7); }
-.av-frame.f3::before { background: conic-gradient(#b8860b, #ffe27a, #fff6c2, #ffd700, #b8860b); animation-duration: 3s; }
-.av-frame.f3::after { background: rgba(255,200,0,.75); animation-duration: 1.8s; }
+/* Ornate aura frames: Bronze Ember, Silver Moon, Golden Solar */
+.av-frame.f1 > img, .av-frame.f2 > img, .av-frame.f3 > img { inset: calc(var(--s) * .18); width: calc(100% - var(--s) * .36); height: calc(100% - var(--s) * .36); box-shadow: 0 0 calc(var(--s) * .05) rgba(255,255,255,.65); }
+.av-frame.f1::before { inset: calc(var(--s) * .035); background: radial-gradient(circle, #1a0d05 50%, #3b1c08 72%, #120802 100%); animation: none; box-shadow: inset 0 0 calc(var(--s) * .09) rgba(255,122,26,.75), 0 0 calc(var(--s) * .07) rgba(205,127,50,.65); }
+.av-frame.f1::after { inset: calc(var(--s) * -.09); background: conic-gradient(#7c2d12, #f59e0b, #ffedd5, #ea580c, #451a03, #fbbf24, #7c2d12); opacity: .72; animation: frame-spin 7s linear infinite, frame-pulse 2.6s ease-in-out infinite; }
+.av-frame.f2::before { inset: calc(var(--s) * .035); background: radial-gradient(circle, #071426 50%, #102a4c 72%, #040b18 100%); animation: none; box-shadow: inset 0 0 calc(var(--s) * .09) rgba(125,211,252,.8), 0 0 calc(var(--s) * .07) rgba(186,214,255,.7); }
+.av-frame.f2::after { inset: calc(var(--s) * -.09); background: conic-gradient(#334155, #e0f2fe, #ffffff, #60a5fa, #1e3a8a, #bae6fd, #334155); opacity: .72; animation: frame-spin 6s linear infinite reverse, frame-pulse 2.3s ease-in-out infinite; }
+.av-frame.f3::before { inset: calc(var(--s) * .035); background: radial-gradient(circle, #1c1202 50%, #4a2d03 72%, #120a01 100%); animation: none; box-shadow: inset 0 0 calc(var(--s) * .1) rgba(255,204,0,.85), 0 0 calc(var(--s) * .09) rgba(255,200,0,.8); }
+.av-frame.f3::after { inset: calc(var(--s) * -.1); background: conic-gradient(#92400e, #facc15, #fff7cc, #f59e0b, #78350f, #fde68a, #92400e); opacity: .8; animation: frame-spin 5s linear infinite, frame-pulse 1.9s ease-in-out infinite; }
+.av-frame.f1 .sp, .av-frame.f2 .sp, .av-frame.f3 .sp { inset: -6%; }
+.av-frame .metal { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 4; overflow: visible; pointer-events: none; }
+.av-frame.f1 .metal { filter: drop-shadow(0 0 calc(var(--s) * .025) rgba(249,115,22,.9)); }
+.av-frame.f2 .metal { filter: drop-shadow(0 0 calc(var(--s) * .025) rgba(125,211,252,.95)); }
+.av-frame.f3 .metal { filter: drop-shadow(0 0 calc(var(--s) * .03) rgba(250,204,21,.95)); }
+.av-frame .metal .orbit { transform-origin: 50px 50px; animation: frame-spin 14s linear infinite; }
+.av-frame .metal .orbit-rev { transform-origin: 50px 50px; animation: frame-spin 20s linear infinite reverse; }
+.av-frame .metal .gem { transform-box: fill-box; transform-origin: center; animation: frame-twinkle 1.9s ease-in-out infinite; }
+.av-frame .metal .ray { transform-origin: 50px 50px; animation: frame-pulse 2.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .av-frame .metal .orbit, .av-frame .metal .orbit-rev, .av-frame .metal .gem, .av-frame .metal .ray { animation: none !important; } }
 .av-frame.f4 > img { inset: calc(var(--s) * .17); width: calc(100% - var(--s) * .34); height: calc(100% - var(--s) * .34); }
 .av-frame.f4::before { inset: calc(var(--s) * .03); background: radial-gradient(circle, #0b1220 52%, #14234a 100%); animation: none; }
 .av-frame.f4::after { inset: calc(var(--s) * -.06); background: conic-gradient(#34ffa8, #29d3ff, #a78bfa, #ff7ad9, #ffe66d, #34ffa8); opacity: .7; animation: frame-spin 7s linear infinite, frame-pulse 3s ease-in-out infinite; }
@@ -3460,9 +3472,9 @@ self.addEventListener('fetch', (event) => {
     // PROFILE FRAME AWARDS
     // =========================================================
     const FRAME_TIERS = [
-      { tier: 1, name: 'Bronze Glow', posts: 50, hearts: 100 },
-      { tier: 2, name: 'Silver Shine', posts: 150, hearts: 250 },
-      { tier: 3, name: 'Golden Aura', posts: 300, hearts: 500 },
+      { tier: 1, name: 'Bronze Ember Aura', posts: 50, hearts: 100 },
+      { tier: 2, name: 'Silver Moon Aura', posts: 150, hearts: 250 },
+      { tier: 3, name: 'Golden Solar Aura', posts: 300, hearts: 500 },
       { tier: 4, name: 'Aurora Spectrum', posts: 600, hearts: 1000 },
       { tier: 5, name: 'Galaxy Legend', posts: 1200, hearts: 2000 }
     ];
@@ -3491,6 +3503,40 @@ self.addEventListener('fetch', (event) => {
     function userFrame(u) {
       return u && u.frame && canUseFrame(u, u.frame) ? u.frame : 0;
     }
+
+
+    // Ornate metallic aura frames for Bronze, Silver, and Gold tiers
+    const METAL_FRAME_SVG = tier => {
+      const palettes = {
+        1: { id: 'brz', light: '#ffedd5', mid: '#d97706', deep: '#7c2d12', gem: '#fb923c', gemCore: '#fff7ed' },
+        2: { id: 'slv2', light: '#ffffff', mid: '#93c5fd', deep: '#334155', gem: '#38bdf8', gemCore: '#f0f9ff' },
+        3: { id: 'gld2', light: '#fff7cc', mid: '#facc15', deep: '#92400e', gem: '#f59e0b', gemCore: '#fffbeb' }
+      };
+      const c = palettes[tier];
+      const rot = (a, inner) => `<g transform="rotate(${a} 50 50)">${inner}</g>`;
+      const at = n => Array.from({ length: n }, (_, i) => i * 360 / n);
+      const petal = `<path d="M50 1.5c3.8 3.4 3.8 8.4 0 12.5-3.8-4.1-3.8-9.1 0-12.5z" fill="url(#${c.id})" stroke="${c.light}" stroke-width=".45"/>`;
+      const curl = `<path d="M63 3.2c7.5-1.2 11.2 3.8 8.5 8.2-2.4 3.9-7.8 2.4-6.7-1.3" fill="none" stroke="url(#${c.id})" stroke-width="1.25" stroke-linecap="round"/>`;
+      const diamond = (delay, big = false) => `<g class="gem" style="animation-delay:${delay}s"><path d="M50 ${big ? -3.5 : .5}l${big ? 4.4 : 3} ${big ? 6.5 : 4.5}l-${big ? 4.4 : 3} ${big ? 6.5 : 4.5}l-${big ? 4.4 : 3}-${big ? 6.5 : 4.5}z" fill="${c.gem}" stroke="${c.light}" stroke-width=".65"/><circle cx="50" cy="${big ? 3 : 5}" r="${big ? 1.35 : .95}" fill="${c.gemCore}"/></g>`;
+      const star = delay => `<path class="gem" style="animation-delay:${delay}s" d="M50 .5l1.25 4.4 4.4 1.25-4.4 1.25L50 11.8l-1.25-4.4-4.4-1.25 4.4-1.25z" fill="${c.light}"/>`;
+      const rays = tier === 3
+        ? `<g class="ray">${at(12).map(a => rot(a, `<path d="M50 -5l1.5 7h-3z" fill="${c.mid}" opacity=".9"/>`)).join('')}</g>`
+        : tier === 2
+          ? `<g class="ray">${at(8).map(a => rot(a + 22.5, `<path d="M50 -2.5l1 5h-2z" fill="${c.light}" opacity=".85"/>`)).join('')}</g>`
+          : `<g class="ray">${at(8).map(a => rot(a, `<path d="M50 -3.5c2.2 2.8 2.2 5.5 0 8-2.2-2.5-2.2-5.2 0-8z" fill="${c.gem}" opacity=".9"/>`)).join('')}</g>`;
+      return `<svg class="metal" viewBox="0 0 100 100"><defs><linearGradient id="${c.id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c.light}"/><stop offset=".48" stop-color="${c.mid}"/><stop offset="1" stop-color="${c.deep}"/></linearGradient></defs>`
+        + rays
+        + `<circle cx="50" cy="50" r="48.2" fill="none" stroke="url(#${c.id})" stroke-width="2.1"/>`
+        + `<circle cx="50" cy="50" r="45.2" fill="none" stroke="url(#${c.id})" stroke-width=".8"/>`
+        + `<g class="orbit"><circle cx="50" cy="50" r="46.7" fill="none" stroke="${c.light}" stroke-width="1.45" stroke-dasharray="0.1 4.15" stroke-linecap="round"/></g>`
+        + `<g class="orbit-rev"><circle cx="50" cy="50" r="43.6" fill="none" stroke="${c.mid}" stroke-width="1" stroke-dasharray="5 3.2" stroke-linecap="round" opacity=".9"/></g>`
+        + at(8).map(a => rot(a + 22.5, petal)).join('')
+        + at(4).map(a => rot(a, curl)).join('')
+        + at(4).map(a => rot(a + 90, '<g transform="translate(100 0) scale(-1 1)">' + curl + '</g>')).join('')
+        + at(4).map((a, i) => rot(a, diamond(i * .28, true))).join('')
+        + at(4).map((a, i) => rot(a + 45, star(.14 + i * .28))).join('')
+        + '</svg>';
+    };
 
     // Ornate gold filigree for the Galaxy Legend frame
     const GOLD_FRAME_SVG = (() => {
@@ -3539,9 +3585,9 @@ self.addEventListener('fetch', (event) => {
 
     function framedAvatar(src, frame, px) {
       if (!frame) return `<img src="${src}" alt="" class="rounded-full object-cover shrink-0" style="width:${px}px;height:${px}px" />`;
-      const size = frame >= 4 ? Math.round(px * 1.2) : px;
-      const extra = frame === 5 ? '<i class="cy"></i>' + GOLD_FRAME_SVG : frame === 4 ? AURORA_FRAME_SVG : '';
-      const sparkle = frame >= 3 ? '<i class="sp"></i>' : '';
+      const size = frame >= 4 ? Math.round(px * 1.2) : Math.round(px * 1.18);
+      const extra = frame === 5 ? '<i class="cy"></i>' + GOLD_FRAME_SVG : frame === 4 ? AURORA_FRAME_SVG : METAL_FRAME_SVG(frame);
+      const sparkle = '<i class="sp"></i>';
       return `<span class="av-frame f${frame}" style="--s:${size}px">${sparkle}${extra}<img src="${src}" alt="" /></span>`;
     }
 
