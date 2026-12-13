@@ -1,9 +1,9 @@
 {
   "name": "gbfttc-batch36-37-hub",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "type": "module",
   "dependencies": {
-    "@vercel/blob": "^2.0.0"
+    "@neondatabase/serverless": "^1.2.2"
   }
 }
