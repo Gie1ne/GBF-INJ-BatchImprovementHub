@@ -787,7 +787,59 @@ body:not(.is-developer) #sync-status-badge, body:not(.is-developer) #sync-now-bt
             <button type="button" onclick="editMockTopic('delete')" class="px-3 py-1.5 rounded-full bg-red-600 text-white text-xs font-bold">Delete selected</button>
           </div>
 
-          <div id="mock-ai-area" class="min-h-[160px] rounded-2xl border border-dashed border-slate-300"></div>
+          
+          <div id="mock-ai-area" class="space-y-4">
+            <div id="ai-mock-generator" class="hidden rounded-3xl border border-blue-200/80 bg-gradient-to-br from-blue-50/90 via-white/85 to-emerald-50/80 p-4 sm:p-5 space-y-4">
+              <div class="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <span class="px-2.5 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-extrabold uppercase">Acad Head & Above</span>
+                  <h4 class="text-sm sm:text-base font-extrabold text-slate-900 mt-2">AI Mock Test Generator</h4>
+                  <p class="text-[11px] sm:text-xs text-slate-600 mt-0.5">Upload a specific topic in PDF or Word, choose the subject, exam type, and number of items, then let AI draft the Thursday mock test.</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-full bg-white/85 border border-blue-100 text-[10px] font-extrabold text-blue-700">PDF / DOCX</span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                <label class="block text-[11px] font-extrabold uppercase tracking-wide text-slate-600">Subject *
+                  <select id="ai-mock-subject" class="mt-1 block w-full rounded-2xl border border-slate-200 px-3 py-2 text-xs font-semibold bg-white text-slate-900 focus:outline-none focus:border-blue-500"></select>
+                </label>
+                <label class="block text-[11px] font-extrabold uppercase tracking-wide text-slate-600">Exam Type *
+                  <select id="ai-mock-exam-type" class="mt-1 block w-full rounded-2xl border border-slate-200 px-3 py-2 text-xs font-semibold bg-white text-slate-900 focus:outline-none focus:border-blue-500">
+                    <option value="multiple-choice">Multiple Choice</option>
+                    <option value="true-or-false">True or False</option>
+                    <option value="identification">Identification</option>
+                    <option value="enumeration">Enumeration</option>
+                    <option value="problem-solving">Problem Solving / Computation</option>
+                    <option value="mixed">Mixed Exam</option>
+                  </select>
+                </label>
+                <label class="block text-[11px] font-extrabold uppercase tracking-wide text-slate-600">How Many Items *
+                  <input id="ai-mock-item-count" type="number" min="5" max="50" step="1" value="20" class="mt-1 block w-full rounded-2xl border border-slate-200 px-3 py-2 text-xs font-semibold bg-white text-slate-900 focus:outline-none focus:border-blue-500" />
+                </label>
+                <label class="block text-[11px] font-extrabold uppercase tracking-wide text-slate-600">Topic Title
+                  <input id="ai-mock-topic" type="text" maxlength="120" placeholder="e.g., 5/2 DCV Port Numbering" class="mt-1 block w-full rounded-2xl border border-slate-200 px-3 py-2 text-xs font-semibold bg-white text-slate-900 focus:outline-none focus:border-blue-500" />
+                </label>
+              </div>
+
+              <label for="ai-mock-file" class="cursor-pointer rounded-3xl border-2 border-dashed border-blue-300 bg-white/75 hover:bg-blue-50/80 px-4 py-5 text-center transition block">
+                <svg class="w-8 h-8 mx-auto text-blue-600" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.5L14.5 5H7a2 2 0 00-2 2v12a2 2 0 002 2z"/><path stroke-linecap="round" stroke-linejoin="round" d="M14 5v5h5M12 17v-6m0 0l-2 2m2-2l2 2"/></svg>
+                <span id="ai-mock-file-label" class="block mt-2 text-xs font-extrabold text-blue-700">Choose PDF or Word file</span>
+                <span class="block mt-1 text-[11px] text-slate-500">Supported: PDF, DOCX, TXT • Max 15 MB • Text is extracted in the browser before AI generation</span>
+                <input id="ai-mock-file" type="file" accept=".pdf,.docx,.doc,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/msword,text/plain" class="hidden" onchange="handleAiMockFileSelect(event)" />
+              </label>
+
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <p id="ai-mock-status" class="text-[11px] font-semibold text-slate-500">Choose a file to begin. Scanned/image-only PDFs need OCR first.</p>
+                <button type="button" id="ai-mock-generate-btn" onclick="generateAiMockTest()" class="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-blue-600 to-emerald-600 hover:opacity-95 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-extrabold shadow-xs">Generate Mock Test with AI</button>
+              </div>
+            </div>
+
+            <div id="ai-mock-restricted-note" class="hidden rounded-2xl border border-slate-200 bg-slate-50/80 px-4 py-3 text-[11px] font-semibold text-slate-500">AI mock test generation is available to Acad Head, Admin (Teacher), and Developer roles. Published mock tests below are open for everyone to answer.</div>
+
+            <div id="ai-mock-preview" class="hidden"></div>
+            <div id="ai-mock-published"></div>
+          </div>
+
         </div>
       </section>
 
@@ -2037,16 +2089,379 @@ self.addEventListener('fetch', (event) => {
     const DEFAULT_MOCK_TOPICS = ['Symbols & Wiring', 'Pneumatics & Hydraulics', 'Sensors & PLC'];
     const getMockTopics = () => (Array.isArray(appState.mockTopics) && appState.mockTopics.length ? appState.mockTopics : DEFAULT_MOCK_TOPICS);
 
+    let pendingAiMockTest = null;
+    let aiMockSubmitted = false;
+
     function renderMockTest() {
       const topics = getMockTopics();
       const select = document.getElementById('mock-topic-select');
+      if (!select) return;
       const keep = select.value || appState.mockSubject;
       select.replaceChildren(...topics.map(t => new Option(t, t)));
       if (topics.includes(keep)) select.value = keep;
       document.getElementById('mock-subject-label').textContent = topics.includes(appState.mockSubject) ? appState.mockSubject : 'Not chosen yet';
       document.getElementById('mock-subject-picker').classList.toggle('hidden', !isAdminOrSuper());
       document.getElementById('mock-topic-editor').classList.toggle('hidden', !isSuperAdmin());
+
+      const aiSubject = document.getElementById('ai-mock-subject');
+      if (aiSubject) {
+        const keepAiSubject = aiSubject.value || appState.mockSubject;
+        aiSubject.replaceChildren(...topics.map(t => new Option(t, t)));
+        if (topics.includes(keepAiSubject)) aiSubject.value = keepAiSubject;
+      }
+      const generator = document.getElementById('ai-mock-generator');
+      const restrictedNote = document.getElementById('ai-mock-restricted-note');
+      if (generator) generator.classList.toggle('hidden', !isAdminOrSuper());
+      if (restrictedNote) restrictedNote.classList.toggle('hidden', !!isAdminOrSuper());
+      renderPublishedMockTest();
     }
+
+    function formatExamType(type) {
+      return {
+        'multiple-choice': 'Multiple Choice',
+        'true-or-false': 'True or False',
+        'identification': 'Identification',
+        'enumeration': 'Enumeration',
+        'problem-solving': 'Problem Solving / Computation',
+        'mixed': 'Mixed Exam'
+      }[type] || type || 'Mock Test';
+    }
+
+    function loadExternalScript(src) {
+      return new Promise((resolve, reject) => {
+        if ([...document.scripts].some(s => s.src === src)) return resolve();
+        const script = document.createElement('script');
+        script.src = src;
+        script.onload = resolve;
+        script.onerror = () => reject(new Error('Could not load the file reader. Check your internet connection.'));
+        document.head.appendChild(script);
+      });
+    }
+
+    window.handleAiMockFileSelect = function(event) {
+      const file = event.target.files && event.target.files[0];
+      const label = document.getElementById('ai-mock-file-label');
+      const status = document.getElementById('ai-mock-status');
+      if (!file) return;
+      if (label) label.textContent = file.name;
+      if (status) status.textContent = `${file.name} selected (${(file.size / 1024 / 1024).toFixed(2)} MB). Choose subject, exam type, and items, then generate.`;
+      const topicInput = document.getElementById('ai-mock-topic');
+      if (topicInput && !topicInput.value.trim()) {
+        topicInput.value = file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').trim();
+      }
+    };
+
+    async function extractAiMockSourceText(file) {
+      const name = file.name.toLowerCase();
+      if (file.size > 15 * 1024 * 1024) throw new Error('File is too large. Maximum size is 15 MB.');
+
+      if (name.endsWith('.txt')) return await file.text();
+
+      if (name.endsWith('.doc')) {
+        throw new Error('Old .doc files are not supported by the browser reader. Please save it as .docx first.');
+      }
+
+      if (name.endsWith('.docx')) {
+        await loadExternalScript('https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js');
+        const result = await window.mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() });
+        return result.value || '';
+      }
+
+      if (name.endsWith('.pdf')) {
+        await loadExternalScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        const pdf = await window.pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+        const pages = [];
+        for (let pageNo = 1; pageNo <= pdf.numPages; pageNo++) {
+          const page = await pdf.getPage(pageNo);
+          const content = await page.getTextContent();
+          pages.push(content.items.map(item => item.str).join(' '));
+        }
+        return pages.join('\n\n');
+      }
+
+      throw new Error('Please upload a PDF, DOCX, or TXT file.');
+    }
+
+    window.generateAiMockTest = async function() {
+      if (!isAdminOrSuper()) {
+        showToast('Only Acad Head, Admin (Teacher), or Developer can generate AI mock tests.', 'error');
+        return;
+      }
+      const subject = document.getElementById('ai-mock-subject').value;
+      const examType = document.getElementById('ai-mock-exam-type').value;
+      const itemCount = Number(document.getElementById('ai-mock-item-count').value);
+      const topic = document.getElementById('ai-mock-topic').value.trim();
+      const file = document.getElementById('ai-mock-file').files[0];
+      const status = document.getElementById('ai-mock-status');
+      const button = document.getElementById('ai-mock-generate-btn');
+
+      if (!subject) return showToast('Choose a subject first.', 'error');
+      if (!examType) return showToast('Choose an exam type first.', 'error');
+      if (!Number.isInteger(itemCount) || itemCount < 5 || itemCount > 50) return showToast('Items must be from 5 to 50.', 'error');
+      if (!file) return showToast('Upload a PDF or Word file first.', 'error');
+      if (!navigator.onLine) return showToast('AI generation needs internet connection.', 'error');
+
+      button.disabled = true;
+      button.textContent = 'Reading file...';
+      try {
+        status.textContent = 'Extracting text from your file...';
+        const sourceText = (await extractAiMockSourceText(file)).replace(/\s+/g, ' ').trim();
+        if (sourceText.length < 300) {
+          throw new Error('Not enough readable text found. If this is a scanned PDF/image, run OCR first or upload a text-based PDF/DOCX.');
+        }
+
+        button.textContent = 'AI is making the test...';
+        status.textContent = `AI is creating ${itemCount} ${formatExamType(examType)} items for ${subject}...`;
+        const res = await fetch('/api/ai-mock-test', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            subject,
+            topic: topic || file.name.replace(/\.[^.]+$/, ''),
+            examType,
+            itemCount,
+            sourceFileName: file.name,
+            sourceText: sourceText.slice(0, 60000),
+            requestedBy: {
+              id: currentUser.id,
+              name: currentUser.fullName,
+              role: currentUser.role
+            }
+          })
+        });
+        const result = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(result.error || `AI request failed (HTTP ${res.status}).`);
+        if (!result.test || !Array.isArray(result.test.questions)) throw new Error('AI returned an invalid mock test. Please generate again.');
+
+        pendingAiMockTest = {
+          ...result.test,
+          id: `mock-${Date.now()}`,
+          subject,
+          topic: result.test.topic || topic || file.name,
+          examType,
+          itemCount: result.test.questions.length,
+          sourceFileName: file.name,
+          createdAt: Date.now(),
+          createdBy: `${currentUser.fullName} (${formatRoleLabel(currentUser.role)})`
+        };
+        renderAiMockPreview();
+        status.textContent = 'Draft ready. Review the questions and answer key below, then publish it for the batch.';
+        showToast('AI mock test draft generated!');
+      } catch (err) {
+        status.textContent = err.message || 'AI generation failed.';
+        showToast(err.message || 'AI generation failed.', 'error');
+      } finally {
+        button.disabled = false;
+        button.textContent = 'Generate Mock Test with AI';
+      }
+    };
+
+    function mockQuestionAnswerText(question) {
+      if (Array.isArray(question.answer)) return question.answer.join('; ');
+      return String(question.answer ?? '');
+    }
+
+    function renderMockQuestion(question, index, mode) {
+      const choices = Array.isArray(question.choices) ? question.choices : [];
+      const isChoice = question.type === 'multiple-choice' || question.type === 'true-or-false';
+      const inputHtml = mode === 'preview'
+        ? (choices.length ? `<ul class="mt-2 space-y-1 text-xs text-slate-600">${choices.map((choice, i) => `<li><strong>${String.fromCharCode(65 + i)}.</strong> ${escapeHtml(choice)}</li>`).join('')}</ul>` : '')
+        : isChoice
+          ? `<div class="mt-2 space-y-1.5">${(choices.length ? choices : ['True', 'False']).map((choice, i) => `
+              <label class="flex items-start gap-2 rounded-xl border border-slate-200 bg-white/80 px-3 py-2 text-xs font-semibold text-slate-700 cursor-pointer hover:border-blue-300">
+                <input type="radio" name="mock-q-${index}" value="${escapeHtml(choice)}" class="mt-0.5" />
+                <span><strong>${String.fromCharCode(65 + i)}.</strong> ${escapeHtml(choice)}</span>
+              </label>`).join('')}</div>`
+          : question.type === 'enumeration'
+            ? `<textarea name="mock-q-${index}" rows="3" placeholder="Write one answer per line" class="mt-2 block w-full rounded-2xl border border-slate-200 px-3 py-2 text-xs bg-white text-slate-900 focus:outline-none focus:border-blue-500"></textarea>`
+            : `<input name="mock-q-${index}" type="text" placeholder="Your answer" class="mt-2 block w-full rounded-2xl border border-slate-200 px-3 py-2 text-xs bg-white text-slate-900 focus:outline-none focus:border-blue-500" />`;
+
+      return `
+        <article class="rounded-2xl border border-slate-200/80 bg-white/80 p-3.5 sm:p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-[10px] font-extrabold uppercase tracking-wide text-blue-700">Item ${index + 1} • ${escapeHtml(formatExamType(question.type))}</span>
+            <span class="text-[10px] font-bold text-slate-400">${Number(question.points || 1)} pt</span>
+          </div>
+          <p class="mt-1.5 text-xs sm:text-sm font-bold text-slate-900 leading-relaxed">${escapeHtml(question.question)}</p>
+          ${inputHtml}
+          ${mode === 'preview' ? `
+            <div class="mt-3 rounded-xl bg-emerald-50 border border-emerald-100 px-3 py-2 text-[11px] text-emerald-900">
+              <strong>Answer:</strong> ${escapeHtml(mockQuestionAnswerText(question))}
+              ${question.explanation ? `<div class="mt-1 text-emerald-800"><strong>Explanation:</strong> ${escapeHtml(question.explanation)}</div>` : ''}
+            </div>` : `<div id="mock-result-${index}" class="hidden mt-3 rounded-xl px-3 py-2 text-[11px]"></div>`}
+        </article>`;
+    }
+
+    function renderAiMockPreview() {
+      const box = document.getElementById('ai-mock-preview');
+      if (!box || !pendingAiMockTest) return;
+      box.classList.remove('hidden');
+      box.innerHTML = `
+        <div class="rounded-3xl border border-amber-200 bg-amber-50/70 p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <span class="px-2.5 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-extrabold uppercase">Draft Preview</span>
+              <h4 class="text-sm sm:text-base font-extrabold text-slate-900 mt-2">${escapeHtml(pendingAiMockTest.title || 'Thursday Mock Test')}</h4>
+              <p class="text-[11px] text-slate-600 mt-0.5">${escapeHtml(pendingAiMockTest.subject)} • ${escapeHtml(pendingAiMockTest.topic)} • ${escapeHtml(formatExamType(pendingAiMockTest.examType))} • ${pendingAiMockTest.questions.length} items</p>
+              <p class="text-[11px] text-slate-500">Source: ${escapeHtml(pendingAiMockTest.sourceFileName)} • Generated by ${escapeHtml(pendingAiMockTest.createdBy)}</p>
+            </div>
+          </div>
+          <div class="space-y-2.5">${pendingAiMockTest.questions.map((q, i) => renderMockQuestion(q, i, 'preview')).join('')}</div>
+          <div class="flex flex-wrap justify-end gap-2">
+            <button type="button" onclick="discardAiMockDraft()" class="px-4 py-2 rounded-2xl bg-white border border-slate-200 text-slate-700 text-xs font-extrabold">Discard Draft</button>
+            <button type="button" onclick="generateAiMockTest()" class="px-4 py-2 rounded-2xl bg-slate-800 text-white text-xs font-extrabold">Regenerate</button>
+            <button type="button" onclick="publishAiMockTest()" class="px-5 py-2 rounded-2xl bg-gradient-to-r from-blue-600 to-emerald-600 text-white text-xs font-extrabold">Publish Thursday Mock Test</button>
+          </div>
+        </div>`;
+      box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    window.discardAiMockDraft = function() {
+      pendingAiMockTest = null;
+      const box = document.getElementById('ai-mock-preview');
+      if (box) { box.classList.add('hidden'); box.innerHTML = ''; }
+      showToast('AI mock test draft discarded.');
+    };
+
+    window.publishAiMockTest = function() {
+      if (!isAdminOrSuper() || !pendingAiMockTest) return;
+      if (!Array.isArray(appState.mockTests)) appState.mockTests = [];
+      appState.mockTests = [pendingAiMockTest, ...appState.mockTests.filter(t => t.id !== pendingAiMockTest.id)].slice(0, 20);
+      appState.activeMockTestId = pendingAiMockTest.id;
+      appState.mockSubject = pendingAiMockTest.subject;
+      pendingAiMockTest = null;
+      aiMockSubmitted = false;
+      saveState();
+      renderMockTest();
+      const preview = document.getElementById('ai-mock-preview');
+      if (preview) { preview.classList.add('hidden'); preview.innerHTML = ''; }
+      showToast('Thursday mock test published and syncing to the batch!');
+    };
+
+    function getActiveMockTest() {
+      const tests = Array.isArray(appState.mockTests) ? appState.mockTests : [];
+      return tests.find(t => t.id === appState.activeMockTestId) || tests[0] || null;
+    }
+
+    function renderPublishedMockTest() {
+      const box = document.getElementById('ai-mock-published');
+      if (!box) return;
+      const test = getActiveMockTest();
+      if (!test) {
+        box.innerHTML = `
+          <div class="rounded-3xl border border-dashed border-slate-300 bg-white/60 px-4 py-8 text-center">
+            <p class="text-sm font-extrabold text-slate-700">No published Thursday mock test yet</p>
+            <p class="text-[11px] text-slate-500 mt-1">An Acad Head or above can upload a PDF/Word topic above and generate one with AI.</p>
+          </div>`;
+        return;
+      }
+      const created = test.createdAt ? new Date(test.createdAt).toLocaleString() : '';
+      box.innerHTML = `
+        <div class="rounded-3xl border border-slate-200/80 bg-white/70 p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-start justify-between gap-2 border-b border-slate-200/70 pb-3">
+            <div>
+              <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold uppercase">Published Mock Test</span>
+              <h4 class="text-sm sm:text-base font-extrabold text-slate-900 mt-2">${escapeHtml(test.title || 'Thursday Mock Test')}</h4>
+              <p class="text-[11px] text-slate-600 mt-0.5">${escapeHtml(test.subject || '')} • ${escapeHtml(test.topic || '')} • ${escapeHtml(formatExamType(test.examType))} • ${test.questions.length} items</p>
+              <p class="text-[11px] text-slate-500">Source: ${escapeHtml(test.sourceFileName || 'Uploaded topic')} • By ${escapeHtml(test.createdBy || 'Acad Head')}${created ? ` • ${escapeHtml(created)}` : ''}</p>
+            </div>
+            ${isAdminOrSuper() ? `<button type="button" onclick="deletePublishedMockTest('${test.id}')" class="px-3 py-1.5 rounded-full bg-red-50 border border-red-100 text-red-700 text-[11px] font-extrabold">Delete</button>` : ''}
+          </div>
+          <form id="ai-mock-answer-form" class="space-y-2.5" onsubmit="submitAiMockTest(event)">
+            ${test.questions.map((q, i) => renderMockQuestion(q, i, 'answer')).join('')}
+            <div id="ai-mock-score" class="hidden rounded-2xl px-4 py-3 text-sm font-extrabold"></div>
+            <div class="flex flex-wrap justify-end gap-2 pt-1">
+              <button type="button" onclick="resetAiMockAnswers()" class="px-4 py-2 rounded-2xl bg-white border border-slate-200 text-slate-700 text-xs font-extrabold">Reset Answers</button>
+              <button type="submit" class="px-5 py-2 rounded-2xl bg-gradient-to-r from-blue-600 to-emerald-600 text-white text-xs font-extrabold">Submit Mock Test</button>
+            </div>
+          </form>
+        </div>`;
+    }
+
+    window.deletePublishedMockTest = function(id) {
+      if (!isAdminOrSuper()) return;
+      if (!confirm('Delete this published mock test?')) return;
+      appState.mockTests = (appState.mockTests || []).filter(t => t.id !== id);
+      if (appState.activeMockTestId === id) appState.activeMockTestId = appState.mockTests[0]?.id || '';
+      aiMockSubmitted = false;
+      saveState();
+      renderMockTest();
+      showToast('Published mock test deleted.');
+    };
+
+    window.resetAiMockAnswers = function() {
+      aiMockSubmitted = false;
+      renderPublishedMockTest();
+    };
+
+    function normalizeMockAnswer(value) {
+      return String(value ?? '')
+        .toLowerCase()
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9.+\-/ ]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function mockAnswerMatches(userAnswer, question) {
+      const accepted = [question.answer, ...(Array.isArray(question.acceptableAnswers) ? question.acceptableAnswers : [])]
+        .flatMap(v => Array.isArray(v) ? v : [v])
+        .map(normalizeMockAnswer)
+        .filter(Boolean);
+      const user = normalizeMockAnswer(userAnswer);
+      if (!user) return 0;
+
+      if (question.type === 'enumeration') {
+        const expected = accepted.flatMap(v => v.split(/[;\n]/).map(x => x.trim()).filter(Boolean));
+        const given = userAnswer.split(/[\n,;]+/).map(normalizeMockAnswer).filter(Boolean);
+        if (!expected.length) return 0;
+        const matched = expected.filter(exp => given.some(g => g === exp || g.includes(exp) || exp.includes(g))).length;
+        return matched / expected.length;
+      }
+
+      const userNumber = Number(String(userAnswer).replace(/[^0-9.+-]/g, ''));
+      for (const expected of accepted) {
+        if (user === expected || user.includes(expected) || expected.includes(user)) return 1;
+        const expectedNumber = Number(String(expected).replace(/[^0-9.+-]/g, ''));
+        if (Number.isFinite(userNumber) && Number.isFinite(expectedNumber) && expectedNumber !== 0) {
+          if (Math.abs(userNumber - expectedNumber) / Math.abs(expectedNumber) <= 0.01) return 1;
+        }
+      }
+      return 0;
+    }
+
+    window.submitAiMockTest = function(event) {
+      event.preventDefault();
+      const test = getActiveMockTest();
+      if (!test) return;
+      let score = 0;
+      let total = 0;
+      test.questions.forEach((question, index) => {
+        const points = Number(question.points || 1);
+        total += points;
+        const field = document.querySelector(`[name="mock-q-${index}"]:checked`) || document.querySelector(`[name="mock-q-${index}"]`);
+        const userAnswer = field ? field.value : '';
+        const ratio = mockAnswerMatches(userAnswer, question);
+        const earned = points * ratio;
+        score += earned;
+        const result = document.getElementById(`mock-result-${index}`);
+        if (result) {
+          const correct = ratio >= 0.999;
+          const partial = ratio > 0 && !correct;
+          result.className = `mt-3 rounded-xl px-3 py-2 text-[11px] ${correct ? 'bg-emerald-50 border border-emerald-100 text-emerald-900' : partial ? 'bg-amber-50 border border-amber-100 text-amber-900' : 'bg-red-50 border border-red-100 text-red-900'}`;
+          result.innerHTML = `<strong>${correct ? 'Correct' : partial ? 'Partially correct' : 'Not quite'} (${earned.toFixed(earned % 1 ? 1 : 0)}/${points})</strong><div class="mt-1"><strong>Correct answer:</strong> ${escapeHtml(mockQuestionAnswerText(question))}</div>${question.explanation ? `<div class="mt-1"><strong>Explanation:</strong> ${escapeHtml(question.explanation)}</div>` : ''}`;
+        }
+      });
+      aiMockSubmitted = true;
+      const scoreBox = document.getElementById('ai-mock-score');
+      if (scoreBox) {
+        const percent = total ? Math.round((score / total) * 100) : 0;
+        scoreBox.className = `rounded-2xl px-4 py-3 text-sm font-extrabold ${percent >= 75 ? 'bg-emerald-100 text-emerald-900' : percent >= 50 ? 'bg-amber-100 text-amber-900' : 'bg-red-100 text-red-900'}`;
+        scoreBox.textContent = `Score: ${score.toFixed(score % 1 ? 1 : 0)} / ${total} (${percent}%)`;
+      }
+      showToast('Mock test submitted. Review the explanations below each item.');
+    };
 
     window.setMockSubject = function() {
       if (!isAdminOrSuper()) return;
