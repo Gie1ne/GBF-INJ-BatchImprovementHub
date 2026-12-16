@@ -208,7 +208,31 @@
         border-radius: 1.25rem;
       }
     }
-  </style>
+  
+    .sim-tile{position:relative;overflow:hidden;border-radius:24px;min-height:230px;background:linear-gradient(145deg,#0f172a,#164e63);box-shadow:0 18px 40px rgba(15,23,42,.25);transform:perspective(900px) rotateX(2deg);transition:transform .25s ease,box-shadow .25s ease}
+    .sim-tile:hover{transform:perspective(900px) rotateX(0) translateY(-4px);box-shadow:0 26px 55px rgba(15,23,42,.35)}
+    .sim-preview{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;opacity:.92}
+    .sim-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(2,6,23,.72),transparent 48%,rgba(2,6,23,.78))}
+    .sim-3d-title{position:absolute;top:14px;left:16px;right:70px;z-index:2;color:#fff;font-weight:900;font-size:clamp(18px,3vw,28px);line-height:1.05;letter-spacing:.02em;text-shadow:0 1px 0 #7dd3fc,0 2px 0 #38bdf8,0 3px 0 #0284c7,0 5px 0 #075985,0 8px 18px rgba(0,0,0,.65);transform:perspective(500px) rotateX(8deg) rotateY(-5deg);transform-origin:left top}
+    .sim-meta{position:absolute;left:16px;right:16px;bottom:14px;z-index:2;color:#e0f2fe}
+    .symbol-card{position:relative}
+    .symbol-svg{width:100%;height:92px}
+
+    .tab-panel.hidden,.vault-panel.hidden{display:none!important}
+    #tab-vault{width:100%;max-width:100%}
+    #tab-vault .vault-btn{white-space:nowrap}
+
+    @media (min-width:768px){
+      aside.ios-glass-sidebar{position:sticky;top:0;height:100vh;max-height:100vh;overflow-y:auto;overflow-x:hidden;align-self:flex-start;flex-shrink:0}
+    }
+
+    .symbol-category-tile{overflow:hidden;transition:box-shadow .35s ease,transform .35s ease}
+    .symbol-category-body{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .45s cubic-bezier(.4,0,.2,1),opacity .35s ease}
+    .symbol-category-tile.open .symbol-category-body{grid-template-rows:1fr;opacity:1}
+    .symbol-category-inner{overflow:hidden;min-height:0}
+    .symbol-category-chevron{transition:transform .35s ease}
+    .symbol-category-tile.open .symbol-category-chevron{transform:rotate(180deg)}
+</style>
 <style>
 body:not(.is-developer) #sync-status-badge, body:not(.is-developer) #sync-now-btn, body:not(.is-developer) #open-sync-btn { display: none !important; }
 .float-nav { left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); padding: 6px; border-radius: 9999px; background: rgba(255,255,255,.5); -webkit-backdrop-filter: blur(26px) saturate(180%); backdrop-filter: blur(26px) saturate(180%); border: 1px solid rgba(255,255,255,.75); box-shadow: 0 10px 32px rgba(15,23,42,.16), inset 0 1px 0 rgba(255,255,255,.85); scrollbar-width: none; }
@@ -835,7 +859,8 @@ body:not(.is-developer) #sync-status-badge, body:not(.is-developer) #sync-now-bt
         <div class="ios-glass rounded-3xl p-4 flex flex-wrap items-center justify-between gap-3">
           <div class="flex flex-wrap gap-2">
             <button data-vault="files" class="vault-btn px-4 py-2 rounded-full text-xs font-bold bg-blue-600 text-white shadow-xs">Uploaded Reviewers (PDF / Word / Img)</button>
-            <button data-vault="symbols" class="vault-btn px-4 py-2 rounded-full text-xs font-semibold bg-white/75 text-slate-700 hover:bg-white">Symbols & Wiring</button>
+            <button data-vault="symbols" class="vault-btn px-4 py-2 rounded-full text-xs font-semibold bg-white/75 text-slate-700 hover:bg-white">Schematic Symbols</button>
+            <button data-vault="simulation" class="vault-btn px-4 py-2 rounded-full text-xs font-semibold bg-white/75 text-slate-700 hover:bg-white">Online Simulation</button>
             <button data-vault="quiz" class="vault-btn px-4 py-2 rounded-full text-xs font-semibold bg-white/75 text-slate-700 hover:bg-white">Thursday Mock Test</button>
           </div>
           <button onclick="window.print()" class="no-print px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold shadow-xs">
@@ -844,7 +869,7 @@ body:not(.is-developer) #sync-status-badge, body:not(.is-developer) #sync-now-bt
         </div>
 
         <!-- Acad Head & Above Reviewer File Uploader (Stored in Google Drive) -->
-        <div class="admin-only hidden ios-glass rounded-3xl p-4 sm:p-5 border-l-4 border-l-blue-600 space-y-3">
+        <div id="reviewer-uploader" class="admin-only hidden ios-glass rounded-3xl p-4 sm:p-5 border-l-4 border-l-blue-600 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <span class="px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-700 text-[10px] font-extrabold uppercase">Acad Head & Above Upload</span>
@@ -880,32 +905,33 @@ body:not(.is-developer) #sync-status-badge, body:not(.is-developer) #sync-now-bt
           </div>
         </div>
 
-        <div id="vault-panel-symbols" class="vault-panel hidden grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="ios-glass rounded-3xl p-5 space-y-3">
-            <span class="px-3 py-1 rounded-full bg-blue-100/80 text-blue-700 text-xs font-bold">Pneumatics & Hydraulics ISO Ports</span>
-            <h3 class="text-base font-bold text-slate-900">Directional Control Valve (DCV) Quick Guide</h3>
-            <ul class="text-xs text-slate-700 space-y-2 leading-relaxed">
-              <li><strong>Port 1 (P):</strong> Compressed Air / Hydraulic Pressure Supply</li>
-              <li><strong>Ports 2 & 4 (A / B):</strong> Working Lines to Cylinder Extend / Retract</li>
-              <li><strong>Ports 3 & 5 (R / S):</strong> Exhaust Ports (Pneumatics) / Tank Return (T)</li>
-              <li><strong>Ports 12 & 14 (Y / Z):</strong> Pilot Control Signals</li>
-              <li><strong>Check Valve:</strong> Allows flow in one direction only; blocks reverse flow.</li>
-              <li><strong>Flow Control Valve:</strong> Throttles exhaust air (meter-out) for smooth cylinder speed.</li>
-            </ul>
+        <div id="vault-panel-symbols" class="vault-panel hidden space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+            <div><h3 class="text-sm sm:text-base font-extrabold text-slate-900">Schematic Symbols</h3><p class="text-[11px] text-slate-600">Pneumatic, hydraulic, sensor and electrical schematic symbols.</p></div>
+            <button id="restore-symbols-btn" type="button" onclick="restoreSchematicSymbols()" class="hidden px-3 py-1.5 rounded-full bg-emerald-600 text-white text-xs font-bold">Restore deleted symbols</button>
           </div>
-
-          <div class="ios-glass rounded-3xl p-5 space-y-3">
-            <span class="px-3 py-1 rounded-full bg-emerald-100/80 text-emerald-700 text-xs font-bold">Industrial Sensors & 3-Wire Color Code</span>
-            <h3 class="text-base font-bold text-slate-900">PNP vs. NPN & Sensor Identification</h3>
-            <ul class="text-xs text-slate-700 space-y-2 leading-relaxed">
-              <li><strong class="text-amber-800">BROWN Wire:</strong> +24V DC Supply</li>
-              <li><strong class="text-blue-700">BLUE Wire:</strong> 0V / Common Ground</li>
-              <li><strong class="text-slate-900">BLACK Wire:</strong> Switched Signal Output to PLC/Relay</li>
-              <li><strong>PNP (Sourcing):</strong> Outputs <strong>+24V</strong> on Black wire when target is detected.</li>
-              <li><strong>NPN (Sinking):</strong> Switches <strong>0V</strong> on Black wire when target is detected.</li>
-              <li><strong>Inductive vs Capacitive:</strong> Inductive = Metals only; Capacitive = Metals + Non-metals (plastic, liquid).</li>
-            </ul>
+          
+          <div id="symbol-editor" class="hidden ios-glass rounded-3xl p-4 sm:p-5 border-l-4 border-l-blue-600 space-y-3">
+            <span class="px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-700 text-[10px] font-extrabold uppercase">Acad Head & Above Upload</span>
+            <h4 class="text-sm font-extrabold text-slate-900">Upload schematic symbol</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+              <input id="symbol-title-input" type="text" maxlength="70" placeholder="Symbol title" class="rounded-2xl border border-slate-200 px-3.5 py-2 text-xs font-semibold bg-white text-slate-900" />
+              <select id="symbol-category-select" class="rounded-2xl border border-slate-200 px-3.5 py-2 text-xs font-semibold bg-white text-slate-900"></select>
+              <input id="symbol-desc-input" type="text" maxlength="180" placeholder="Description / function" class="rounded-2xl border border-slate-200 px-3.5 py-2 text-xs font-semibold bg-white text-slate-900" />
+              <label class="cursor-pointer rounded-2xl border border-dashed border-blue-400 bg-blue-50/70 px-3.5 py-2 text-xs font-bold text-blue-700 flex items-center justify-center">Choose symbol image<input id="symbol-image-input" type="file" accept="image/*" class="hidden" /></label>
+            </div>
+            <button type="button" onclick="uploadSchematicSymbol()" class="px-5 py-2 rounded-2xl bg-gradient-to-r from-blue-600 to-emerald-600 text-white text-xs font-extrabold">Upload Symbol Tile</button>
+            <div id="symbol-category-editor" class="border-t border-slate-200/70 pt-3 space-y-2">
+              <h5 class="text-xs font-extrabold text-slate-800">Symbol categories (subjects) — Developer only</h5>
+              <div class="flex flex-wrap gap-2">
+                <input id="symbol-category-input" type="text" maxlength="60" placeholder="Category / subject name" class="rounded-2xl border border-slate-200 px-3 py-1.5 text-xs bg-white text-slate-900" />
+                <button type="button" onclick="editSymbolCategory('add')" class="px-3 py-1.5 rounded-full bg-emerald-600 text-white text-xs font-bold">Add category</button>
+                <button type="button" onclick="editSymbolCategory('rename')" class="px-3 py-1.5 rounded-full bg-blue-600 text-white text-xs font-bold">Rename selected</button>
+                <button type="button" onclick="editSymbolCategory('delete')" class="px-3 py-1.5 rounded-full bg-red-600 text-white text-xs font-bold">Remove selected</button>
+              </div>
+            </div>
           </div>
+<div id="schematic-symbols-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
         </div>
 
         <div id="vault-panel-files" class="vault-panel space-y-4">
@@ -914,6 +940,25 @@ body:not(.is-developer) #sync-status-badge, body:not(.is-developer) #sync-now-bt
             <span id="vault-files-count" class="px-2.5 py-0.5 rounded-full bg-blue-100/85 text-blue-800 text-xs font-bold">0 Files</span>
           </div>
           <div id="vault-files-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+
+
+        <div id="vault-panel-simulation" class="vault-panel hidden space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+            <div><h3 class="text-sm sm:text-base font-extrabold text-slate-900">Online Simulation</h3><p class="text-[11px] text-slate-600">Open linked PWA simulations. Tiles show a live preview with 3D title.</p></div>
+            <span id="simulation-count" class="px-2.5 py-0.5 rounded-full bg-cyan-100 text-cyan-800 text-xs font-bold">0 Simulations</span>
+          </div>
+          <div id="simulation-editor" class="hidden ios-glass rounded-3xl p-4 sm:p-5 border-l-4 border-l-cyan-600 space-y-3">
+            <span class="px-2.5 py-0.5 rounded-full bg-cyan-100 text-cyan-700 text-[10px] font-extrabold uppercase">Developer Only</span>
+            <h4 class="text-sm font-extrabold text-slate-900">Link a programmed PWA simulation</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <input id="sim-title-input" type="text" maxlength="70" placeholder="Simulation title (e.g. Pneumo Bench)" class="rounded-2xl border border-slate-200 px-3.5 py-2 text-xs font-semibold bg-white text-slate-900" />
+              <input id="sim-url-input" type="url" placeholder="PWA link https://..." class="rounded-2xl border border-slate-200 px-3.5 py-2 text-xs font-semibold bg-white text-slate-900" />
+              <input id="sim-desc-input" type="text" maxlength="140" placeholder="Short description" class="rounded-2xl border border-slate-200 px-3.5 py-2 text-xs font-semibold bg-white text-slate-900" />
+            </div>
+            <button type="button" onclick="addSimulationTile()" class="px-5 py-2 rounded-2xl bg-gradient-to-r from-cyan-600 to-blue-600 text-white text-xs font-extrabold">Add Simulation Tile</button>
+          </div>
+          <div id="simulation-tiles-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
         </div>
 
         <div id="vault-panel-quiz" class="vault-panel hidden ios-glass rounded-3xl p-5 sm:p-6 space-y-4">
@@ -4994,6 +5039,153 @@ self.addEventListener('fetch', (event) => {
     // =========================================================
     // RENDER MODULE 3: REVIEWER VAULT & THURSDAY MOCK DRILL
     // =========================================================
+
+    const SCHEMATIC_SYMBOLS=[
+      {id:'dcv32',category:'Pneumatics & Hydraulics',title:'3/2 Way DCV',desc:'Normal: 2→3 exhaust. Actuated: 1→2 supply.',svg:'<rect x="55" y="25" width="90" height="45" fill="none" stroke="#0369a1" stroke-width="3"/><path d="M70 70 L95 35 M110 35 L130 70" stroke="#0369a1" stroke-width="3"/><text x="62" y="88" font-size="13" font-weight="bold">3</text><text x="96" y="18" font-size="13" font-weight="bold">2</text><text x="128" y="88" font-size="13" font-weight="bold">1</text>'},
+      {id:'dcv52',category:'Pneumatics & Hydraulics',title:'5/2 Way DCV',desc:'Normal 1→2, 4→5. Actuated 1→4, 2→3. Working ports 4, 2.',svg:'<rect x="35" y="25" width="130" height="45" fill="none" stroke="#0369a1" stroke-width="3"/><path d="M55 70 L80 35 M120 35 L145 70" stroke="#0369a1" stroke-width="3"/><text x="42" y="88" font-size="13" font-weight="bold">5</text><text x="62" y="18" font-size="13" font-weight="bold">4</text><text x="96" y="88" font-size="13" font-weight="bold">1</text><text x="130" y="18" font-size="13" font-weight="bold">2</text><text x="150" y="88" font-size="13" font-weight="bold">3</text>'},
+      {id:'cylinder',category:'Pneumatics & Hydraulics',title:'Double-Acting Cylinder',desc:'Air on cap side extends; air on rod side retracts.',svg:'<rect x="35" y="30" width="105" height="38" fill="none" stroke="#334155" stroke-width="3"/><line x1="78" y1="30" x2="78" y2="68" stroke="#334155" stroke-width="5"/><line x1="78" y1="49" x2="175" y2="49" stroke="#334155" stroke-width="4"/><circle cx="45" cy="78" r="5" fill="#0284c7"/><circle cx="130" cy="78" r="5" fill="#0284c7"/>'},
+      {id:'check',category:'Pneumatics & Hydraulics',title:'Check Valve',desc:'Free flow one direction, blocked reverse. Used for meter-in / meter-out bypass.',svg:'<circle cx="82" cy="48" r="17" fill="none" stroke="#059669" stroke-width="3"/><path d="M25 48 H65 M99 48 H175 M70 35 L95 48 L70 61 Z" fill="#059669"/><text x="28" y="82" font-size="13" font-weight="bold">1</text><text x="162" y="82" font-size="13" font-weight="bold">2</text>'},
+      {id:'flow',category:'Pneumatics & Hydraulics',title:'Flow Control Valve',desc:'Adjustable throttle with check bypass. Meter-out controls exhaust speed.',svg:'<path d="M25 48 H175" stroke="#d97706" stroke-width="3"/><path d="M72 28 L128 68 M128 28 L72 68" stroke="#d97706" stroke-width="3"/><path d="M82 78 L118 20" stroke="#d97706" stroke-width="3" marker-end="url(#arr)"/><text x="28" y="82" font-size="13" font-weight="bold">1</text><text x="162" y="82" font-size="13" font-weight="bold">2</text>'},
+      {id:'pressure',category:'Pneumatics & Hydraulics',title:'Pressure Valve',desc:'Letter ports P inlet, A outlet, R exhaust. Opens at set pressure.',svg:'<rect x="65" y="25" width="70" height="45" fill="none" stroke="#7c3aed" stroke-width="3"/><path d="M78 70 L100 35 L122 70" fill="none" stroke="#7c3aed" stroke-width="3"/><text x="58" y="88" font-size="13" font-weight="bold">P</text><text x="96" y="18" font-size="13" font-weight="bold">A</text><text x="130" y="88" font-size="13" font-weight="bold">R</text>'},
+      {id:'timer',category:'Pneumatics & Hydraulics',title:'Time Delay Valve',desc:'Festo VZ style: P supply, A outlet, R exhaust, Z pilot/control.',svg:'<rect x="55" y="25" width="90" height="45" fill="none" stroke="#be185d" stroke-width="3"/><circle cx="100" cy="48" r="15" fill="none" stroke="#be185d" stroke-width="3"/><path d="M100 48 L100 37 M100 48 L109 53" stroke="#be185d" stroke-width="3"/><text x="48" y="88" font-size="13" font-weight="bold">P</text><text x="96" y="18" font-size="13" font-weight="bold">A</text><text x="142" y="88" font-size="13" font-weight="bold">R</text><text x="160" y="30" font-size="13" font-weight="bold">Z</text>'},
+      {id:'sensor',category:'Sensors & PLC',title:'PNP / NPN Sensor',desc:'Brown +24V, Blue 0V, Black signal. PNP outputs +24V; NPN switches 0V.',svg:'<rect x="70" y="22" width="55" height="55" rx="8" fill="none" stroke="#0f766e" stroke-width="3"/><path d="M82 77 V90 M98 77 V90 M114 77 V90" stroke-width="5"/><path d="M82 77 V90" stroke="#92400e" stroke-width="5"/><path d="M98 77 V90" stroke="#2563eb" stroke-width="5"/><path d="M114 77 V90" stroke="#111827" stroke-width="5"/>'},
+      {id:'pushbutton',category:'Electrical & Wiring',title:'Pushbutton NO / NC',desc:'NO closes when pressed. NC opens when pressed.',svg:'<path d="M35 35 H82 M118 35 H165 M82 35 L112 20" stroke="#dc2626" stroke-width="4"/><circle cx="82" cy="35" r="5" fill="#dc2626"/><circle cx="118" cy="35" r="5" fill="#dc2626"/><path d="M35 68 H82 M118 68 H165 M82 68 H118" stroke="#334155" stroke-width="4"/><text x="72" y="14" font-size="12" font-weight="bold">NO</text><text x="72" y="88" font-size="12" font-weight="bold">NC</text>'},
+      {id:'relay',category:'Electrical & Wiring',title:'Relay Coil & Contact',desc:'Coil energizes, contact switches load / PLC input.',svg:'<rect x="42" y="28" width="48" height="42" fill="none" stroke="#334155" stroke-width="3"/><path d="M112 48 H140 M168 48 H190 M140 48 L164 32" stroke="#334155" stroke-width="4"/><circle cx="140" cy="48" r="5" fill="#334155"/><circle cx="168" cy="48" r="5" fill="#334155"/>'}
+    ];
+    const DEFAULT_SYMBOL_CATEGORIES=['Pneumatics & Hydraulics','Sensors & PLC','Electrical & Wiring','Symbols & Wiring'];
+    let expandedSymbolId=null;let expandedSymbolCategory=null;
+    function symbolCategories(){return Array.isArray(appState.symbolCategories)&&appState.symbolCategories.length?appState.symbolCategories:DEFAULT_SYMBOL_CATEGORIES}
+    function allSymbols(){
+      const deleted=Array.isArray(appState.deletedSymbols)?appState.deletedSymbols:[];
+      const custom=Array.isArray(appState.customSymbols)?appState.customSymbols:[];
+      return [...SCHEMATIC_SYMBOLS,...custom].filter(sym=>!deleted.includes(sym.id));
+    }
+    function renderSchematicSymbols(){
+      const grid=document.getElementById('schematic-symbols-grid'); if(!grid)return;
+      const deleted=Array.isArray(appState.deletedSymbols)?appState.deletedSymbols:[];
+      const restore=document.getElementById('restore-symbols-btn');
+      if(restore)restore.classList.toggle('hidden',!(isSuperAdmin()&&deleted.length));
+      const editor=document.getElementById('symbol-editor');
+      if(editor)editor.classList.toggle('hidden',!isAdminOrSuper());
+      const catEditor=document.getElementById('symbol-category-editor');
+      if(catEditor)catEditor.classList.toggle('hidden',!isSuperAdmin());
+      const select=document.getElementById('symbol-category-select');
+      if(select){const current=select.value;select.innerHTML=symbolCategories().map(c=>`<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');if(symbolCategories().includes(current))select.value=current}
+      const symbols=allSymbols();
+      grid.className='space-y-4';
+      grid.innerHTML=symbolCategories().map(cat=>{
+        const items=symbols.filter(sym=>(sym.category||'Symbols & Wiring')===cat);
+        if(!items.length)return '';
+        const open=expandedSymbolCategory===cat;
+        return `<section class="symbol-category-tile ios-glass rounded-3xl ${open?'open ring-2 ring-blue-500':''}">
+          <button type="button" onclick="toggleSymbolCategory('${escapeHtml(cat).replace(/'/g,"\\'")}')" class="w-full flex items-center justify-between gap-3 p-4 sm:p-5 text-left">
+            <span><span class="block text-sm sm:text-base font-extrabold text-slate-900">${escapeHtml(cat)}</span>
+            <span class="block text-[11px] text-slate-600 mt-0.5">${items.length} schematic symbol${items.length===1?'':'s'} — tap to ${open?'collapse':'expand'}</span></span>
+            <span class="symbol-category-chevron shrink-0 w-9 h-9 rounded-full bg-blue-600 text-white grid place-items-center font-extrabold">⌄</span>
+          </button>
+          <div class="symbol-category-body"><div class="symbol-category-inner">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 p-4 sm:p-5 pt-0">${items.map(sym=>{
+          const expanded=expandedSymbolId===sym.id;
+          return `<article class="symbol-card rounded-3xl p-4 space-y-2 cursor-pointer bg-white/70 border border-slate-200/70 ${expanded?'ring-2 ring-blue-500':''}" onclick="toggleSymbolTile('${sym.id}')">
+          ${isSuperAdmin()?`<button type="button" onclick="event.stopPropagation();deleteSchematicSymbol('${sym.id}')" class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-red-50 border border-red-100 text-red-700 text-[10px] font-extrabold">Delete</button>`:''}
+          ${sym.image?`<img src="${sym.image}" alt="${escapeHtml(sym.title)}" class="w-full ${expanded?'h-56':'h-24'} object-contain rounded-2xl bg-white/70 transition-all" />`:`<svg class="symbol-svg" viewBox="0 0 200 96" role="img" aria-label="${escapeHtml(sym.title)}">${sym.svg||''}</svg>`}
+          <h4 class="text-sm font-extrabold text-slate-900 pr-16">${escapeHtml(sym.title)}</h4>
+          <p class="text-[10px] font-bold text-blue-700">${escapeHtml(sym.category||cat)}</p>
+          ${expanded?`<p class="text-[11px] text-slate-600 leading-relaxed">${escapeHtml(sym.desc||'')}</p><p class="text-[10px] text-slate-400">Tap tile again to collapse</p>`:`<p class="text-[10px] text-slate-400">Tap tile to expand</p>`}
+        </article>`}).join('')}</div>
+          </div></div>
+        </section>`;
+      }).join('')||'<p class="text-xs text-slate-500">No schematic symbols to show.</p>';
+    }
+    function toggleSymbolTile(id){expandedSymbolId=expandedSymbolId===id?null:id;renderSchematicSymbols()}
+    function toggleSymbolCategory(cat){expandedSymbolCategory=expandedSymbolCategory===cat?null:cat;renderSchematicSymbols()}
+    function uploadSchematicSymbol(){
+      if(!isAdminOrSuper())return;
+      const title=document.getElementById('symbol-title-input').value.trim();
+      const category=document.getElementById('symbol-category-select').value;
+      const desc=document.getElementById('symbol-desc-input').value.trim();
+      const file=document.getElementById('symbol-image-input').files[0];
+      if(!title||!category){showToast('Enter symbol title and choose subject category.','error');return}
+      const save=image=>{
+        appState.customSymbols=[{id:'symbol-'+Date.now(),title,category,desc,image:image||''},...(appState.customSymbols||[])];
+        document.getElementById('symbol-title-input').value='';document.getElementById('symbol-desc-input').value='';document.getElementById('symbol-image-input').value='';
+        saveState();renderSchematicSymbols();showToast('Symbol tile uploaded.');
+      };
+      if(file){const reader=new FileReader();reader.onload=()=>save(reader.result);reader.readAsDataURL(file)}else save('');
+    }
+    async function editSymbolCategory(action){
+      if(!isSuperAdmin())return;
+      const input=document.getElementById('symbol-category-input');
+      const select=document.getElementById('symbol-category-select');
+      const name=input.value.trim();let cats=[...symbolCategories()];
+      if(action==='add'){
+        if(!name||cats.includes(name)){showToast('Enter a new category name.','error');return}
+        cats.push(name);
+      }else if(action==='rename'){
+        const old=select.value;if(!name||cats.includes(name)){showToast('Enter a new unique category name.','error');return}
+        cats=cats.map(c=>c===old?name:c);
+        appState.customSymbols=(appState.customSymbols||[]).map(sym=>sym.category===old?{...sym,category:name}:sym);
+        SCHEMATIC_SYMBOLS.forEach(sym=>{if(sym.category===old)sym.category=name});
+      }else if(action==='delete'){
+        const old=select.value;
+        if(cats.length<=1){showToast('At least one category must remain.','error');return}
+        if(!(await confirmDelete(`Remove symbol category "${old}"? Symbols in it will move to "${cats.find(c=>c!==old)}".`)))return;
+        const fallback=cats.find(c=>c!==old);cats=cats.filter(c=>c!==old);
+        appState.customSymbols=(appState.customSymbols||[]).map(sym=>sym.category===old?{...sym,category:fallback}:sym);
+        SCHEMATIC_SYMBOLS.forEach(sym=>{if(sym.category===old)sym.category=fallback});
+      }
+      appState.symbolCategories=cats;input.value='';saveState();renderSchematicSymbols();showToast('Symbol categories updated.');
+    }
+    async function deleteSchematicSymbol(id){
+      if(!isSuperAdmin())return;
+      const sym=SCHEMATIC_SYMBOLS.find(x=>x.id===id);
+      if(!(await confirmDelete(`Delete schematic symbol "${sym?sym.title:id}" for everyone? Developer can restore deleted symbols later.`)))return;
+      appState.deletedSymbols=[...new Set([...(appState.deletedSymbols||[]),id])];
+      saveState();renderSchematicSymbols();showToast('Schematic symbol deleted.');
+    }
+    function restoreSchematicSymbols(){
+      if(!isSuperAdmin())return;
+      appState.deletedSymbols=[];saveState();renderSchematicSymbols();showToast('Schematic symbols restored.');
+    }
+    function renderSimulationTiles(){
+      const grid=document.getElementById('simulation-tiles-grid'); if(!grid)return;
+      const editor=document.getElementById('simulation-editor');
+      if(editor)editor.classList.toggle('hidden',!isAdminOrSuper());
+      const catEditor=document.getElementById('symbol-category-editor');
+      if(catEditor)catEditor.classList.toggle('hidden',!isSuperAdmin());
+      const tiles=Array.isArray(appState.simulationTiles)?appState.simulationTiles:[];
+      const count=document.getElementById('simulation-count');
+      if(count)count.textContent=`${tiles.length} Simulation${tiles.length===1?'':'s'}`;
+      grid.innerHTML=tiles.length?tiles.map(tile=>`
+        <article class="sim-tile">
+          <iframe class="sim-preview" src="${escapeHtml(tile.url)}" loading="lazy" sandbox="allow-scripts allow-same-origin" title="${escapeHtml(tile.title)} preview"></iframe>
+          <div class="sim-shade"></div>
+          <h4 class="sim-3d-title">${escapeHtml(tile.title)}</h4>
+          ${isSuperAdmin()?`<button type="button" onclick="deleteSimulationTile('${tile.id}')" class="absolute top-3 right-3 z-10 px-2.5 py-1 rounded-full bg-red-600/90 text-white text-[10px] font-extrabold">Delete</button>`:''}
+          <div class="sim-meta">
+            <p class="text-[11px] leading-relaxed">${escapeHtml(tile.description||'Online PWA simulation')}</p>
+            <a href="${escapeHtml(tile.url)}" target="_blank" rel="noopener" class="inline-flex mt-2 px-4 py-2 rounded-full bg-cyan-500 hover:bg-cyan-400 text-white text-xs font-extrabold">Open Simulation ↗</a>
+          </div>
+        </article>`).join(''):'<div class="ios-glass rounded-3xl p-5 text-xs text-slate-600">No online simulation linked yet. Developer can add a PWA link above.</div>';
+    }
+    function addSimulationTile(){
+      if(!isSuperAdmin())return;
+      const title=document.getElementById('sim-title-input').value.trim();
+      const url=document.getElementById('sim-url-input').value.trim();
+      const description=document.getElementById('sim-desc-input').value.trim();
+      if(!title||!/^https?:\/\//i.test(url)){showToast('Enter a title and a valid https:// PWA link.','error');return}
+      appState.simulationTiles=[{id:'sim-'+Date.now(),title,url,description},...(appState.simulationTiles||[])];
+      document.getElementById('sim-title-input').value='';document.getElementById('sim-url-input').value='';document.getElementById('sim-desc-input').value='';
+      saveState();renderSimulationTiles();showToast('Simulation tile added.');
+    }
+    async function deleteSimulationTile(id){
+      if(!isSuperAdmin())return;
+      const tile=(appState.simulationTiles||[]).find(x=>x.id===id);
+      if(!(await confirmDelete(`Delete simulation tile "${tile?tile.title:id}"?`)))return;
+      appState.simulationTiles=(appState.simulationTiles||[]).filter(x=>x.id!==id);
+      saveState();renderSimulationTiles();showToast('Simulation tile deleted.');
+    }
+
     document.querySelectorAll('.vault-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         const target = btn.dataset.vault;
@@ -5003,6 +5195,10 @@ self.addEventListener('fetch', (event) => {
         btn.className = 'vault-btn px-4 py-2 rounded-full text-xs font-bold bg-blue-600 text-white shadow-xs';
         document.querySelectorAll('.vault-panel').forEach(p => p.classList.add('hidden'));
         document.getElementById(`vault-panel-${target}`).classList.remove('hidden');
+        const reviewerUploader=document.getElementById('reviewer-uploader');
+        if(reviewerUploader)reviewerUploader.style.display=target==='files'?'':'none';
+        if(target==='symbols')renderSchematicSymbols();
+        if(target==='simulation')renderSimulationTiles();
       });
     });
 
